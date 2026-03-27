@@ -14,7 +14,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
 import { useIsMobile } from "@/hooks/use-mobile";
 
-const SECTIONS = ["inicio", "galeria", "servicios", "transporte", "turismo", "contacto"];
+const SECTIONS = ["inicio", "galeria", "servicios", "transporte", "turismo", "servicios_turisticos", "contacto"];
 
 const serviceCategories = [
   { icon: UtensilsCrossed, title: "Restaurantes", desc: "Sabores patagónicos auténticos.", filter: "restaurantes" },
@@ -115,7 +115,9 @@ export default function HorizontalHome() {
 
   // Destinations (experiencias) state
   const [destinations, setDestinations] = useState<any[]>([]);
-
+  // Servicios turísticos state
+  const [serviciosTuristicos, setServiciosTuristicos] = useState<any[]>([]);
+  const [stPage, setStPage] = useState(0);
   // Gallery state
   const [galleryCats, setGalleryCats] = useState<any[]>([]);
   const [showUpload, setShowUpload] = useState(false);
@@ -156,6 +158,8 @@ export default function HorizontalHome() {
       .then(({ data }) => setGalleryCats(data || []));
     supabase.from("experiencias").select("*").order("created_at", { ascending: false }).limit(8)
       .then(({ data }) => setDestinations(data || []));
+    supabase.from("servicios_turisticos").select("*").order("created_at", { ascending: false }).limit(8)
+      .then(({ data }) => setServiciosTuristicos(data || []));
   }, []);
 
   // Desktop horizontal scroll helpers
@@ -251,6 +255,10 @@ export default function HorizontalHome() {
   const destsPerPage = 2;
   const totalDestPages = Math.ceil(destinations.length / destsPerPage);
   const visibleDests = destinations.slice(destPage * destsPerPage, destPage * destsPerPage + destsPerPage);
+
+  const stPerPage = 2;
+  const totalStPages = Math.ceil(serviciosTuristicos.length / stPerPage);
+  const visibleSt = serviciosTuristicos.slice(stPage * stPerPage, stPage * stPerPage + stPerPage);
 
   /* ===== SECTION CONTENT (shared between mobile & desktop) ===== */
 
@@ -400,6 +408,66 @@ export default function HorizontalHome() {
     </section>
   );
 
+  const SectionServiciosTuristicos = (
+    <section id="servicios_turisticos" className={`${isMobile ? "min-h-screen py-20" : "w-screen h-screen snap-start flex-shrink-0"} flex flex-col items-center justify-center px-6 md:px-20 relative`}>
+      <h2 className="font-heading text-3xl md:text-4xl font-bold text-foreground text-center mb-4">Servicios Turísticos</h2>
+      <p className="text-muted-foreground mb-10 text-sm md:text-base text-center">Empresas y operadores que te ofrecen experiencias únicas.</p>
+      {serviciosTuristicos.length === 0 ? (
+        <p className="text-muted-foreground text-center py-10">Próximamente: servicios turísticos.</p>
+      ) : isMobile ? (
+        <div className="grid grid-cols-1 gap-4 w-full">
+          {serviciosTuristicos.map((d, i) => (
+            <motion.div key={d.id} initial={{ opacity: 0, y: 20 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true }} transition={{ delay: i * 0.1 }}
+              onClick={() => navigate(`/servicio-turistico/${d.id}`)}
+              className="rounded-xl border border-border bg-card/30 overflow-hidden cursor-pointer hover:border-primary/50 transition-colors">
+              {d.foto_url ? (
+                <img src={d.foto_url} alt={d.nombre} className="w-full h-32 object-cover" loading="lazy" />
+              ) : (
+                <div className="h-32 bg-muted/30" />
+              )}
+              <div className="p-4">
+                <h3 className="font-heading font-bold text-foreground text-base mb-1">{d.nombre}</h3>
+                {d.tipo_servicio && <span className="text-xs text-primary font-medium">{d.tipo_servicio}</span>}
+                <p className="text-xs text-muted-foreground mb-3 line-clamp-2">{d.descripcion}</p>
+                <span className="text-sm font-semibold text-foreground hover:text-primary transition-colors">Ver más</span>
+              </div>
+            </motion.div>
+          ))}
+        </div>
+      ) : (
+        <div className="flex items-center gap-6 w-full max-w-5xl">
+          <button onClick={() => setStPage(Math.max(0, stPage - 1))} disabled={stPage === 0}
+            className="flex-shrink-0 w-10 h-10 rounded-full border border-border flex items-center justify-center text-foreground hover:border-primary/50 transition-colors disabled:opacity-30">
+            <ChevronLeft className="w-5 h-5" />
+          </button>
+          <div className="flex-1 grid grid-cols-1 md:grid-cols-2 gap-6">
+            {visibleSt.map((d, i) => (
+              <motion.div key={d.id} initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: i * 0.1 }}
+                onClick={() => navigate(`/servicio-turistico/${d.id}`)}
+                className="rounded-xl border border-border bg-card/30 overflow-hidden flex flex-col cursor-pointer hover:border-primary/50 transition-colors">
+                {d.foto_url ? (
+                  <img src={d.foto_url} alt={d.nombre} className="w-full h-40 md:h-52 object-cover" loading="lazy" />
+                ) : (
+                  <div className="h-40 md:h-52 bg-muted/30" />
+                )}
+                <div className="p-5">
+                  <h3 className="font-heading font-bold text-foreground text-lg mb-1">{d.nombre}</h3>
+                  {d.tipo_servicio && <span className="text-xs text-primary font-medium">{d.tipo_servicio}</span>}
+                  <p className="text-sm text-muted-foreground mb-4 line-clamp-2">{d.descripcion}</p>
+                  <span className="text-sm font-semibold text-foreground hover:text-primary transition-colors">Ver más</span>
+                </div>
+              </motion.div>
+            ))}
+          </div>
+          <button onClick={() => setStPage(Math.min(totalStPages - 1, stPage + 1))} disabled={stPage >= totalStPages - 1}
+            className="flex-shrink-0 w-10 h-10 rounded-full border border-border flex items-center justify-center text-foreground hover:border-primary/50 transition-colors disabled:opacity-30">
+            <ChevronRight className="w-5 h-5" />
+          </button>
+        </div>
+      )}
+    </section>
+  );
+
   const SectionContacto = (
     <section id="contacto" className={`${isMobile ? "min-h-screen py-20" : "w-screen h-screen snap-start flex-shrink-0"} flex flex-col items-center justify-center px-6 md:px-20 relative`}>
       <h2 className="font-heading text-3xl md:text-4xl font-bold text-foreground text-center mb-4">Contacto</h2>
@@ -452,6 +520,7 @@ export default function HorizontalHome() {
           {SectionServicios}
           {SectionTransporte}
           {SectionTurismo}
+          {SectionServiciosTuristicos}
           {SectionContacto}
         </div>
       ) : (
@@ -462,6 +531,7 @@ export default function HorizontalHome() {
             {SectionServicios}
             {SectionTransporte}
             {SectionTurismo}
+            {SectionServiciosTuristicos}
             {SectionContacto}
           </div>
         </div>

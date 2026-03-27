@@ -1,4 +1,4 @@
-import { Disc, Image, ClipboardList, Navigation, MapPin, Mail, LogIn } from "lucide-react";
+import { Disc, Image, ClipboardList, Navigation, MapPin, Compass, Mail, LogIn } from "lucide-react";
 import { motion } from "framer-motion";
 
 const sections = [
@@ -7,6 +7,7 @@ const sections = [
   { id: "servicios", icon: ClipboardList, label: "Servicios" },
   { id: "transporte", icon: Navigation, label: "Transporte" },
   { id: "turismo", icon: MapPin, label: "Turismo" },
+  { id: "servicios_turisticos", icon: Compass, label: "Serv. Turísticos" },
   { id: "contacto", icon: Mail, label: "Contacto" },
 ];
 

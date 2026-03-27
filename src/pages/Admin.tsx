@@ -9,12 +9,13 @@ import GalleryCategoryManager from "@/components/admin/GalleryCategoryManager";
 import RestaurantDetailManager from "@/components/admin/RestaurantDetailManager";
 import BackgroundLayout from "@/components/BackgroundLayout";
 
-type Tab = "comercios" | "transporte" | "experiencias" | "galeria" | "comentarios";
+type Tab = "comercios" | "transporte" | "experiencias" | "servicios_turisticos" | "galeria" | "comentarios";
 
 const tabs: { key: Tab; label: string }[] = [
   { key: "comercios", label: "Comercio" },
   { key: "transporte", label: "Transporte" },
-  { key: "experiencias", label: "Experiencias" },
+  { key: "experiencias", label: "Turismo" },
+  { key: "servicios_turisticos", label: "Serv. Turísticos" },
   { key: "galeria", label: "Galería" },
   { key: "comentarios", label: "Comentarios" },
 ];
@@ -248,6 +249,19 @@ function AddForm({ tab, editItem, defaultCategoria, onDone, onCancel }: { tab: s
       { key: "categoria", label: "Categoría", type: "select", options: [{ v: "trekking", l: "Trekking" }, { v: "lancha", l: "Lancha" }, { v: "pesca", l: "Pesca" }] },
       { key: "dificultad", label: "Dificultad", type: "select", options: [{ v: "facil", l: "Fácil" }, { v: "moderado", l: "Moderado" }, { v: "dificil", l: "Difícil" }] },
       { key: "duracion", label: "Duración" },
+      { key: "direccion", label: "Dirección" },
+      { key: "latitud", label: "Latitud" },
+      { key: "longitud", label: "Longitud" },
+      { key: "telefono", label: "Teléfono" },
+      { key: "whatsapp", label: "WhatsApp" },
+    ],
+    servicios_turisticos: [
+      { key: "nombre", label: "Nombre" },
+      { key: "descripcion", label: "Descripción" },
+      { key: "tipo_servicio", label: "Tipo de servicio", type: "select", options: [{ v: "tour", l: "Tour guiado" }, { v: "kayak", l: "Kayak" }, { v: "cabalgata", l: "Cabalgata" }, { v: "pesca", l: "Pesca deportiva" }, { v: "navegacion", l: "Navegación" }, { v: "avistamiento", l: "Avistamiento" }, { v: "otro", l: "Otro" }] },
+      { key: "precio", label: "Precio (ej: $25.000 CLP)" },
+      { key: "horario", label: "Horario" },
+      { key: "sitio_web", label: "Sitio Web" },
       { key: "direccion", label: "Dirección" },
       { key: "latitud", label: "Latitud" },
       { key: "longitud", label: "Longitud" },

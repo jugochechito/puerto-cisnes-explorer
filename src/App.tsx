@@ -10,6 +10,7 @@ import GaleriaCategoria from "./pages/GaleriaCategoria";
 import ComerciosList from "./pages/ComerciosList";
 import ComercioDetalle from "./pages/ComercioDetalle";
 import ExperienciaDetalle from "./pages/ExperienciaDetalle";
+import ServicioTuristicoDetalle from "./pages/ServicioTuristicoDetalle";
 import NotFound from "./pages/NotFound";
 
 const queryClient = new QueryClient();
@@ -22,6 +23,7 @@ function Layout() {
       <Route path="/comercios/:categoria" element={<ComerciosList />} />
       <Route path="/comercio/:id" element={<ComercioDetalle />} />
       <Route path="/experiencia/:id" element={<ExperienciaDetalle />} />
+      <Route path="/servicio-turistico/:id" element={<ServicioTuristicoDetalle />} />
       <Route path="/admin" element={<Admin />} />
       
       <Route path="*" element={<NotFound />} />
