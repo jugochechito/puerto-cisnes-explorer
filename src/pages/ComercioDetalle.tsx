@@ -7,6 +7,7 @@ import {
   ChevronLeft, ChevronRight, Wifi, Tv, Flame, UtensilsCrossed,
   Car, Dog, Sunrise, TreePine, Bath, BedDouble, Shirt, Coffee,
 } from "lucide-react";
+import BackgroundLayout from "@/components/BackgroundLayout";
 
 export default function ComercioDetalle() {
   const { id } = useParams();
@@ -45,7 +46,8 @@ export default function ComercioDetalle() {
   ];
 
   return (
-    <div className="min-h-screen bg-background">
+    <BackgroundLayout>
+    <div className="min-h-screen">
       {/* Hero */}
       <div className="relative h-[45vh] md:h-[55vh] overflow-hidden">
         {heroImage ? (
@@ -302,5 +304,6 @@ export default function ComercioDetalle() {
         )}
       </AnimatePresence>
     </div>
+    </BackgroundLayout>
   );
 }

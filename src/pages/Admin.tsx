@@ -7,6 +7,7 @@ import { Link } from "react-router-dom";
 import type { Session } from "@supabase/supabase-js";
 import GalleryCategoryManager from "@/components/admin/GalleryCategoryManager";
 import RestaurantDetailManager from "@/components/admin/RestaurantDetailManager";
+import BackgroundLayout from "@/components/BackgroundLayout";
 
 type Tab = "comercios" | "transporte" | "experiencias" | "galeria";
 
@@ -83,7 +84,7 @@ export default function Admin() {
 
   const handleLogout = async () => {
     await supabase.auth.signOut();
-    navigate("/admin/login");
+    navigate("/");
   };
 
   if (loading) return <div className="min-h-screen flex items-center justify-center text-muted-foreground">Cargando...</div>;
@@ -92,6 +93,7 @@ export default function Admin() {
   const filteredItems = items;
 
   return (
+    <BackgroundLayout>
     <div className="pt-20 section-padding">
       <div className="container-narrow">
         <div className="flex items-center justify-between mb-8">
@@ -190,6 +192,7 @@ export default function Admin() {
         )}
       </div>
     </div>
+    </BackgroundLayout>
   );
 }
 

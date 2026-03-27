@@ -3,6 +3,7 @@ import { useNavigate, useParams } from "react-router-dom";
 import { supabase } from "@/integrations/supabase/client";
 import { motion } from "framer-motion";
 import { ArrowLeft, MapPin, Phone, MessageCircle, Clock } from "lucide-react";
+import BackgroundLayout from "@/components/BackgroundLayout";
 
 const categoryConfig: Record<string, { title: string; subtitle: string; emoji: string }> = {
   restaurantes: {
@@ -53,7 +54,8 @@ export default function ComerciosList() {
   }, [categoria]);
 
   return (
-    <div className="min-h-screen bg-background">
+    <BackgroundLayout>
+    <div className="min-h-screen">
       {/* Header */}
       <div className="relative h-[30vh] flex items-end overflow-hidden">
         <div className="absolute inset-0 bg-gradient-to-b from-background/20 via-background/60 to-background" />
@@ -144,5 +146,6 @@ export default function ComerciosList() {
         )}
       </div>
     </div>
+    </BackgroundLayout>
   );
 }
