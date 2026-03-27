@@ -1,0 +1,1 @@
+ALTER TABLE public.experiencia_comentarios ADD COLUMN imagenes text[] DEFAULT '{}'::text[];

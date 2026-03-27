@@ -143,6 +143,7 @@ export type Database = {
           estado: string
           experiencia_id: string
           id: string
+          imagenes: string[] | null
           nombre_usuario: string
         }
         Insert: {
@@ -152,6 +153,7 @@ export type Database = {
           estado?: string
           experiencia_id: string
           id?: string
+          imagenes?: string[] | null
           nombre_usuario: string
         }
         Update: {
@@ -161,6 +163,7 @@ export type Database = {
           estado?: string
           experiencia_id?: string
           id?: string
+          imagenes?: string[] | null
           nombre_usuario?: string
         }
         Relationships: [

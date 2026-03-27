@@ -9,6 +9,7 @@ import {
   ArrowLeft, Phone, MessageCircle, Clock, Activity, MapPin,
   Star, Send, ChevronLeft, ChevronRight, X, Camera,
 } from "lucide-react";
+import MultiImageUploader from "@/components/MultiImageUploader";
 
 // Fix leaflet default marker icon
 delete (L.Icon.Default.prototype as any)._getIconUrl;
@@ -43,6 +44,7 @@ export default function ExperienciaDetalle() {
   const [comentario, setComentario] = useState("");
   const [calificacion, setCalificacion] = useState(5);
   const [hoverStar, setHoverStar] = useState(0);
+  const [commentImages, setCommentImages] = useState<string[]>([]);
   const [sending, setSending] = useState(false);
   const [sent, setSent] = useState(false);
 
@@ -71,12 +73,14 @@ export default function ExperienciaDetalle() {
       nombre_usuario: nombre.trim(),
       comentario: comentario.trim(),
       calificacion,
-    });
+      imagenes: commentImages,
+    } as any);
     setSending(false);
     setSent(true);
     setNombre("");
     setComentario("");
     setCalificacion(5);
+    setCommentImages([]);
   };
 
   const allImages = [
@@ -341,6 +345,13 @@ export default function ExperienciaDetalle() {
                   rows={3}
                   className="w-full px-4 py-2.5 rounded-lg border border-input bg-background text-sm resize-none"
                 />
+                <MultiImageUploader
+                  maxImages={4}
+                  folder="comentarios"
+                  images={commentImages}
+                  onChange={setCommentImages}
+                  disabled={sending}
+                />
                 <button
                   onClick={submitComment}
                   disabled={sending || !nombre.trim() || !comentario.trim()}
@@ -379,6 +390,22 @@ export default function ExperienciaDetalle() {
                     ))}
                   </div>
                   <p className="text-sm text-muted-foreground">{c.comentario}</p>
+                  {c.imagenes && c.imagenes.length > 0 && (
+                    <div className="flex flex-wrap gap-2 mt-3">
+                      {c.imagenes.map((imgUrl: string, imgIdx: number) => (
+                        <button
+                          key={imgIdx}
+                          onClick={() => {
+                            setLightboxIdx(null);
+                            window.open(imgUrl, "_blank");
+                          }}
+                          className="w-20 h-20 rounded-lg overflow-hidden border border-border"
+                        >
+                          <img src={imgUrl} alt="" className="w-full h-full object-cover" loading="lazy" />
+                        </button>
+                      ))}
+                    </div>
+                  )}
                 </div>
               ))}
             </div>
