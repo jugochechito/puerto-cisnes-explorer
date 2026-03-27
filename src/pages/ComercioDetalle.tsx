@@ -240,6 +240,25 @@ export default function ComercioDetalle() {
           </motion.div>
         )}
 
+        {/* Map */}
+        {comercio.mapa_iframe && (
+          <motion.div
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            transition={{ delay: 0.33 }}
+            className="py-8 border-t border-border"
+          >
+            <h2 className="font-heading text-2xl font-bold text-foreground mb-6">
+              <MapPin className="w-5 h-5 inline mr-2" />
+              Ubicación
+            </h2>
+            <div
+              className="rounded-lg overflow-hidden border border-border h-[300px] md:h-[400px] [&>iframe]:w-full [&>iframe]:h-full [&>iframe]:border-0"
+              dangerouslySetInnerHTML={{ __html: comercio.mapa_iframe }}
+            />
+          </motion.div>
+        )}
+
         {/* Gallery */}
         {allImages.length > 1 && (
           <motion.div
