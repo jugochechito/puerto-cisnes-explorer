@@ -192,6 +192,7 @@ export default function Admin() {
         )}
       </div>
     </div>
+    </BackgroundLayout>
   );
 }
 
