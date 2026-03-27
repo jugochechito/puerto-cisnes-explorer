@@ -340,7 +340,7 @@ export default function HorizontalHome() {
           </section>
 
           {/* === CONTACTO === */}
-          <section id="contacto" className="w-screen h-screen snap-start flex-shrink-0 flex flex-col items-center justify-center px-8 md:px-20">
+          <section id="contacto" className="w-screen h-screen snap-start flex-shrink-0 flex flex-col items-center justify-center px-8 md:px-20 relative">
             <p className="text-muted-foreground mb-4 text-sm md:text-base text-center max-w-xl">
               Síguenos en nuestras redes, conoce nuestra historia o envíanos un mensaje.<br />
               Estamos aquí para ayudarte a descubrir la magia de Puerto Cisnes.
