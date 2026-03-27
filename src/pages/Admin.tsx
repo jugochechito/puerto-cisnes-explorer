@@ -339,5 +339,6 @@ function AddForm({ tab, editItem, defaultCategoria, onDone, onCancel }: { tab: s
         </button>
       </div>
     </div>
+    </BackgroundLayout>
   );
 }
