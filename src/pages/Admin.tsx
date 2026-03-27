@@ -16,6 +16,7 @@ const tabs: { key: Tab; label: string }[] = [
   { key: "transporte", label: "Transporte" },
   { key: "experiencias", label: "Experiencias" },
   { key: "galeria", label: "Galería" },
+  { key: "comentarios", label: "Comentarios" },
 ];
 
 const comercioCategorias = [
