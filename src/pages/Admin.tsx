@@ -9,7 +9,7 @@ import GalleryCategoryManager from "@/components/admin/GalleryCategoryManager";
 import RestaurantDetailManager from "@/components/admin/RestaurantDetailManager";
 import BackgroundLayout from "@/components/BackgroundLayout";
 
-type Tab = "comercios" | "transporte" | "experiencias" | "galeria";
+type Tab = "comercios" | "transporte" | "experiencias" | "galeria" | "comentarios";
 
 const tabs: { key: Tab; label: string }[] = [
   { key: "comercios", label: "Comercio" },
