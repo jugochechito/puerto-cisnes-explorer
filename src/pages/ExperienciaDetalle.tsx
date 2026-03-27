@@ -9,6 +9,7 @@ import {
   ArrowLeft, Phone, MessageCircle, Clock, Activity, MapPin,
   Star, Send, ChevronLeft, ChevronRight, X, Camera,
 } from "lucide-react";
+import MultiImageUploader from "@/components/MultiImageUploader";
 
 // Fix leaflet default marker icon
 delete (L.Icon.Default.prototype as any)._getIconUrl;
