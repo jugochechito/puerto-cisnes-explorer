@@ -100,6 +100,7 @@ export type Database = {
           foto_url: string | null
           horario: string | null
           id: string
+          mapa_iframe: string | null
           nombre: string
           slogan: string | null
           telefono: string | null
@@ -114,6 +115,7 @@ export type Database = {
           foto_url?: string | null
           horario?: string | null
           id?: string
+          mapa_iframe?: string | null
           nombre: string
           slogan?: string | null
           telefono?: string | null
@@ -128,6 +130,7 @@ export type Database = {
           foto_url?: string | null
           horario?: string | null
           id?: string
+          mapa_iframe?: string | null
           nombre?: string
           slogan?: string | null
           telefono?: string | null
@@ -220,6 +223,7 @@ export type Database = {
           id: string
           latitud: number | null
           longitud: number | null
+          mapa_iframe: string | null
           nombre: string
           telefono: string | null
           whatsapp: string | null
@@ -235,6 +239,7 @@ export type Database = {
           id?: string
           latitud?: number | null
           longitud?: number | null
+          mapa_iframe?: string | null
           nombre: string
           telefono?: string | null
           whatsapp?: string | null
@@ -250,6 +255,7 @@ export type Database = {
           id?: string
           latitud?: number | null
           longitud?: number | null
+          mapa_iframe?: string | null
           nombre?: string
           telefono?: string | null
           whatsapp?: string | null
@@ -413,6 +419,7 @@ export type Database = {
           descripcion: string | null
           foto_url: string | null
           id: string
+          mapa_iframe: string | null
           nombre: string
           sitio_web: string | null
           telefono: string | null
@@ -423,6 +430,7 @@ export type Database = {
           descripcion?: string | null
           foto_url?: string | null
           id?: string
+          mapa_iframe?: string | null
           nombre: string
           sitio_web?: string | null
           telefono?: string | null
@@ -433,6 +441,7 @@ export type Database = {
           descripcion?: string | null
           foto_url?: string | null
           id?: string
+          mapa_iframe?: string | null
           nombre?: string
           sitio_web?: string | null
           telefono?: string | null

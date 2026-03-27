@@ -235,6 +235,7 @@ function AddForm({ tab, editItem, defaultCategoria, onDone, onCancel }: { tab: s
       { key: "whatsapp", label: "WhatsApp" },
       { key: "direccion", label: "Dirección" },
       { key: "horario", label: "Horario" },
+      { key: "mapa_iframe", label: "Iframe de Google Maps (pegar código embed)" },
     ],
     transporte: [
       { key: "nombre", label: "Nombre" },
@@ -242,6 +243,7 @@ function AddForm({ tab, editItem, defaultCategoria, onDone, onCancel }: { tab: s
       { key: "telefono", label: "Teléfono" },
       { key: "whatsapp", label: "WhatsApp" },
       { key: "sitio_web", label: "Sitio Web" },
+      { key: "mapa_iframe", label: "Iframe de Google Maps (pegar código embed)" },
     ],
     experiencias: [
       { key: "nombre", label: "Nombre" },
@@ -250,8 +252,7 @@ function AddForm({ tab, editItem, defaultCategoria, onDone, onCancel }: { tab: s
       { key: "dificultad", label: "Dificultad", type: "select", options: [{ v: "facil", l: "Fácil" }, { v: "moderado", l: "Moderado" }, { v: "dificil", l: "Difícil" }] },
       { key: "duracion", label: "Duración" },
       { key: "direccion", label: "Dirección" },
-      { key: "latitud", label: "Latitud" },
-      { key: "longitud", label: "Longitud" },
+      { key: "mapa_iframe", label: "Iframe de Google Maps (pegar código embed)" },
       { key: "telefono", label: "Teléfono" },
       { key: "whatsapp", label: "WhatsApp" },
     ],
