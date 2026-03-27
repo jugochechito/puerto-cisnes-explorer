@@ -93,6 +93,7 @@ export default function Admin() {
   const filteredItems = items;
 
   return (
+    <BackgroundLayout>
     <div className="pt-20 section-padding">
       <div className="container-narrow">
         <div className="flex items-center justify-between mb-8">
