@@ -28,12 +28,6 @@ const transportCategories = [
   { icon: Anchor, title: "Vía Marítima", desc: "Navega los fiordos para una llegada inolvidable.", filter: "maritimo" },
 ];
 
-const destinations = [
-  { title: "Parque Nacional Queulat", desc: "Asómbrate con el icónico Ventisquero Colgante.", cta: "Conocer" },
-  { title: "Parque Nacional Isla Magdalena", desc: "Relájate en sus termas y avista fauna marina.", cta: "Conocer" },
-  { title: "Lago Las Torres", desc: "Un espejo de agua rodeado de bosque nativo.", cta: "Conocer" },
-  { title: "Río Cisnes", desc: "Pesca con mosca en uno de los ríos más puros.", cta: "Conocer" },
-];
 
 const contactLinks = [
   { icon: Instagram, label: "Instagram" },
