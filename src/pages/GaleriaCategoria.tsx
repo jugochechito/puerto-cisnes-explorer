@@ -92,5 +92,6 @@ export default function GaleriaCategoria() {
         </div>
       )}
     </div>
+    </BackgroundLayout>
   );
 }

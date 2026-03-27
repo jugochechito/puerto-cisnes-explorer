@@ -304,5 +304,6 @@ export default function ComercioDetalle() {
         )}
       </AnimatePresence>
     </div>
+    </BackgroundLayout>
   );
 }
