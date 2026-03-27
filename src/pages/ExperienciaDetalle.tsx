@@ -390,6 +390,22 @@ export default function ExperienciaDetalle() {
                     ))}
                   </div>
                   <p className="text-sm text-muted-foreground">{c.comentario}</p>
+                  {c.imagenes && c.imagenes.length > 0 && (
+                    <div className="flex flex-wrap gap-2 mt-3">
+                      {c.imagenes.map((imgUrl: string, imgIdx: number) => (
+                        <button
+                          key={imgIdx}
+                          onClick={() => {
+                            setLightboxIdx(null);
+                            window.open(imgUrl, "_blank");
+                          }}
+                          className="w-20 h-20 rounded-lg overflow-hidden border border-border"
+                        >
+                          <img src={imgUrl} alt="" className="w-full h-full object-cover" loading="lazy" />
+                        </button>
+                      ))}
+                    </div>
+                  )}
                 </div>
               ))}
             </div>
