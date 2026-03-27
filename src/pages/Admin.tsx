@@ -148,6 +148,7 @@ export default function Admin() {
         )}
 
         {tab === "galeria" && <GalleryCategoryManager />}
+        {tab === "comentarios" && <CommentModerator />}
 
         {tab !== "galeria" && (
           <div className="space-y-3 mt-4">
