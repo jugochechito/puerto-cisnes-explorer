@@ -144,7 +144,7 @@ export default function Admin() {
                     </button>
                   </div>
                 </div>
-                {tab === "comercios" && item.categoria === "restaurantes" && (
+                {tab === "comercios" && (item.categoria === "restaurantes" || item.categoria === "hospedaje") && (
                   <RestaurantDetailManager comercioId={item.id} />
                 )}
               </div>
