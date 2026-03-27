@@ -531,6 +531,7 @@ export default function HorizontalHome() {
             {SectionServicios}
             {SectionTransporte}
             {SectionTurismo}
+            {SectionServiciosTuristicos}
             {SectionContacto}
           </div>
         </div>
