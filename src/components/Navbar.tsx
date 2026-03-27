@@ -1,0 +1,74 @@
+import { useState } from "react";
+import { Link, useLocation } from "react-router-dom";
+import { Menu, X, Mountain } from "lucide-react";
+import { motion, AnimatePresence } from "framer-motion";
+
+const links = [
+  { to: "/", label: "Inicio" },
+  { to: "/comercio", label: "Comercio" },
+  { to: "/transporte", label: "Transporte" },
+  { to: "/experiencias", label: "Experiencias" },
+  { to: "/galeria", label: "Galería" },
+];
+
+export default function Navbar() {
+  const [open, setOpen] = useState(false);
+  const location = useLocation();
+
+  return (
+    <nav className="fixed top-0 left-0 right-0 z-50 bg-card/90 backdrop-blur-md border-b border-border">
+      <div className="container-narrow flex items-center justify-between h-16 px-4">
+        <Link to="/" className="flex items-center gap-2 text-primary font-heading text-xl font-bold">
+          <Mountain className="w-6 h-6" />
+          Puerto Cisnes
+        </Link>
+
+        {/* Desktop */}
+        <div className="hidden md:flex items-center gap-6">
+          {links.map((l) => (
+            <Link
+              key={l.to}
+              to={l.to}
+              className={`text-sm font-medium transition-colors hover:text-primary ${
+                location.pathname === l.to ? "text-primary" : "text-muted-foreground"
+              }`}
+            >
+              {l.label}
+            </Link>
+          ))}
+        </div>
+
+        {/* Mobile toggle */}
+        <button className="md:hidden text-foreground" onClick={() => setOpen(!open)}>
+          {open ? <X className="w-6 h-6" /> : <Menu className="w-6 h-6" />}
+        </button>
+      </div>
+
+      <AnimatePresence>
+        {open && (
+          <motion.div
+            initial={{ height: 0, opacity: 0 }}
+            animate={{ height: "auto", opacity: 1 }}
+            exit={{ height: 0, opacity: 0 }}
+            className="md:hidden bg-card border-b border-border overflow-hidden"
+          >
+            <div className="flex flex-col p-4 gap-3">
+              {links.map((l) => (
+                <Link
+                  key={l.to}
+                  to={l.to}
+                  onClick={() => setOpen(false)}
+                  className={`text-sm font-medium py-2 ${
+                    location.pathname === l.to ? "text-primary" : "text-muted-foreground"
+                  }`}
+                >
+                  {l.label}
+                </Link>
+              ))}
+            </div>
+          </motion.div>
+        )}
+      </AnimatePresence>
+    </nav>
+  );
+}
