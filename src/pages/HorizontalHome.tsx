@@ -14,12 +14,7 @@ import { toast } from "sonner";
 
 const SECTIONS = ["inicio", "galeria", "servicios", "transporte", "turismo", "contacto"];
 
-const galleryCategories = [
-  { id: "playas", label: "Playas" },
-  { id: "lagos", label: "Lagos y Lagunas" },
-  { id: "cielos", label: "Cielos Patagones" },
-  { id: "pueblo", label: "El Pueblo" },
-];
+// Gallery categories now loaded from Supabase
 
 const serviceCategories = [
   { icon: UtensilsCrossed, title: "Restaurantes", desc: "Sabores patagónicos...", filter: "restaurantes" },
