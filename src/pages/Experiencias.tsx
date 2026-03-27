@@ -55,7 +55,7 @@ export default function Experiencias() {
           <div className="text-center py-12 text-muted-foreground">No hay experiencias aún.</div>
         ) : (
           <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-6">
-            {items.map((item) => <DirectoryCard key={item.id} {...item} />)}
+            {items.map((item) => <DirectoryCard key={item.id} {...item} linkTo={`/experiencia/${item.id}`} />)}
           </div>
         )}
       </div>

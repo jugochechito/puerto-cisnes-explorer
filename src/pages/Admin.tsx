@@ -9,13 +9,14 @@ import GalleryCategoryManager from "@/components/admin/GalleryCategoryManager";
 import RestaurantDetailManager from "@/components/admin/RestaurantDetailManager";
 import BackgroundLayout from "@/components/BackgroundLayout";
 
-type Tab = "comercios" | "transporte" | "experiencias" | "galeria";
+type Tab = "comercios" | "transporte" | "experiencias" | "galeria" | "comentarios";
 
 const tabs: { key: Tab; label: string }[] = [
   { key: "comercios", label: "Comercio" },
   { key: "transporte", label: "Transporte" },
   { key: "experiencias", label: "Experiencias" },
   { key: "galeria", label: "Galería" },
+  { key: "comentarios", label: "Comentarios" },
 ];
 
 const comercioCategorias = [
@@ -61,7 +62,7 @@ export default function Admin() {
   }, [tab, catFilter, session]);
 
   const fetchItems = async () => {
-    if (tab === "galeria") return;
+    if (tab === "galeria" || tab === "comentarios") return;
     let query = supabase.from(tab as any).select("*").order("created_at", { ascending: false });
     if (tab === "comercios" && catFilter !== "todos") {
       query = query.eq("categoria", catFilter);
@@ -130,13 +131,13 @@ export default function Admin() {
           </div>
         )}
 
-        {tab !== "galeria" && (
+        {tab !== "galeria" && tab !== "comentarios" && (
           <button onClick={() => { setEditItem(null); setShowForm(!showForm); }} className="flex items-center gap-2 bg-primary text-primary-foreground px-4 py-2 rounded-lg text-sm font-medium mb-6 hover:opacity-90">
             <Plus className="w-4 h-4" /> Agregar
           </button>
         )}
 
-        {showForm && tab !== "galeria" && (
+        {showForm && tab !== "galeria" && tab !== "comentarios" && (
           <AddForm
             tab={tab}
             editItem={editItem}
@@ -147,8 +148,9 @@ export default function Admin() {
         )}
 
         {tab === "galeria" && <GalleryCategoryManager />}
+        {tab === "comentarios" && <CommentModerator />}
 
-        {tab !== "galeria" && (
+        {tab !== "galeria" && tab !== "comentarios" && (
           <div className="space-y-3 mt-4">
             {filteredItems.map((item) => (
               <div key={item.id} className="bg-card border border-border rounded-lg p-4">
@@ -246,6 +248,9 @@ function AddForm({ tab, editItem, defaultCategoria, onDone, onCancel }: { tab: s
       { key: "categoria", label: "Categoría", type: "select", options: [{ v: "trekking", l: "Trekking" }, { v: "lancha", l: "Lancha" }, { v: "pesca", l: "Pesca" }] },
       { key: "dificultad", label: "Dificultad", type: "select", options: [{ v: "facil", l: "Fácil" }, { v: "moderado", l: "Moderado" }, { v: "dificil", l: "Difícil" }] },
       { key: "duracion", label: "Duración" },
+      { key: "direccion", label: "Dirección" },
+      { key: "latitud", label: "Latitud" },
+      { key: "longitud", label: "Longitud" },
       { key: "telefono", label: "Teléfono" },
       { key: "whatsapp", label: "WhatsApp" },
     ],
@@ -339,6 +344,109 @@ function AddForm({ tab, editItem, defaultCategoria, onDone, onCancel }: { tab: s
           {saving ? "Guardando..." : isEdit ? "Actualizar" : "Guardar"}
         </button>
       </div>
+    </div>
+  );
+}
+
+function CommentModerator() {
+  const [comments, setComments] = useState<any[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [filter, setFilter] = useState<"pendiente" | "aprobada" | "rechazada">("pendiente");
+
+  const fetchComments = async () => {
+    setLoading(true);
+    const { data } = await supabase
+      .from("experiencia_comentarios" as any)
+      .select("*, experiencias(nombre)")
+      .eq("estado", filter)
+      .order("created_at", { ascending: false });
+    setComments(data || []);
+    setLoading(false);
+  };
+
+  useEffect(() => { fetchComments(); }, [filter]);
+
+  const updateStatus = async (id: string, estado: string) => {
+    await supabase.from("experiencia_comentarios" as any).update({ estado }).eq("id", id);
+    toast.success(estado === "aprobada" ? "Comentario aprobado" : "Comentario rechazado");
+    fetchComments();
+  };
+
+  const deleteComment = async (id: string) => {
+    if (!confirm("¿Eliminar este comentario?")) return;
+    await supabase.from("experiencia_comentarios" as any).delete().eq("id", id);
+    toast.success("Eliminado");
+    fetchComments();
+  };
+
+  return (
+    <div>
+      <div className="flex gap-2 mb-6">
+        {(["pendiente", "aprobada", "rechazada"] as const).map((f) => (
+          <button
+            key={f}
+            onClick={() => setFilter(f)}
+            className={`px-3 py-1.5 rounded-lg text-xs font-medium transition-colors border ${
+              filter === f ? "border-primary bg-primary/10 text-primary" : "border-border bg-muted/30 text-muted-foreground"
+            }`}
+          >
+            {f.charAt(0).toUpperCase() + f.slice(1)}s
+          </button>
+        ))}
+      </div>
+      {loading ? (
+        <p className="text-muted-foreground text-center py-8">Cargando...</p>
+      ) : comments.length === 0 ? (
+        <p className="text-muted-foreground text-center py-8">Sin comentarios {filter}s</p>
+      ) : (
+        <div className="space-y-3">
+          {comments.map((c: any) => (
+            <div key={c.id} className="bg-card border border-border rounded-lg p-4">
+              <div className="flex items-start justify-between gap-3">
+                <div className="flex-1 min-w-0">
+                  <div className="flex items-center gap-2 mb-1">
+                    <span className="font-medium text-sm">{c.nombre_usuario}</span>
+                    <span className="text-xs text-muted-foreground">
+                      {"⭐".repeat(c.calificacion)}
+                    </span>
+                  </div>
+                  <p className="text-xs text-muted-foreground mb-1">
+                    Lugar: {(c as any).experiencias?.nombre || "—"}
+                  </p>
+                  <p className="text-sm text-foreground">{c.comentario}</p>
+                  <p className="text-xs text-muted-foreground mt-1">
+                    {new Date(c.created_at).toLocaleDateString("es-CL")}
+                  </p>
+                </div>
+                <div className="flex gap-1.5 shrink-0">
+                  {filter === "pendiente" && (
+                    <>
+                      <button
+                        onClick={() => updateStatus(c.id, "aprobada")}
+                        className="px-3 py-1.5 text-xs bg-primary/15 text-primary rounded-md hover:bg-primary/25"
+                      >
+                        Aprobar
+                      </button>
+                      <button
+                        onClick={() => updateStatus(c.id, "rechazada")}
+                        className="px-3 py-1.5 text-xs bg-destructive/15 text-destructive rounded-md hover:bg-destructive/25"
+                      >
+                        Rechazar
+                      </button>
+                    </>
+                  )}
+                  <button
+                    onClick={() => deleteComment(c.id)}
+                    className="p-1.5 bg-destructive/10 rounded-md hover:bg-destructive/20"
+                  >
+                    <Trash2 className="w-3.5 h-3.5 text-destructive" />
+                  </button>
+                </div>
+              </div>
+            </div>
+          ))}
+        </div>
+      )}
     </div>
   );
 }

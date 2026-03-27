@@ -1,7 +1,9 @@
 import { Phone, MessageCircle, MapPin, Clock, Activity } from "lucide-react";
 import { motion } from "framer-motion";
+import { Link } from "react-router-dom";
 
 interface DirectoryCardProps {
+  id?: string;
   nombre: string;
   descripcion?: string;
   foto_url?: string;
@@ -10,6 +12,7 @@ interface DirectoryCardProps {
   direccion?: string;
   dificultad?: string;
   duracion?: string;
+  linkTo?: string;
 }
 
 const difficultyColors: Record<string, string> = {
@@ -19,8 +22,10 @@ const difficultyColors: Record<string, string> = {
 };
 
 export default function DirectoryCard({
-  nombre, descripcion, foto_url, telefono, whatsapp, direccion, dificultad, duracion,
+  id, nombre, descripcion, foto_url, telefono, whatsapp, direccion, dificultad, duracion, linkTo,
 }: DirectoryCardProps) {
+  const Wrapper = linkTo ? Link : "div";
+  const wrapperProps = linkTo ? { to: linkTo } : {};
   return (
     <motion.div
       initial={{ opacity: 0, y: 20 }}
