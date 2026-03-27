@@ -9,6 +9,7 @@ import Admin from "./pages/Admin";
 import GaleriaCategoria from "./pages/GaleriaCategoria";
 import ComerciosList from "./pages/ComerciosList";
 import ComercioDetalle from "./pages/ComercioDetalle";
+import ExperienciaDetalle from "./pages/ExperienciaDetalle";
 import NotFound from "./pages/NotFound";
 
 const queryClient = new QueryClient();
