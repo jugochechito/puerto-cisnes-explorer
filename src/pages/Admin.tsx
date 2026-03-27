@@ -178,10 +178,12 @@ function AddForm({ tab, editItem, onDone, onCancel }: { tab: string; editItem?: 
     comercios: [
       { key: "nombre", label: "Nombre" },
       { key: "descripcion", label: "Descripción" },
+      { key: "slogan", label: "Slogan" },
       { key: "categoria", label: "Categoría", type: "select", options: [{ v: "restaurantes", l: "Restaurantes" }, { v: "comida_rapida", l: "Comida Rápida" }, { v: "tiendas", l: "Tiendas" }] },
       { key: "telefono", label: "Teléfono" },
       { key: "whatsapp", label: "WhatsApp" },
       { key: "direccion", label: "Dirección" },
+      { key: "horario", label: "Horario" },
     ],
     transporte: [
       { key: "nombre", label: "Nombre" },
