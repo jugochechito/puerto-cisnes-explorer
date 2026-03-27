@@ -210,7 +210,7 @@ function AddForm({ tab, onDone }: { tab: string; onDone: () => void }) {
       }
     }
     const payload = { ...form, ...(foto_url ? { foto_url } : {}) };
-    const { error } = await supabase.from(tab).insert(payload);
+    const { error } = await supabase.from(tab as any).insert(payload as any);
     if (error) toast.error("Error al guardar");
     else { toast.success("Guardado"); onDone(); }
     setSaving(false);
