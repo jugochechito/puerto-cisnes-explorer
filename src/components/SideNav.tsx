@@ -13,6 +13,7 @@ const sections = [
 interface SideNavProps {
   activeSection: string;
   onNavigate: (id: string) => void;
+  onLoginClick?: () => void;
 }
 
 export default function SideNav({ activeSection, onNavigate }: SideNavProps) {
