@@ -158,6 +158,8 @@ export default function HorizontalHome() {
       .then(({ data }) => setGalleryCats(data || []));
     supabase.from("experiencias").select("*").order("created_at", { ascending: false }).limit(8)
       .then(({ data }) => setDestinations(data || []));
+    supabase.from("servicios_turisticos").select("*").order("created_at", { ascending: false }).limit(8)
+      .then(({ data }) => setServiciosTuristicos(data || []));
   }, []);
 
   // Desktop horizontal scroll helpers
