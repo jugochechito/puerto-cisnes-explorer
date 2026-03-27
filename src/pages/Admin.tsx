@@ -263,8 +263,7 @@ function AddForm({ tab, editItem, defaultCategoria, onDone, onCancel }: { tab: s
       { key: "horario", label: "Horario" },
       { key: "sitio_web", label: "Sitio Web" },
       { key: "direccion", label: "Dirección" },
-      { key: "latitud", label: "Latitud" },
-      { key: "longitud", label: "Longitud" },
+      { key: "mapa_iframe", label: "Iframe de Google Maps (pegar código embed)" },
       { key: "telefono", label: "Teléfono" },
       { key: "whatsapp", label: "WhatsApp" },
     ],
@@ -318,6 +317,11 @@ function AddForm({ tab, editItem, defaultCategoria, onDone, onCancel }: { tab: s
               <option value="">Seleccionar</option>
               {f.options?.map((o) => <option key={o.v} value={o.v}>{o.l}</option>)}
             </select>
+          ) : f.key === "mapa_iframe" ? (
+            <textarea value={form[f.key] || ""} onChange={(e) => setForm({ ...form, [f.key]: e.target.value })}
+              placeholder='<iframe src="https://www.google.com/maps/embed?..." ...></iframe>'
+              rows={3}
+              className="w-full px-3 py-2 rounded-md border border-input bg-background text-sm sm:col-span-2" />
           ) : (
             <input type="text" value={form[f.key] || ""} onChange={(e) => setForm({ ...form, [f.key]: e.target.value })}
               className="w-full px-3 py-2 rounded-md border border-input bg-background text-sm" />

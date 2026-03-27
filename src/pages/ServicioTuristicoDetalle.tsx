@@ -2,20 +2,10 @@ import { useState, useEffect } from "react";
 import { useParams, Link } from "react-router-dom";
 import { supabase } from "@/integrations/supabase/client";
 import { motion, AnimatePresence } from "framer-motion";
-import { MapContainer, TileLayer, Marker, Popup } from "react-leaflet";
-import L from "leaflet";
-import "leaflet/dist/leaflet.css";
 import {
   ArrowLeft, Phone, MessageCircle, MapPin, Globe,
   Clock, DollarSign, Camera, ChevronLeft, ChevronRight, X, Compass,
 } from "lucide-react";
-
-delete (L.Icon.Default.prototype as any)._getIconUrl;
-L.Icon.Default.mergeOptions({
-  iconRetinaUrl: "https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/images/marker-icon-2x.png",
-  iconUrl: "https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/images/marker-icon.png",
-  shadowUrl: "https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/images/marker-shadow.png",
-});
 
 const tipoLabels: Record<string, string> = {
   tour: "Tour guiado",
@@ -227,7 +217,7 @@ export default function ServicioTuristicoDetalle() {
         )}
 
         {/* Map */}
-        {item.latitud && item.longitud && (
+        {item.mapa_iframe && (
           <motion.section
             initial={{ opacity: 0, y: 20 }}
             whileInView={{ opacity: 1, y: 0 }}
@@ -238,22 +228,10 @@ export default function ServicioTuristicoDetalle() {
               <MapPin className="w-5 h-5 inline mr-2" />
               Ubicación
             </h2>
-            <div className="rounded-lg overflow-hidden border border-border h-[300px] md:h-[400px]">
-              <MapContainer
-                center={[item.latitud, item.longitud]}
-                zoom={13}
-                scrollWheelZoom={false}
-                className="h-full w-full"
-              >
-                <TileLayer
-                  attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>'
-                  url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png"
-                />
-                <Marker position={[item.latitud, item.longitud]}>
-                  <Popup>{item.nombre}</Popup>
-                </Marker>
-              </MapContainer>
-            </div>
+            <div
+              className="rounded-lg overflow-hidden border border-border h-[300px] md:h-[400px] [&>iframe]:w-full [&>iframe]:h-full [&>iframe]:border-0"
+              dangerouslySetInnerHTML={{ __html: item.mapa_iframe }}
+            />
           </motion.section>
         )}
       </div>
