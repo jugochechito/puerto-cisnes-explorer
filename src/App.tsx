@@ -21,7 +21,7 @@ function Layout() {
       <Route path="/comercios/:categoria" element={<ComerciosList />} />
       <Route path="/comercio/:id" element={<ComercioDetalle />} />
       <Route path="/admin" element={<Admin />} />
-      <Route path="/admin/login" element={<AdminLogin />} />
+      
       <Route path="*" element={<NotFound />} />
     </Routes>
   );

@@ -50,13 +50,13 @@ export default function SideNav({ activeSection, onNavigate, onLoginClick }: Sid
 
       {/* Admin link at bottom */}
       <div className="mt-4">
-        <a
-          href="/admin/login"
+        <button
+          onClick={onLoginClick}
           className="flex items-center justify-center w-10 h-10 md:w-12 md:h-12 rounded-full border border-border text-muted-foreground hover:border-primary hover:text-primary transition-all"
           title="Admin"
         >
           <LogIn className="w-4 h-4 md:w-5 md:h-5" />
-        </a>
+        </button>
       </div>
     </nav>
   );
