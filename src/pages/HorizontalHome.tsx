@@ -115,7 +115,9 @@ export default function HorizontalHome() {
 
   // Destinations (experiencias) state
   const [destinations, setDestinations] = useState<any[]>([]);
-
+  // Servicios turísticos state
+  const [serviciosTuristicos, setServiciosTuristicos] = useState<any[]>([]);
+  const [stPage, setStPage] = useState(0);
   // Gallery state
   const [galleryCats, setGalleryCats] = useState<any[]>([]);
   const [showUpload, setShowUpload] = useState(false);
