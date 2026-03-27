@@ -7,6 +7,7 @@ import { Link } from "react-router-dom";
 import type { Session } from "@supabase/supabase-js";
 import GalleryCategoryManager from "@/components/admin/GalleryCategoryManager";
 import RestaurantDetailManager from "@/components/admin/RestaurantDetailManager";
+import BackgroundLayout from "@/components/BackgroundLayout";
 
 type Tab = "comercios" | "transporte" | "experiencias" | "galeria";
 
