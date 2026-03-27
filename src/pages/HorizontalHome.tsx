@@ -252,7 +252,6 @@ export default function HorizontalHome() {
 
           {/* === GALERÍA === */}
           <section id="galeria" className="w-screen h-screen snap-start flex-shrink-0 flex flex-col items-center justify-center px-8 md:px-20 relative">
-            <div className="absolute inset-0 bg-background" />
             <div className="relative z-10 w-full max-w-5xl">
               <p className="text-center text-muted-foreground mb-10 text-sm md:text-base">
                 Cada imagen cuenta una historia. Explora nuestras colecciones y sumérgete en la belleza de Puerto Cisnes y sus alrededores.
