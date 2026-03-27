@@ -4,7 +4,7 @@ import { motion, AnimatePresence } from "framer-motion";
 import {
   UtensilsCrossed, Home as HomeIcon, ShoppingCart,
   Truck, Anchor, TreePine, Fish, Ship,
-  Instagram, Facebook, Youtube, Users, Send, Shield,
+  Instagram, Facebook, Youtube, Users, Send, Shield, Globe,
   ChevronLeft, ChevronRight, Upload, X, Camera, Phone, MessageCircle, ArrowLeft,
 } from "lucide-react";
 import SideNav from "@/components/SideNav";
