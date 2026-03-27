@@ -1,0 +1,2 @@
+ALTER TABLE comercios DROP CONSTRAINT IF EXISTS comercios_categoria_check;
+ALTER TABLE comercios ADD CONSTRAINT comercios_categoria_check CHECK (categoria IN ('restaurantes', 'hospedaje', 'supermercados', 'otros'));
