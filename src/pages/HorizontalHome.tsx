@@ -280,7 +280,7 @@ export default function HorizontalHome() {
           </section>
 
           {/* === SERVICIOS === */}
-          <section id="servicios" className="w-screen h-screen snap-start flex-shrink-0 flex flex-col items-center justify-center px-8 md:px-20">
+          <section id="servicios" className="w-screen h-screen snap-start flex-shrink-0 flex flex-col items-center justify-center px-8 md:px-20 relative">
             <p className="text-muted-foreground mb-10 text-sm md:text-base text-center">Encuentra todo lo que necesitas para tu estadía.</p>
             <div className="grid grid-cols-2 md:grid-cols-4 gap-6 w-full max-w-5xl">
               {serviceCategories.map((s, i) => (
