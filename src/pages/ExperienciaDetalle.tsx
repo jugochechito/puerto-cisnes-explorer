@@ -345,6 +345,13 @@ export default function ExperienciaDetalle() {
                   rows={3}
                   className="w-full px-4 py-2.5 rounded-lg border border-input bg-background text-sm resize-none"
                 />
+                <MultiImageUploader
+                  maxImages={4}
+                  folder="comentarios"
+                  images={commentImages}
+                  onChange={setCommentImages}
+                  disabled={sending}
+                />
                 <button
                   onClick={submitComment}
                   disabled={sending || !nombre.trim() || !comentario.trim()}
