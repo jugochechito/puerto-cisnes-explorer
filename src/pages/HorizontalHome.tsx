@@ -172,9 +172,33 @@ export default function HorizontalHome() {
     return () => el.removeEventListener("scroll", onScroll);
   }, []);
 
+  // Wheel-based section navigation
+  const isScrolling = useRef(false);
+  useEffect(() => {
+    const el = containerRef.current;
+    if (!el) return;
+    const onWheel = (e: WheelEvent) => {
+      if (detailOpen || showUpload || showLogin) return;
+      e.preventDefault();
+      if (isScrolling.current) return;
+      const delta = Math.abs(e.deltaY) > Math.abs(e.deltaX) ? e.deltaY : e.deltaX;
+      if (Math.abs(delta) < 30) return;
+      isScrolling.current = true;
+      const currentIdx = Math.round(el.scrollLeft / window.innerWidth);
+      if (delta > 0 && currentIdx < SECTIONS.length - 1) {
+        scrollToSection(SECTIONS[currentIdx + 1]);
+      } else if (delta < 0 && currentIdx > 0) {
+        scrollToSection(SECTIONS[currentIdx - 1]);
+      }
+      setTimeout(() => { isScrolling.current = false; }, 800);
+    };
+    el.addEventListener("wheel", onWheel, { passive: false });
+    return () => el.removeEventListener("wheel", onWheel);
+  }, [scrollToSection, detailOpen, showUpload, showLogin]);
+
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
-      if (detailOpen || showUpload) return;
+      if (detailOpen || showUpload || showLogin) return;
       if (e.key === "ArrowRight" && activeIdx < SECTIONS.length - 1) scrollToSection(SECTIONS[activeIdx + 1]);
       if (e.key === "ArrowLeft" && activeIdx > 0) scrollToSection(SECTIONS[activeIdx - 1]);
     };
