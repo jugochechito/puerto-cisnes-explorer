@@ -25,7 +25,7 @@ export default function Transporte() {
           <div className="text-center py-12 text-muted-foreground">No hay registros aún.</div>
         ) : (
           <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-6">
-            {items.map((item) => <DirectoryCard key={item.id} {...item} />)}
+            {items.map((item) => <DirectoryCard key={item.id} {...item} linkTo={`/transporte/${item.id}`} />)}
           </div>
         )}
       </div>
