@@ -151,6 +151,35 @@ export default function ComercioDetalle() {
           )}
         </motion.div>
 
+        {/* Amenidades */}
+        {comercio.amenidades && comercio.amenidades.length > 0 && (
+          <motion.div
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            transition={{ delay: 0.28 }}
+            className="py-8 border-t border-border"
+          >
+            <h2 className="font-heading text-2xl font-bold text-foreground mb-6">Servicios</h2>
+            <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-3">
+              {comercio.amenidades.map((a: string) => {
+                const icons: Record<string, any> = {
+                  "WiFi": Wifi, "TV": Tv, "Calefacción": Flame, "Cocina equipada": UtensilsCrossed,
+                  "Estacionamiento": Car, "Mascotas permitidas": Dog, "Vista al mar": Sunrise,
+                  "Jardín": TreePine, "Tinaja": Bath, "Ropa de cama": BedDouble,
+                  "Lavadora": Shirt, "Desayuno incluido": Coffee,
+                };
+                const Icon = icons[a];
+                return (
+                  <div key={a} className="flex items-center gap-3 p-3 rounded-xl border border-border bg-card/30">
+                    {Icon ? <Icon className="w-5 h-5 text-primary flex-shrink-0" /> : <span className="text-primary">✓</span>}
+                    <span className="text-sm text-foreground">{a}</span>
+                  </div>
+                );
+              })}
+            </div>
+          </motion.div>
+        )}
+
         {/* Menu Section */}
         {menuItems.length > 0 && (
           <motion.div
