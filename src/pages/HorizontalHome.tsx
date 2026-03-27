@@ -225,7 +225,7 @@ export default function HorizontalHome() {
       <img src={heroImg} alt="" className="fixed inset-0 w-full h-full object-cover z-0" aria-hidden="true" />
       <div className="fixed inset-0 bg-background/70 z-0" />
 
-      <SideNav activeSection={SECTIONS[activeIdx]} onNavigate={scrollToSection} />
+      <SideNav activeSection={SECTIONS[activeIdx]} onNavigate={scrollToSection} onLoginClick={() => setShowLogin(true)} />
 
       <div ref={containerRef} className="h-full overflow-x-auto overflow-y-hidden snap-x snap-mandatory scrollbar-hide relative z-10" style={{ scrollbarWidth: "none", scrollBehavior: "smooth" }}>
         <div className="flex h-full" style={{ width: `${SECTIONS.length * 100}vw` }}>
