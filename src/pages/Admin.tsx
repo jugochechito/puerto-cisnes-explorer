@@ -106,7 +106,7 @@ export default function Admin() {
 
         {showForm && tab !== "galeria" && <AddForm tab={tab} onDone={() => { setShowForm(false); fetchItems(); }} />}
 
-        {tab === "galeria" && <GalleryUploadAdmin onDone={fetchItems} />}
+        {tab === "galeria" && <GalleryCategoryManagerLazy />}
 
         <div className="space-y-3 mt-4">
           {items.map((item) => (
