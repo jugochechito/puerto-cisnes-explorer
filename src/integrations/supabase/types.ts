@@ -14,6 +14,82 @@ export type Database = {
   }
   public: {
     Tables: {
+      comercio_imagenes: {
+        Row: {
+          comercio_id: string
+          created_at: string
+          foto_url: string
+          id: string
+          orden: number | null
+        }
+        Insert: {
+          comercio_id: string
+          created_at?: string
+          foto_url: string
+          id?: string
+          orden?: number | null
+        }
+        Update: {
+          comercio_id?: string
+          created_at?: string
+          foto_url?: string
+          id?: string
+          orden?: number | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "comercio_imagenes_comercio_id_fkey"
+            columns: ["comercio_id"]
+            isOneToOne: false
+            referencedRelation: "comercios"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      comercio_menu_items: {
+        Row: {
+          categoria_menu: string | null
+          comercio_id: string
+          created_at: string
+          descripcion: string | null
+          foto_url: string | null
+          id: string
+          nombre: string
+          orden: number | null
+          precio: string | null
+        }
+        Insert: {
+          categoria_menu?: string | null
+          comercio_id: string
+          created_at?: string
+          descripcion?: string | null
+          foto_url?: string | null
+          id?: string
+          nombre: string
+          orden?: number | null
+          precio?: string | null
+        }
+        Update: {
+          categoria_menu?: string | null
+          comercio_id?: string
+          created_at?: string
+          descripcion?: string | null
+          foto_url?: string | null
+          id?: string
+          nombre?: string
+          orden?: number | null
+          precio?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "comercio_menu_items_comercio_id_fkey"
+            columns: ["comercio_id"]
+            isOneToOne: false
+            referencedRelation: "comercios"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       comercios: {
         Row: {
           categoria: string
@@ -21,8 +97,10 @@ export type Database = {
           descripcion: string | null
           direccion: string | null
           foto_url: string | null
+          horario: string | null
           id: string
           nombre: string
+          slogan: string | null
           telefono: string | null
           whatsapp: string | null
         }
@@ -32,8 +110,10 @@ export type Database = {
           descripcion?: string | null
           direccion?: string | null
           foto_url?: string | null
+          horario?: string | null
           id?: string
           nombre: string
+          slogan?: string | null
           telefono?: string | null
           whatsapp?: string | null
         }
@@ -43,8 +123,10 @@ export type Database = {
           descripcion?: string | null
           direccion?: string | null
           foto_url?: string | null
+          horario?: string | null
           id?: string
           nombre?: string
+          slogan?: string | null
           telefono?: string | null
           whatsapp?: string | null
         }

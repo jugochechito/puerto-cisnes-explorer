@@ -7,6 +7,8 @@ import HorizontalHome from "./pages/HorizontalHome";
 import Admin from "./pages/Admin";
 import AdminLogin from "./pages/AdminLogin";
 import GaleriaCategoria from "./pages/GaleriaCategoria";
+import RestaurantesList from "./pages/RestaurantesList";
+import ComercioDetalle from "./pages/ComercioDetalle";
 import NotFound from "./pages/NotFound";
 
 const queryClient = new QueryClient();
@@ -16,6 +18,8 @@ function Layout() {
     <Routes>
       <Route path="/" element={<HorizontalHome />} />
       <Route path="/galeria/:id" element={<GaleriaCategoria />} />
+      <Route path="/comercios/restaurantes" element={<RestaurantesList />} />
+      <Route path="/comercio/:id" element={<ComercioDetalle />} />
       <Route path="/admin" element={<Admin />} />
       <Route path="/admin/login" element={<AdminLogin />} />
       <Route path="*" element={<NotFound />} />
