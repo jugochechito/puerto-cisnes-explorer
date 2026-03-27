@@ -296,7 +296,7 @@ export default function HorizontalHome() {
           </section>
 
           {/* === TRANSPORTE === */}
-          <section id="transporte" className="w-screen h-screen snap-start flex-shrink-0 flex flex-col items-center justify-center px-8 md:px-20">
+          <section id="transporte" className="w-screen h-screen snap-start flex-shrink-0 flex flex-col items-center justify-center px-8 md:px-20 relative">
             <p className="text-muted-foreground mb-10 text-sm md:text-base text-center">Llegar a Puerto Cisnes es parte del viaje.</p>
             <div className="grid grid-cols-1 md:grid-cols-2 gap-6 w-full max-w-4xl">
               {transportCategories.map((t, i) => (
