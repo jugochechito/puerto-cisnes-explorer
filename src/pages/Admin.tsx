@@ -44,11 +44,11 @@ export default function Admin() {
   useEffect(() => {
     const { data: { subscription } } = supabase.auth.onAuthStateChange((_e, s) => {
       setSession(s);
-      if (!s) navigate("/admin/login");
+      if (!s) navigate("/");
     });
     supabase.auth.getSession().then(({ data: { session: s } }) => {
       setSession(s);
-      if (!s) navigate("/admin/login");
+      if (!s) navigate("/");
       setLoading(false);
     });
     return () => subscription.unsubscribe();

@@ -5,7 +5,7 @@ import { Toaster } from "@/components/ui/toaster";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import HorizontalHome from "./pages/HorizontalHome";
 import Admin from "./pages/Admin";
-import AdminLogin from "./pages/AdminLogin";
+
 import GaleriaCategoria from "./pages/GaleriaCategoria";
 import ComerciosList from "./pages/ComerciosList";
 import ComercioDetalle from "./pages/ComercioDetalle";
@@ -21,7 +21,7 @@ function Layout() {
       <Route path="/comercios/:categoria" element={<ComerciosList />} />
       <Route path="/comercio/:id" element={<ComercioDetalle />} />
       <Route path="/admin" element={<Admin />} />
-      <Route path="/admin/login" element={<AdminLogin />} />
+      
       <Route path="*" element={<NotFound />} />
     </Routes>
   );

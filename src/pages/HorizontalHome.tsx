@@ -5,7 +5,7 @@ import {
   UtensilsCrossed, Home as HomeIcon, ShoppingCart,
   Truck, Anchor, TreePine, Fish, Ship,
   Instagram, Facebook, Youtube, Users, Send, Shield, Globe,
-  ChevronLeft, ChevronRight, Upload, X, Camera, Phone, MessageCircle, ArrowLeft,
+  ChevronLeft, ChevronRight, Upload, X, Camera, Phone, MessageCircle, ArrowLeft, Lock,
 } from "lucide-react";
 import SideNav from "@/components/SideNav";
 import heroImg from "@/assets/hero-cisnes.jpg";
@@ -132,6 +132,27 @@ export default function HorizontalHome() {
   const [detailItems, setDetailItems] = useState<any[]>([]);
   const [detailLoading, setDetailLoading] = useState(false);
 
+  // Login modal state
+  const [showLogin, setShowLogin] = useState(false);
+  const [loginEmail, setLoginEmail] = useState("");
+  const [loginPassword, setLoginPassword] = useState("");
+  const [loginLoading, setLoginLoading] = useState(false);
+
+  const handleLogin = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setLoginLoading(true);
+    const { error } = await supabase.auth.signInWithPassword({ email: loginEmail, password: loginPassword });
+    if (error) toast.error("Credenciales inválidas");
+    else {
+      toast.success("Sesión iniciada");
+      setShowLogin(false);
+      setLoginEmail("");
+      setLoginPassword("");
+      navigate("/admin");
+    }
+    setLoginLoading(false);
+  };
+
   useEffect(() => {
     supabase.from("galeria_categorias").select("*").order("orden", { ascending: true })
       .then(({ data }) => setGalleryCats(data || []));
@@ -200,15 +221,17 @@ export default function HorizontalHome() {
 
   return (
     <div className="h-screen w-screen overflow-hidden relative">
-      <SideNav activeSection={SECTIONS[activeIdx]} onNavigate={scrollToSection} />
+      {/* Fixed background image for all sections */}
+      <img src={heroImg} alt="" className="fixed inset-0 w-full h-full object-cover z-0" aria-hidden="true" />
+      <div className="fixed inset-0 bg-background/70 z-0" />
 
-      <div ref={containerRef} className="h-full overflow-x-auto overflow-y-hidden snap-x snap-mandatory scrollbar-hide" style={{ scrollbarWidth: "none" }}>
+      <SideNav activeSection={SECTIONS[activeIdx]} onNavigate={scrollToSection} onLoginClick={() => setShowLogin(true)} />
+
+      <div ref={containerRef} className="h-full overflow-x-auto overflow-y-hidden snap-x snap-mandatory scrollbar-hide relative z-10" style={{ scrollbarWidth: "none", scrollBehavior: "smooth" }}>
         <div className="flex h-full" style={{ width: `${SECTIONS.length * 100}vw` }}>
 
           {/* === INICIO === */}
           <section id="inicio" className="w-screen h-screen snap-start flex-shrink-0 relative flex items-center justify-center overflow-hidden">
-            <img src={heroImg} alt="Puerto Cisnes" className="absolute inset-0 w-full h-full object-cover" />
-            <div className="absolute inset-0 bg-background/70" />
             <div className="relative z-10 text-center px-4 max-w-3xl">
               <motion.h1 initial={{ opacity: 0, y: 30 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 1 }}
                 className="font-heading text-5xl md:text-7xl lg:text-8xl font-bold text-foreground mb-6 tracking-wider uppercase">
@@ -229,7 +252,6 @@ export default function HorizontalHome() {
 
           {/* === GALERÍA === */}
           <section id="galeria" className="w-screen h-screen snap-start flex-shrink-0 flex flex-col items-center justify-center px-8 md:px-20 relative">
-            <div className="absolute inset-0 bg-background" />
             <div className="relative z-10 w-full max-w-5xl">
               <p className="text-center text-muted-foreground mb-10 text-sm md:text-base">
                 Cada imagen cuenta una historia. Explora nuestras colecciones y sumérgete en la belleza de Puerto Cisnes y sus alrededores.
@@ -258,7 +280,7 @@ export default function HorizontalHome() {
           </section>
 
           {/* === SERVICIOS === */}
-          <section id="servicios" className="w-screen h-screen snap-start flex-shrink-0 flex flex-col items-center justify-center px-8 md:px-20">
+          <section id="servicios" className="w-screen h-screen snap-start flex-shrink-0 flex flex-col items-center justify-center px-8 md:px-20 relative">
             <p className="text-muted-foreground mb-10 text-sm md:text-base text-center">Encuentra todo lo que necesitas para tu estadía.</p>
             <div className="grid grid-cols-2 md:grid-cols-4 gap-6 w-full max-w-5xl">
               {serviceCategories.map((s, i) => (
@@ -274,7 +296,7 @@ export default function HorizontalHome() {
           </section>
 
           {/* === TRANSPORTE === */}
-          <section id="transporte" className="w-screen h-screen snap-start flex-shrink-0 flex flex-col items-center justify-center px-8 md:px-20">
+          <section id="transporte" className="w-screen h-screen snap-start flex-shrink-0 flex flex-col items-center justify-center px-8 md:px-20 relative">
             <p className="text-muted-foreground mb-10 text-sm md:text-base text-center">Llegar a Puerto Cisnes es parte del viaje.</p>
             <div className="grid grid-cols-1 md:grid-cols-2 gap-6 w-full max-w-4xl">
               {transportCategories.map((t, i) => (
@@ -290,7 +312,7 @@ export default function HorizontalHome() {
           </section>
 
           {/* === TURISMO === */}
-          <section id="turismo" className="w-screen h-screen snap-start flex-shrink-0 flex flex-col items-center justify-center px-8 md:px-20">
+          <section id="turismo" className="w-screen h-screen snap-start flex-shrink-0 flex flex-col items-center justify-center px-8 md:px-20 relative">
             <p className="text-muted-foreground mb-10 text-sm md:text-base text-center">Descubre la belleza natural que espera en los alrededores.</p>
             <div className="flex items-center gap-6 w-full max-w-5xl">
               <button onClick={() => setDestPage(Math.max(0, destPage - 1))} disabled={destPage === 0}
@@ -318,7 +340,7 @@ export default function HorizontalHome() {
           </section>
 
           {/* === CONTACTO === */}
-          <section id="contacto" className="w-screen h-screen snap-start flex-shrink-0 flex flex-col items-center justify-center px-8 md:px-20">
+          <section id="contacto" className="w-screen h-screen snap-start flex-shrink-0 flex flex-col items-center justify-center px-8 md:px-20 relative">
             <p className="text-muted-foreground mb-4 text-sm md:text-base text-center max-w-xl">
               Síguenos en nuestras redes, conoce nuestra historia o envíanos un mensaje.<br />
               Estamos aquí para ayudarte a descubrir la magia de Puerto Cisnes.
@@ -375,6 +397,44 @@ export default function HorizontalHome() {
           </div>
         </div>
       )}
+
+      {/* Login Modal */}
+      <AnimatePresence>
+        {showLogin && (
+          <motion.div
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            className="fixed inset-0 z-[60] bg-background/80 backdrop-blur-sm flex items-center justify-center p-4"
+            onClick={() => setShowLogin(false)}
+          >
+            <motion.div
+              initial={{ scale: 0.95, opacity: 0 }}
+              animate={{ scale: 1, opacity: 1 }}
+              exit={{ scale: 0.95, opacity: 0 }}
+              className="bg-card border border-border rounded-xl p-8 w-full max-w-sm"
+              onClick={(e) => e.stopPropagation()}
+            >
+              <div className="flex items-center justify-center mb-6">
+                <div className="bg-primary/10 p-3 rounded-full">
+                  <Lock className="w-6 h-6 text-primary" />
+                </div>
+              </div>
+              <h3 className="font-heading text-2xl font-bold text-center mb-6 text-foreground">Administración</h3>
+              <form onSubmit={handleLogin} className="space-y-4">
+                <input type="email" placeholder="Email" value={loginEmail} onChange={(e) => setLoginEmail(e.target.value)}
+                  className="w-full px-3 py-2 rounded-md border border-input bg-background text-foreground text-sm" required />
+                <input type="password" placeholder="Contraseña" value={loginPassword} onChange={(e) => setLoginPassword(e.target.value)}
+                  className="w-full px-3 py-2 rounded-md border border-input bg-background text-foreground text-sm" required />
+                <button type="submit" disabled={loginLoading}
+                  className="w-full bg-primary text-primary-foreground py-2 rounded-md font-medium text-sm hover:opacity-90 disabled:opacity-50">
+                  {loginLoading ? "Ingresando..." : "Ingresar"}
+                </button>
+              </form>
+            </motion.div>
+          </motion.div>
+        )}
+      </AnimatePresence>
     </div>
   );
 }

@@ -13,9 +13,10 @@ const sections = [
 interface SideNavProps {
   activeSection: string;
   onNavigate: (id: string) => void;
+  onLoginClick?: () => void;
 }
 
-export default function SideNav({ activeSection, onNavigate }: SideNavProps) {
+export default function SideNav({ activeSection, onNavigate, onLoginClick }: SideNavProps) {
   return (
     <nav className="fixed left-0 top-0 bottom-0 z-50 flex flex-col items-center justify-center gap-4 w-16 md:w-20">
       {sections.map((s) => {
@@ -49,13 +50,13 @@ export default function SideNav({ activeSection, onNavigate }: SideNavProps) {
 
       {/* Admin link at bottom */}
       <div className="mt-4">
-        <a
-          href="/admin/login"
+        <button
+          onClick={onLoginClick}
           className="flex items-center justify-center w-10 h-10 md:w-12 md:h-12 rounded-full border border-border text-muted-foreground hover:border-primary hover:text-primary transition-all"
           title="Admin"
         >
           <LogIn className="w-4 h-4 md:w-5 md:h-5" />
-        </a>
+        </button>
       </div>
     </nav>
   );
