@@ -80,6 +80,7 @@ export default function ExperienciaDetalle() {
     setNombre("");
     setComentario("");
     setCalificacion(5);
+    setCommentImages([]);
   };
 
   const allImages = [
