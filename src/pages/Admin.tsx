@@ -2,7 +2,7 @@ import { useEffect, useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { useNavigate } from "react-router-dom";
 import { toast } from "sonner";
-import { LogOut, Plus, Trash2, Check, X, Image, ArrowLeft, Pencil } from "lucide-react";
+import { LogOut, Plus, Trash2, ArrowLeft, Pencil, X } from "lucide-react";
 import { Link } from "react-router-dom";
 import type { Session } from "@supabase/supabase-js";
 import GalleryCategoryManager from "@/components/admin/GalleryCategoryManager";
@@ -17,10 +17,25 @@ const tabs: { key: Tab; label: string }[] = [
   { key: "galeria", label: "Galería" },
 ];
 
+const comercioCategorias = [
+  { value: "todos", label: "Todos" },
+  { value: "restaurantes", label: "Restaurantes" },
+  { value: "hospedaje", label: "Cabañas / Hospedaje" },
+  { value: "supermercados", label: "Supermercados" },
+  { value: "otros", label: "Otros Servicios" },
+];
+
+const AMENIDADES_OPTIONS = [
+  "WiFi", "Estacionamiento", "Tinaja", "TV", "Calefacción", "Cocina equipada",
+  "Lavadora", "Ropa de cama", "Toallas", "Parrilla/Quincho", "Vista al mar",
+  "Jardín", "Mascotas permitidas", "Desayuno incluido",
+];
+
 export default function Admin() {
   const [session, setSession] = useState<Session | null>(null);
   const [loading, setLoading] = useState(true);
   const [tab, setTab] = useState<Tab>("comercios");
+  const [catFilter, setCatFilter] = useState("todos");
   const [items, setItems] = useState<any[]>([]);
   const [showForm, setShowForm] = useState(false);
   const [editItem, setEditItem] = useState<any | null>(null);
@@ -42,31 +57,22 @@ export default function Admin() {
   useEffect(() => {
     if (!session) return;
     fetchItems();
-  }, [tab, session]);
+  }, [tab, catFilter, session]);
 
   const fetchItems = async () => {
-    const table = tab === "galeria" ? "galeria_fotos" : tab;
-    const { data } = await supabase.from(table).select("*").order("created_at", { ascending: false });
+    if (tab === "galeria") return;
+    let query = supabase.from(tab as any).select("*").order("created_at", { ascending: false });
+    if (tab === "comercios" && catFilter !== "todos") {
+      query = query.eq("categoria", catFilter);
+    }
+    const { data } = await query;
     setItems(data || []);
   };
 
   const handleDelete = async (id: string) => {
     if (!confirm("¿Eliminar este registro?")) return;
-    const table = tab === "galeria" ? "galeria_fotos" : tab;
-    await supabase.from(table).delete().eq("id", id);
+    await supabase.from(tab as any).delete().eq("id", id);
     toast.success("Eliminado");
-    fetchItems();
-  };
-
-  const handleApprove = async (id: string) => {
-    await supabase.from("galeria_fotos").update({ estado: "aprobada" }).eq("id", id);
-    toast.success("Foto aprobada");
-    fetchItems();
-  };
-
-  const handleReject = async (id: string) => {
-    await supabase.from("galeria_fotos").update({ estado: "rechazada" }).eq("id", id);
-    toast.success("Foto rechazada");
     fetchItems();
   };
 
@@ -83,6 +89,8 @@ export default function Admin() {
   if (loading) return <div className="min-h-screen flex items-center justify-center text-muted-foreground">Cargando...</div>;
   if (!session) return null;
 
+  const filteredItems = items;
+
   return (
     <div className="pt-20 section-padding">
       <div className="container-narrow">
@@ -98,14 +106,27 @@ export default function Admin() {
           </button>
         </div>
 
+        {/* Main tabs */}
         <div className="flex flex-wrap gap-2 mb-6">
           {tabs.map((t) => (
-            <button key={t.key} onClick={() => { setTab(t.key); setShowForm(false); setEditItem(null); }}
+            <button key={t.key} onClick={() => { setTab(t.key); setShowForm(false); setEditItem(null); setCatFilter("todos"); }}
               className={`px-4 py-2 rounded-full text-sm font-medium transition-colors ${tab === t.key ? "bg-primary text-primary-foreground" : "bg-secondary text-secondary-foreground"}`}>
               {t.label}
             </button>
           ))}
         </div>
+
+        {/* Category sub-filters for comercios */}
+        {tab === "comercios" && (
+          <div className="flex flex-wrap gap-2 mb-6">
+            {comercioCategorias.map((c) => (
+              <button key={c.value} onClick={() => setCatFilter(c.value)}
+                className={`px-3 py-1.5 rounded-lg text-xs font-medium transition-colors border ${catFilter === c.value ? "border-primary bg-primary/10 text-primary" : "border-border bg-muted/30 text-muted-foreground hover:text-foreground"}`}>
+                {c.label}
+              </button>
+            ))}
+          </div>
+        )}
 
         {tab !== "galeria" && (
           <button onClick={() => { setEditItem(null); setShowForm(!showForm); }} className="flex items-center gap-2 bg-primary text-primary-foreground px-4 py-2 rounded-lg text-sm font-medium mb-6 hover:opacity-90">
@@ -117,6 +138,7 @@ export default function Admin() {
           <AddForm
             tab={tab}
             editItem={editItem}
+            defaultCategoria={catFilter !== "todos" ? catFilter : undefined}
             onDone={() => { setShowForm(false); setEditItem(null); fetchItems(); }}
             onCancel={() => { setShowForm(false); setEditItem(null); }}
           />
@@ -126,14 +148,25 @@ export default function Admin() {
 
         {tab !== "galeria" && (
           <div className="space-y-3 mt-4">
-            {items.map((item) => (
+            {filteredItems.map((item) => (
               <div key={item.id} className="bg-card border border-border rounded-lg p-4">
                 <div className="flex items-center gap-4">
                   {item.foto_url && <img src={item.foto_url} alt="" className="w-16 h-16 object-cover rounded" />}
                   <div className="flex-1 min-w-0">
                     <p className="font-medium truncate">{item.nombre || item.nombre_usuario || "Sin nombre"}</p>
-                    <p className="text-xs text-muted-foreground truncate">{item.descripcion || item.categoria || ""}</p>
-                    {item.estado && <span className={`text-xs px-2 py-0.5 rounded-full ${item.estado === "aprobada" ? "bg-primary/20 text-primary" : item.estado === "pendiente" ? "bg-accent/20 text-accent-foreground" : "bg-destructive/20 text-destructive"}`}>{item.estado}</span>}
+                    <p className="text-xs text-muted-foreground truncate">{item.descripcion || ""}</p>
+                    {item.categoria && (
+                      <span className="text-xs px-2 py-0.5 rounded-full bg-secondary text-secondary-foreground mt-1 inline-block">
+                        {comercioCategorias.find(c => c.value === item.categoria)?.label || item.categoria}
+                      </span>
+                    )}
+                    {item.amenidades && item.amenidades.length > 0 && (
+                      <div className="flex flex-wrap gap-1 mt-1">
+                        {item.amenidades.map((a: string) => (
+                          <span key={a} className="text-[10px] px-1.5 py-0.5 rounded bg-primary/10 text-primary">{a}</span>
+                        ))}
+                      </div>
+                    )}
                   </div>
                   <div className="flex gap-2">
                     <button onClick={() => handleEdit(item)} className="p-2 bg-muted rounded-md hover:bg-muted/80" title="Editar">
@@ -144,12 +177,15 @@ export default function Admin() {
                     </button>
                   </div>
                 </div>
-                {tab === "comercios" && (item.categoria === "restaurantes" || item.categoria === "hospedaje") && (
+                {tab === "comercios" && item.categoria === "restaurantes" && (
+                  <RestaurantDetailManager comercioId={item.id} />
+                )}
+                {tab === "comercios" && item.categoria === "hospedaje" && (
                   <RestaurantDetailManager comercioId={item.id} />
                 )}
               </div>
             ))}
-            {items.length === 0 && <p className="text-center text-muted-foreground py-8">Sin registros</p>}
+            {filteredItems.length === 0 && <p className="text-center text-muted-foreground py-8">Sin registros</p>}
           </div>
         )}
       </div>
@@ -157,22 +193,31 @@ export default function Admin() {
   );
 }
 
-function AddForm({ tab, editItem, onDone, onCancel }: { tab: string; editItem?: any; onDone: () => void; onCancel: () => void }) {
+function AddForm({ tab, editItem, defaultCategoria, onDone, onCancel }: { tab: string; editItem?: any; defaultCategoria?: string; onDone: () => void; onCancel: () => void }) {
   const isEdit = !!editItem;
   const [form, setForm] = useState<Record<string, string>>(() => {
     if (editItem) {
       const copy: Record<string, string> = {};
       for (const key of Object.keys(editItem)) {
-        if (editItem[key] != null && key !== "id" && key !== "created_at" && key !== "foto_url") {
+        if (editItem[key] != null && key !== "id" && key !== "created_at" && key !== "foto_url" && key !== "amenidades") {
           copy[key] = String(editItem[key]);
         }
       }
       return copy;
     }
+    if (defaultCategoria && tab === "comercios") {
+      return { categoria: defaultCategoria };
+    }
     return {};
+  });
+  const [amenidades, setAmenidades] = useState<string[]>(() => {
+    if (editItem?.amenidades) return editItem.amenidades;
+    return [];
   });
   const [file, setFile] = useState<File | null>(null);
   const [saving, setSaving] = useState(false);
+
+  const isHospedaje = form.categoria === "hospedaje";
 
   const fields: Record<string, { key: string; label: string; type?: string; options?: { v: string; l: string }[] }[]> = {
     comercios: [
@@ -203,6 +248,10 @@ function AddForm({ tab, editItem, onDone, onCancel }: { tab: string; editItem?: 
     ],
   };
 
+  const toggleAmenidad = (a: string) => {
+    setAmenidades(prev => prev.includes(a) ? prev.filter(x => x !== a) : [...prev, a]);
+  };
+
   const save = async () => {
     if (!form.nombre) return toast.error("Nombre requerido");
     setSaving(true);
@@ -215,14 +264,17 @@ function AddForm({ tab, editItem, onDone, onCancel }: { tab: string; editItem?: 
         foto_url = supabase.storage.from("fotos").getPublicUrl(path).data.publicUrl;
       }
     }
-    const payload = { ...form, ...(foto_url ? { foto_url } : {}) };
+    const payload: any = { ...form, ...(foto_url ? { foto_url } : {}) };
+    if (tab === "comercios") {
+      payload.amenidades = amenidades;
+    }
 
     if (isEdit) {
-      const { error } = await supabase.from(tab as any).update(payload as any).eq("id", editItem.id);
+      const { error } = await supabase.from(tab as any).update(payload).eq("id", editItem.id);
       if (error) toast.error("Error al actualizar");
       else { toast.success("Actualizado"); onDone(); }
     } else {
-      const { error } = await supabase.from(tab as any).insert(payload as any);
+      const { error } = await supabase.from(tab as any).insert(payload);
       if (error) toast.error("Error al guardar");
       else { toast.success("Guardado"); onDone(); }
     }
@@ -250,6 +302,30 @@ function AddForm({ tab, editItem, onDone, onCancel }: { tab: string; editItem?: 
           )}
         </div>
       ))}
+
+      {/* Amenidades section for hospedaje */}
+      {tab === "comercios" && isHospedaje && (
+        <div className="sm:col-span-2">
+          <label className="text-xs text-muted-foreground block mb-2">Servicios / Amenidades</label>
+          <div className="flex flex-wrap gap-2">
+            {AMENIDADES_OPTIONS.map((a) => (
+              <button
+                key={a}
+                type="button"
+                onClick={() => toggleAmenidad(a)}
+                className={`px-3 py-1.5 rounded-lg text-xs font-medium border transition-colors ${
+                  amenidades.includes(a)
+                    ? "border-primary bg-primary/15 text-primary"
+                    : "border-border bg-muted/30 text-muted-foreground hover:text-foreground"
+                }`}
+              >
+                {amenidades.includes(a) && "✓ "}{a}
+              </button>
+            ))}
+          </div>
+        </div>
+      )}
+
       <div>
         <label className="text-xs text-muted-foreground block mb-1">Foto {isEdit && "(dejar vacío para mantener)"}</label>
         <input type="file" accept="image/*" onChange={(e) => setFile(e.target.files?.[0] || null)} className="text-sm" />

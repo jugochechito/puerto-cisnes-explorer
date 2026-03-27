@@ -92,6 +92,7 @@ export type Database = {
       }
       comercios: {
         Row: {
+          amenidades: string[] | null
           categoria: string
           created_at: string
           descripcion: string | null
@@ -105,6 +106,7 @@ export type Database = {
           whatsapp: string | null
         }
         Insert: {
+          amenidades?: string[] | null
           categoria: string
           created_at?: string
           descripcion?: string | null
@@ -118,6 +120,7 @@ export type Database = {
           whatsapp?: string | null
         }
         Update: {
+          amenidades?: string[] | null
           categoria?: string
           created_at?: string
           descripcion?: string | null
