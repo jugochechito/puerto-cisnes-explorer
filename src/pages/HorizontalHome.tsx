@@ -154,6 +154,8 @@ export default function HorizontalHome() {
   useEffect(() => {
     supabase.from("galeria_categorias").select("*").order("orden", { ascending: true })
       .then(({ data }) => setGalleryCats(data || []));
+    supabase.from("experiencias").select("*").order("created_at", { ascending: false }).limit(8)
+      .then(({ data }) => setDestinations(data || []));
   }, []);
 
   // Desktop horizontal scroll helpers
