@@ -260,7 +260,7 @@ export default function HorizontalHome() {
           {/* === SERVICIOS === */}
           <section id="servicios" className="w-screen h-screen snap-start flex-shrink-0 flex flex-col items-center justify-center px-8 md:px-20">
             <p className="text-muted-foreground mb-10 text-sm md:text-base text-center">Encuentra todo lo que necesitas para tu estadía.</p>
-            <div className="grid grid-cols-1 md:grid-cols-3 gap-6 w-full max-w-4xl">
+            <div className="grid grid-cols-2 md:grid-cols-4 gap-6 w-full max-w-5xl">
               {serviceCategories.map((s, i) => (
                 <motion.div key={s.title} initial={{ opacity: 0, y: 20 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true }} transition={{ delay: i * 0.1 }}
                   onClick={() => navigate(`/comercios/${s.filter}`)}
