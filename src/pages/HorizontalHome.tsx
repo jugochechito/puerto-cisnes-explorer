@@ -8,13 +8,13 @@ import {
   ChevronLeft, ChevronRight, Upload, X, Camera, Phone, MessageCircle, ArrowLeft, Lock,
 } from "lucide-react";
 import SideNav from "@/components/SideNav";
+import MobileNav from "@/components/MobileNav";
 import heroImg from "@/assets/hero-cisnes.jpg";
 import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
+import { useIsMobile } from "@/hooks/use-mobile";
 
 const SECTIONS = ["inicio", "galeria", "servicios", "transporte", "turismo", "contacto"];
-
-// Gallery categories now loaded from Supabase
 
 const serviceCategories = [
   { icon: UtensilsCrossed, title: "Restaurantes", desc: "Sabores patagónicos auténticos.", filter: "restaurantes" },
@@ -114,6 +114,7 @@ function DetailPanel({ items, loading, onClose, title }: { items: any[]; loading
 
 export default function HorizontalHome() {
   const navigate = useNavigate();
+  const isMobile = useIsMobile();
   const containerRef = useRef<HTMLDivElement>(null);
   const [activeIdx, setActiveIdx] = useState(0);
   const [destPage, setDestPage] = useState(0);
@@ -158,23 +159,31 @@ export default function HorizontalHome() {
       .then(({ data }) => setGalleryCats(data || []));
   }, []);
 
+  // Desktop horizontal scroll helpers
   const scrollToSection = useCallback((id: string) => {
+    if (isMobile) {
+      const el = document.getElementById(id);
+      if (el) el.scrollIntoView({ behavior: "smooth" });
+      return;
+    }
     const idx = SECTIONS.indexOf(id);
     if (idx === -1 || !containerRef.current) return;
     containerRef.current.scrollTo({ left: idx * window.innerWidth, behavior: "smooth" });
-  }, []);
+  }, [isMobile]);
 
   useEffect(() => {
+    if (isMobile) return;
     const el = containerRef.current;
     if (!el) return;
     const onScroll = () => setActiveIdx(Math.round(el.scrollLeft / window.innerWidth));
     el.addEventListener("scroll", onScroll, { passive: true });
     return () => el.removeEventListener("scroll", onScroll);
-  }, []);
+  }, [isMobile]);
 
-  // Wheel-based section navigation
+  // Wheel-based section navigation (desktop only)
   const isScrolling = useRef(false);
   useEffect(() => {
+    if (isMobile) return;
     const el = containerRef.current;
     if (!el) return;
     const onWheel = (e: WheelEvent) => {
@@ -194,9 +203,10 @@ export default function HorizontalHome() {
     };
     el.addEventListener("wheel", onWheel, { passive: false });
     return () => el.removeEventListener("wheel", onWheel);
-  }, [scrollToSection, detailOpen, showUpload, showLogin]);
+  }, [scrollToSection, detailOpen, showUpload, showLogin, isMobile]);
 
   useEffect(() => {
+    if (isMobile) return;
     const onKey = (e: KeyboardEvent) => {
       if (detailOpen || showUpload || showLogin) return;
       if (e.key === "ArrowRight" && activeIdx < SECTIONS.length - 1) scrollToSection(SECTIONS[activeIdx + 1]);
@@ -204,7 +214,7 @@ export default function HorizontalHome() {
     };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
-  }, [activeIdx, scrollToSection, detailOpen, showUpload, showLogin]);
+  }, [activeIdx, scrollToSection, detailOpen, showUpload, showLogin, isMobile]);
 
   const openServiceCategory = async (filter: string, title: string) => {
     setDetailTitle(title);
@@ -243,154 +253,208 @@ export default function HorizontalHome() {
   const totalDestPages = Math.ceil(destinations.length / destsPerPage);
   const visibleDests = destinations.slice(destPage * destsPerPage, destPage * destsPerPage + destsPerPage);
 
+  /* ===== SECTION CONTENT (shared between mobile & desktop) ===== */
+
+  const SectionInicio = (
+    <section id="inicio" className={`${isMobile ? "min-h-screen" : "w-screen h-screen snap-start flex-shrink-0"} relative flex items-center justify-center overflow-hidden`}>
+      <div className="relative z-10 text-center px-4 max-w-3xl">
+        <motion.h1 initial={{ opacity: 0, y: 30 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 1 }}
+          className="font-heading text-5xl md:text-7xl lg:text-8xl font-bold text-foreground mb-6 tracking-wider uppercase">
+          Puerto Cisnes
+        </motion.h1>
+        <motion.p initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 1, delay: 0.3 }}
+          className="text-base md:text-lg text-muted-foreground mb-8 leading-relaxed max-w-2xl mx-auto">
+          Donde los fiordos se encuentran con bosques siempreverdes. Un refugio de
+          naturaleza indómita y gente cálida te espera al final de la Carretera Austral.
+          <br />Descubre la magia de la Patagonia Aysén.
+        </motion.p>
+        <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: 0.8 }} className="flex flex-col items-center gap-2">
+          <span className="text-xs tracking-[0.3em] uppercase text-foreground font-medium">Explora</span>
+          <motion.span animate={{ y: [0, 6, 0] }} transition={{ repeat: Infinity, duration: 1.5 }} className="text-foreground text-lg">↓</motion.span>
+        </motion.div>
+      </div>
+    </section>
+  );
+
+  const SectionGaleria = (
+    <section id="galeria" className={`${isMobile ? "min-h-screen py-20" : "w-screen h-screen snap-start flex-shrink-0"} flex flex-col items-center justify-center px-6 md:px-20 relative`}>
+      <div className="relative z-10 w-full max-w-5xl">
+        <h2 className="font-heading text-3xl md:text-4xl font-bold text-foreground text-center mb-4">Galería</h2>
+        <p className="text-center text-muted-foreground mb-10 text-sm md:text-base">
+          Cada imagen cuenta una historia. Explora nuestras colecciones y sumérgete en la belleza de Puerto Cisnes y sus alrededores.
+        </p>
+        {galleryCats.length === 0 ? (
+          <p className="text-muted-foreground text-center py-10">Próximamente: galerías fotográficas de Puerto Cisnes.</p>
+        ) : (
+          <div className={`grid ${isMobile ? "grid-cols-1 gap-4" : "grid-cols-2 md:grid-cols-3 gap-4 md:gap-6"}`}>
+            {galleryCats.map((cat, i) => (
+              <motion.div key={cat.id} initial={{ opacity: 0, y: 20 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true }} transition={{ delay: i * 0.1 }}
+                onClick={() => navigate(`/galeria/${cat.id}`)}
+                className={`rounded-xl border border-border bg-card/50 backdrop-blur-sm overflow-hidden flex items-end p-5 cursor-pointer hover:border-primary/50 transition-colors relative ${!isMobile && i === 0 ? "row-span-2 min-h-[280px] md:min-h-[360px]" : "min-h-[130px] md:min-h-[170px]"}`}>
+                {cat.foto_portada_url && <img src={cat.foto_portada_url} alt={cat.nombre} className="absolute inset-0 w-full h-full object-cover" />}
+                {cat.foto_portada_url && <div className="absolute inset-0 bg-background/40" />}
+                <h3 className="font-heading font-semibold text-foreground text-lg relative z-10">{cat.nombre}</h3>
+              </motion.div>
+            ))}
+          </div>
+        )}
+        <div className="text-center mt-6">
+          <button onClick={() => setShowUpload(true)} className="inline-flex items-center gap-2 text-sm text-muted-foreground hover:text-foreground transition-colors">
+            <Upload className="w-4 h-4" /> Subir tu foto
+          </button>
+        </div>
+      </div>
+    </section>
+  );
+
+  const SectionServicios = (
+    <section id="servicios" className={`${isMobile ? "min-h-screen py-20" : "w-screen h-screen snap-start flex-shrink-0"} flex flex-col items-center justify-center px-6 md:px-20 relative`}>
+      <h2 className="font-heading text-3xl md:text-4xl font-bold text-foreground text-center mb-4">Servicios</h2>
+      <p className="text-muted-foreground mb-10 text-sm md:text-base text-center">Encuentra todo lo que necesitas para tu estadía.</p>
+      <div className={`grid ${isMobile ? "grid-cols-2 gap-4" : "grid-cols-2 md:grid-cols-4 gap-6"} w-full max-w-5xl`}>
+        {serviceCategories.map((s, i) => (
+          <motion.div key={s.title} initial={{ opacity: 0, y: 20 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true }} transition={{ delay: i * 0.1 }}
+            onClick={() => navigate(`/comercios/${s.filter}`)}
+            className="rounded-xl border border-border bg-card/30 p-6 md:p-8 text-center hover:border-primary/50 transition-colors cursor-pointer">
+            <s.icon className="w-7 h-7 md:w-8 md:h-8 mx-auto mb-3 md:mb-4 text-foreground" strokeWidth={1.5} />
+            <h3 className="font-heading font-bold text-foreground text-base md:text-lg mb-1 md:mb-2">{s.title}</h3>
+            <p className="text-xs md:text-sm text-muted-foreground">{s.desc}</p>
+          </motion.div>
+        ))}
+      </div>
+    </section>
+  );
+
+  const SectionTransporte = (
+    <section id="transporte" className={`${isMobile ? "min-h-screen py-20" : "w-screen h-screen snap-start flex-shrink-0"} flex flex-col items-center justify-center px-6 md:px-20 relative`}>
+      <h2 className="font-heading text-3xl md:text-4xl font-bold text-foreground text-center mb-4">Transporte</h2>
+      <p className="text-muted-foreground mb-10 text-sm md:text-base text-center">Llegar a Puerto Cisnes es parte del viaje.</p>
+      <div className={`grid ${isMobile ? "grid-cols-1 gap-4" : "grid-cols-1 md:grid-cols-2 gap-6"} w-full max-w-4xl`}>
+        {transportCategories.map((t, i) => (
+          <motion.div key={t.title} initial={{ opacity: 0, y: 20 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true }} transition={{ delay: i * 0.15 }}
+            onClick={() => openTransportCategory(t.title)}
+            className="rounded-xl border border-border bg-card/30 p-8 md:p-10 text-center hover:border-primary/50 transition-colors cursor-pointer">
+            <t.icon className="w-8 h-8 mx-auto mb-4 text-foreground" strokeWidth={1.5} />
+            <h3 className="font-heading font-bold text-foreground text-lg md:text-xl mb-3">{t.title}</h3>
+            <p className="text-muted-foreground text-sm">{t.desc}</p>
+          </motion.div>
+        ))}
+      </div>
+    </section>
+  );
+
+  const SectionTurismo = (
+    <section id="turismo" className={`${isMobile ? "min-h-screen py-20" : "w-screen h-screen snap-start flex-shrink-0"} flex flex-col items-center justify-center px-6 md:px-20 relative`}>
+      <h2 className="font-heading text-3xl md:text-4xl font-bold text-foreground text-center mb-4">Turismo</h2>
+      <p className="text-muted-foreground mb-10 text-sm md:text-base text-center">Descubre la belleza natural que espera en los alrededores.</p>
+      {isMobile ? (
+        <div className="grid grid-cols-1 gap-4 w-full">
+          {destinations.map((d, i) => (
+            <motion.div key={d.title} initial={{ opacity: 0, y: 20 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true }} transition={{ delay: i * 0.1 }}
+              className="rounded-xl border border-border bg-card/30 overflow-hidden">
+              <div className="h-32 bg-muted/30" />
+              <div className="p-4">
+                <h3 className="font-heading font-bold text-foreground text-base mb-1">{d.title}</h3>
+                <p className="text-xs text-muted-foreground mb-3">{d.desc}</p>
+                <button className="text-sm font-semibold text-foreground hover:text-primary transition-colors">{d.cta}</button>
+              </div>
+            </motion.div>
+          ))}
+        </div>
+      ) : (
+        <div className="flex items-center gap-6 w-full max-w-5xl">
+          <button onClick={() => setDestPage(Math.max(0, destPage - 1))} disabled={destPage === 0}
+            className="flex-shrink-0 w-10 h-10 rounded-full border border-border flex items-center justify-center text-foreground hover:border-primary/50 transition-colors disabled:opacity-30">
+            <ChevronLeft className="w-5 h-5" />
+          </button>
+          <div className="flex-1 grid grid-cols-1 md:grid-cols-2 gap-6">
+            {visibleDests.map((d, i) => (
+              <motion.div key={d.title} initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: i * 0.1 }}
+                className="rounded-xl border border-border bg-card/30 overflow-hidden flex flex-col">
+                <div className="h-40 md:h-52 bg-muted/30" />
+                <div className="p-5">
+                  <h3 className="font-heading font-bold text-foreground text-lg mb-2">{d.title}</h3>
+                  <p className="text-sm text-muted-foreground mb-4">{d.desc}</p>
+                  <button className="text-sm font-semibold text-foreground hover:text-primary transition-colors">{d.cta}</button>
+                </div>
+              </motion.div>
+            ))}
+          </div>
+          <button onClick={() => setDestPage(Math.min(totalDestPages - 1, destPage + 1))} disabled={destPage >= totalDestPages - 1}
+            className="flex-shrink-0 w-10 h-10 rounded-full border border-border flex items-center justify-center text-foreground hover:border-primary/50 transition-colors disabled:opacity-30">
+            <ChevronRight className="w-5 h-5" />
+          </button>
+        </div>
+      )}
+    </section>
+  );
+
+  const SectionContacto = (
+    <section id="contacto" className={`${isMobile ? "min-h-screen py-20" : "w-screen h-screen snap-start flex-shrink-0"} flex flex-col items-center justify-center px-6 md:px-20 relative`}>
+      <h2 className="font-heading text-3xl md:text-4xl font-bold text-foreground text-center mb-4">Contacto</h2>
+      <p className="text-muted-foreground mb-4 text-sm md:text-base text-center max-w-xl">
+        Síguenos en nuestras redes, conoce nuestra historia o envíanos un mensaje.<br />
+        Estamos aquí para ayudarte a descubrir la magia de Puerto Cisnes.
+      </p>
+      <div className={`grid ${isMobile ? "grid-cols-2 gap-3" : "grid-cols-2 md:grid-cols-4 gap-4"} w-full max-w-4xl mt-6`}>
+        {contactLinks.slice(0, 4).map((c, i) => (
+          <motion.button key={c.label} initial={{ opacity: 0, y: 20 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true }} transition={{ delay: i * 0.1 }}
+            className="rounded-xl border border-border bg-card/30 p-5 md:p-6 text-center hover:border-primary/50 transition-colors">
+            <c.icon className="w-5 h-5 md:w-6 md:h-6 mx-auto mb-2 md:mb-3 text-foreground" strokeWidth={1.5} />
+            <span className="text-xs md:text-sm font-semibold text-foreground">{c.label}</span>
+          </motion.button>
+        ))}
+      </div>
+      <div className={`grid grid-cols-2 gap-3 md:gap-4 w-full max-w-lg mt-4`}>
+        {contactLinks.slice(4).map((c, i) => (
+          <motion.button key={c.label} initial={{ opacity: 0, y: 20 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true }} transition={{ delay: (i + 4) * 0.1 }}
+            className="rounded-xl border border-border bg-card/30 p-5 md:p-6 text-center hover:border-primary/50 transition-colors">
+            <c.icon className="w-5 h-5 md:w-6 md:h-6 mx-auto mb-2 md:mb-3 text-foreground" strokeWidth={1.5} />
+            <span className="text-xs md:text-sm font-semibold text-foreground">{c.label}</span>
+          </motion.button>
+        ))}
+      </div>
+      <p className="text-xs text-muted-foreground mt-10">© 2026 Puerto Cisnes Turismo. Todos los derechos reservados.</p>
+    </section>
+  );
+
+  /* ===== RENDER ===== */
+
   return (
-    <div className="h-screen w-screen overflow-hidden relative">
-      {/* Fixed background image for all sections */}
+    <div className={`${isMobile ? "min-h-screen overflow-y-auto" : "h-screen w-screen overflow-hidden"} relative`}>
+      {/* Fixed background */}
       <img src={heroImg} alt="" className="fixed inset-0 w-full h-full object-cover z-0" aria-hidden="true" />
       <div className="fixed inset-0 bg-background/70 z-0" />
 
-      <SideNav activeSection={SECTIONS[activeIdx]} onNavigate={scrollToSection} onLoginClick={() => setShowLogin(true)} />
+      {/* Navigation */}
+      {isMobile ? (
+        <MobileNav onNavigate={scrollToSection} onLoginClick={() => setShowLogin(true)} />
+      ) : (
+        <SideNav activeSection={SECTIONS[activeIdx]} onNavigate={scrollToSection} onLoginClick={() => setShowLogin(true)} />
+      )}
 
-      <div ref={containerRef} className="h-full overflow-x-auto overflow-y-hidden snap-x snap-mandatory scrollbar-hide relative z-10" style={{ scrollbarWidth: "none", scrollBehavior: "smooth" }}>
-        <div className="flex h-full" style={{ width: `${SECTIONS.length * 100}vw` }}>
-
-          {/* === INICIO === */}
-          <section id="inicio" className="w-screen h-screen snap-start flex-shrink-0 relative flex items-center justify-center overflow-hidden">
-            <div className="relative z-10 text-center px-4 max-w-3xl">
-              <motion.h1 initial={{ opacity: 0, y: 30 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 1 }}
-                className="font-heading text-5xl md:text-7xl lg:text-8xl font-bold text-foreground mb-6 tracking-wider uppercase">
-                Puerto Cisnes
-              </motion.h1>
-              <motion.p initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 1, delay: 0.3 }}
-                className="text-base md:text-lg text-muted-foreground mb-8 leading-relaxed max-w-2xl mx-auto">
-                Donde los fiordos se encuentran con bosques siempreverdes. Un refugio de
-                naturaleza indómita y gente cálida te espera al final de la Carretera Austral.
-                <br />Descubre la magia de la Patagonia Aysén.
-              </motion.p>
-              <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: 0.8 }} className="flex flex-col items-center gap-2">
-                <span className="text-xs tracking-[0.3em] uppercase text-foreground font-medium">Explora</span>
-                <motion.span animate={{ y: [0, 6, 0] }} transition={{ repeat: Infinity, duration: 1.5 }} className="text-foreground text-lg">↓</motion.span>
-              </motion.div>
-            </div>
-          </section>
-
-          {/* === GALERÍA === */}
-          <section id="galeria" className="w-screen h-screen snap-start flex-shrink-0 flex flex-col items-center justify-center px-8 md:px-20 relative">
-            <div className="relative z-10 w-full max-w-5xl">
-              <p className="text-center text-muted-foreground mb-10 text-sm md:text-base">
-                Cada imagen cuenta una historia. Explora nuestras colecciones y sumérgete en la belleza de Puerto Cisnes y sus alrededores.
-              </p>
-              {galleryCats.length === 0 ? (
-                <p className="text-muted-foreground text-center py-10">Próximamente: galerías fotográficas de Puerto Cisnes.</p>
-              ) : (
-                <div className="grid grid-cols-2 md:grid-cols-3 gap-4 md:gap-6">
-                  {galleryCats.map((cat, i) => (
-                    <motion.div key={cat.id} initial={{ opacity: 0, y: 20 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true }} transition={{ delay: i * 0.1 }}
-                      onClick={() => navigate(`/galeria/${cat.id}`)}
-                      className={`rounded-xl border border-border bg-card/50 backdrop-blur-sm overflow-hidden flex items-end p-5 cursor-pointer hover:border-primary/50 transition-colors relative ${i === 0 ? "row-span-2 min-h-[280px] md:min-h-[360px]" : "min-h-[130px] md:min-h-[170px]"}`}>
-                      {cat.foto_portada_url && <img src={cat.foto_portada_url} alt={cat.nombre} className="absolute inset-0 w-full h-full object-cover" />}
-                      {cat.foto_portada_url && <div className="absolute inset-0 bg-background/40" />}
-                      <h3 className="font-heading font-semibold text-foreground text-lg relative z-10">{cat.nombre}</h3>
-                    </motion.div>
-                  ))}
-                </div>
-              )}
-              <div className="text-center mt-6">
-                <button onClick={() => setShowUpload(true)} className="inline-flex items-center gap-2 text-sm text-muted-foreground hover:text-foreground transition-colors">
-                  <Upload className="w-4 h-4" /> Subir tu foto
-                </button>
-              </div>
-            </div>
-          </section>
-
-          {/* === SERVICIOS === */}
-          <section id="servicios" className="w-screen h-screen snap-start flex-shrink-0 flex flex-col items-center justify-center px-8 md:px-20 relative">
-            <p className="text-muted-foreground mb-10 text-sm md:text-base text-center">Encuentra todo lo que necesitas para tu estadía.</p>
-            <div className="grid grid-cols-2 md:grid-cols-4 gap-6 w-full max-w-5xl">
-              {serviceCategories.map((s, i) => (
-                <motion.div key={s.title} initial={{ opacity: 0, y: 20 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true }} transition={{ delay: i * 0.1 }}
-                  onClick={() => navigate(`/comercios/${s.filter}`)}
-                  className="rounded-xl border border-border bg-card/30 p-8 text-center hover:border-primary/50 transition-colors cursor-pointer">
-                  <s.icon className="w-8 h-8 mx-auto mb-4 text-foreground" strokeWidth={1.5} />
-                  <h3 className="font-heading font-bold text-foreground text-lg mb-2">{s.title}</h3>
-                  <p className="text-sm text-muted-foreground">{s.desc}</p>
-                </motion.div>
-              ))}
-            </div>
-          </section>
-
-          {/* === TRANSPORTE === */}
-          <section id="transporte" className="w-screen h-screen snap-start flex-shrink-0 flex flex-col items-center justify-center px-8 md:px-20 relative">
-            <p className="text-muted-foreground mb-10 text-sm md:text-base text-center">Llegar a Puerto Cisnes es parte del viaje.</p>
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-6 w-full max-w-4xl">
-              {transportCategories.map((t, i) => (
-                <motion.div key={t.title} initial={{ opacity: 0, y: 20 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true }} transition={{ delay: i * 0.15 }}
-                  onClick={() => openTransportCategory(t.title)}
-                  className="rounded-xl border border-border bg-card/30 p-10 text-center hover:border-primary/50 transition-colors cursor-pointer">
-                  <t.icon className="w-8 h-8 mx-auto mb-4 text-foreground" strokeWidth={1.5} />
-                  <h3 className="font-heading font-bold text-foreground text-xl mb-3">{t.title}</h3>
-                  <p className="text-muted-foreground text-sm">{t.desc}</p>
-                </motion.div>
-              ))}
-            </div>
-          </section>
-
-          {/* === TURISMO === */}
-          <section id="turismo" className="w-screen h-screen snap-start flex-shrink-0 flex flex-col items-center justify-center px-8 md:px-20 relative">
-            <p className="text-muted-foreground mb-10 text-sm md:text-base text-center">Descubre la belleza natural que espera en los alrededores.</p>
-            <div className="flex items-center gap-6 w-full max-w-5xl">
-              <button onClick={() => setDestPage(Math.max(0, destPage - 1))} disabled={destPage === 0}
-                className="flex-shrink-0 w-10 h-10 rounded-full border border-border flex items-center justify-center text-foreground hover:border-primary/50 transition-colors disabled:opacity-30">
-                <ChevronLeft className="w-5 h-5" />
-              </button>
-              <div className="flex-1 grid grid-cols-1 md:grid-cols-2 gap-6">
-                {visibleDests.map((d, i) => (
-                  <motion.div key={d.title} initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: i * 0.1 }}
-                    className="rounded-xl border border-border bg-card/30 overflow-hidden flex flex-col">
-                    <div className="h-40 md:h-52 bg-muted/30" />
-                    <div className="p-5">
-                      <h3 className="font-heading font-bold text-foreground text-lg mb-2">{d.title}</h3>
-                      <p className="text-sm text-muted-foreground mb-4">{d.desc}</p>
-                      <button className="text-sm font-semibold text-foreground hover:text-primary transition-colors">{d.cta}</button>
-                    </div>
-                  </motion.div>
-                ))}
-              </div>
-              <button onClick={() => setDestPage(Math.min(totalDestPages - 1, destPage + 1))} disabled={destPage >= totalDestPages - 1}
-                className="flex-shrink-0 w-10 h-10 rounded-full border border-border flex items-center justify-center text-foreground hover:border-primary/50 transition-colors disabled:opacity-30">
-                <ChevronRight className="w-5 h-5" />
-              </button>
-            </div>
-          </section>
-
-          {/* === CONTACTO === */}
-          <section id="contacto" className="w-screen h-screen snap-start flex-shrink-0 flex flex-col items-center justify-center px-8 md:px-20 relative">
-            <p className="text-muted-foreground mb-4 text-sm md:text-base text-center max-w-xl">
-              Síguenos en nuestras redes, conoce nuestra historia o envíanos un mensaje.<br />
-              Estamos aquí para ayudarte a descubrir la magia de Puerto Cisnes.
-            </p>
-            <div className="grid grid-cols-2 md:grid-cols-4 gap-4 w-full max-w-4xl mt-6">
-              {contactLinks.slice(0, 4).map((c, i) => (
-                <motion.button key={c.label} initial={{ opacity: 0, y: 20 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true }} transition={{ delay: i * 0.1 }}
-                  className="rounded-xl border border-border bg-card/30 p-6 text-center hover:border-primary/50 transition-colors">
-                  <c.icon className="w-6 h-6 mx-auto mb-3 text-foreground" strokeWidth={1.5} />
-                  <span className="text-sm font-semibold text-foreground">{c.label}</span>
-                </motion.button>
-              ))}
-            </div>
-            <div className="grid grid-cols-2 gap-4 w-full max-w-lg mt-4">
-              {contactLinks.slice(4).map((c, i) => (
-                <motion.button key={c.label} initial={{ opacity: 0, y: 20 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true }} transition={{ delay: (i + 4) * 0.1 }}
-                  className="rounded-xl border border-border bg-card/30 p-6 text-center hover:border-primary/50 transition-colors">
-                  <c.icon className="w-6 h-6 mx-auto mb-3 text-foreground" strokeWidth={1.5} />
-                  <span className="text-sm font-semibold text-foreground">{c.label}</span>
-                </motion.button>
-              ))}
-            </div>
-            <p className="text-xs text-muted-foreground mt-10">© 2026 Puerto Cisnes Turismo. Todos los derechos reservados.</p>
-          </section>
+      {/* Content */}
+      {isMobile ? (
+        <div className="relative z-10 scroll-smooth">
+          {SectionInicio}
+          {SectionGaleria}
+          {SectionServicios}
+          {SectionTransporte}
+          {SectionTurismo}
+          {SectionContacto}
         </div>
-      </div>
+      ) : (
+        <div ref={containerRef} className="h-full overflow-x-auto overflow-y-hidden snap-x snap-mandatory scrollbar-hide relative z-10" style={{ scrollbarWidth: "none", scrollBehavior: "smooth" }}>
+          <div className="flex h-full" style={{ width: `${SECTIONS.length * 100}vw` }}>
+            {SectionInicio}
+            {SectionGaleria}
+            {SectionServicios}
+            {SectionTransporte}
+            {SectionTurismo}
+            {SectionContacto}
+          </div>
+        </div>
+      )}
 
       {/* Detail Panel */}
       <AnimatePresence>
