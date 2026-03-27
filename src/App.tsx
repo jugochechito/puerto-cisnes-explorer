@@ -5,7 +5,7 @@ import { Toaster } from "@/components/ui/toaster";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import HorizontalHome from "./pages/HorizontalHome";
 import Admin from "./pages/Admin";
-import AdminLogin from "./pages/AdminLogin";
+
 import GaleriaCategoria from "./pages/GaleriaCategoria";
 import ComerciosList from "./pages/ComerciosList";
 import ComercioDetalle from "./pages/ComercioDetalle";
