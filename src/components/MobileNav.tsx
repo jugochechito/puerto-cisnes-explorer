@@ -8,6 +8,7 @@ const links = [
   { id: "servicios", label: "Servicios" },
   { id: "transporte", label: "Transporte" },
   { id: "turismo", label: "Turismo" },
+  { id: "servicios_turisticos", label: "Serv. Turísticos" },
   { id: "contacto", label: "Contacto" },
 ];
 
