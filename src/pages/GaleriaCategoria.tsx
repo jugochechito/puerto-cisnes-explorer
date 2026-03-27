@@ -31,7 +31,8 @@ export default function GaleriaCategoria() {
   if (!categoria) return <div className="min-h-screen bg-background flex items-center justify-center text-muted-foreground">Categoría no encontrada</div>;
 
   return (
-    <div className="min-h-screen bg-background text-foreground">
+    <BackgroundLayout>
+    <div className="min-h-screen text-foreground">
       {/* Header */}
       <div className="sticky top-0 z-40 bg-background/80 backdrop-blur-md border-b border-border">
         <div className="max-w-6xl mx-auto px-6 py-4 flex items-center gap-4">

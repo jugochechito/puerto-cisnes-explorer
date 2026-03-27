@@ -46,7 +46,8 @@ export default function ComercioDetalle() {
   ];
 
   return (
-    <div className="min-h-screen bg-background">
+    <BackgroundLayout>
+    <div className="min-h-screen">
       {/* Hero */}
       <div className="relative h-[45vh] md:h-[55vh] overflow-hidden">
         {heroImage ? (
