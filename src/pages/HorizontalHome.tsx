@@ -112,6 +112,7 @@ function DetailPanel({ items, loading, onClose, title }: { items: any[]; loading
 }
 
 export default function HorizontalHome() {
+  const navigate = useNavigate();
   const containerRef = useRef<HTMLDivElement>(null);
   const [activeIdx, setActiveIdx] = useState(0);
   const [destPage, setDestPage] = useState(0);
