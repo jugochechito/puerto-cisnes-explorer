@@ -73,7 +73,8 @@ export default function ExperienciaDetalle() {
       nombre_usuario: nombre.trim(),
       comentario: comentario.trim(),
       calificacion,
-    });
+      imagenes: commentImages,
+    } as any);
     setSending(false);
     setSent(true);
     setNombre("");
