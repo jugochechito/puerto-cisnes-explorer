@@ -135,15 +135,88 @@ export type Database = {
         }
         Relationships: []
       }
+      experiencia_comentarios: {
+        Row: {
+          calificacion: number
+          comentario: string
+          created_at: string
+          estado: string
+          experiencia_id: string
+          id: string
+          nombre_usuario: string
+        }
+        Insert: {
+          calificacion: number
+          comentario: string
+          created_at?: string
+          estado?: string
+          experiencia_id: string
+          id?: string
+          nombre_usuario: string
+        }
+        Update: {
+          calificacion?: number
+          comentario?: string
+          created_at?: string
+          estado?: string
+          experiencia_id?: string
+          id?: string
+          nombre_usuario?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "experiencia_comentarios_experiencia_id_fkey"
+            columns: ["experiencia_id"]
+            isOneToOne: false
+            referencedRelation: "experiencias"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      experiencia_imagenes: {
+        Row: {
+          created_at: string
+          experiencia_id: string
+          foto_url: string
+          id: string
+          orden: number | null
+        }
+        Insert: {
+          created_at?: string
+          experiencia_id: string
+          foto_url: string
+          id?: string
+          orden?: number | null
+        }
+        Update: {
+          created_at?: string
+          experiencia_id?: string
+          foto_url?: string
+          id?: string
+          orden?: number | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "experiencia_imagenes_experiencia_id_fkey"
+            columns: ["experiencia_id"]
+            isOneToOne: false
+            referencedRelation: "experiencias"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       experiencias: {
         Row: {
           categoria: string
           created_at: string
           descripcion: string | null
           dificultad: string | null
+          direccion: string | null
           duracion: string | null
           foto_url: string | null
           id: string
+          latitud: number | null
+          longitud: number | null
           nombre: string
           telefono: string | null
           whatsapp: string | null
@@ -153,9 +226,12 @@ export type Database = {
           created_at?: string
           descripcion?: string | null
           dificultad?: string | null
+          direccion?: string | null
           duracion?: string | null
           foto_url?: string | null
           id?: string
+          latitud?: number | null
+          longitud?: number | null
           nombre: string
           telefono?: string | null
           whatsapp?: string | null
@@ -165,9 +241,12 @@ export type Database = {
           created_at?: string
           descripcion?: string | null
           dificultad?: string | null
+          direccion?: string | null
           duracion?: string | null
           foto_url?: string | null
           id?: string
+          latitud?: number | null
+          longitud?: number | null
           nombre?: string
           telefono?: string | null
           whatsapp?: string | null
