@@ -1,10 +1,10 @@
 import { useRef, useState, useEffect, useCallback } from "react";
-import { motion } from "framer-motion";
+import { motion, AnimatePresence } from "framer-motion";
 import {
   UtensilsCrossed, Home as HomeIcon, ShoppingCart,
   Truck, Anchor, TreePine, Fish, Ship,
   Instagram, Facebook, Youtube, Users, Send, Shield,
-  ChevronLeft, ChevronRight, Upload, X, Camera,
+  ChevronLeft, ChevronRight, Upload, X, Camera, Phone, MessageCircle, ArrowLeft,
 } from "lucide-react";
 import SideNav from "@/components/SideNav";
 import heroImg from "@/assets/hero-cisnes.jpg";
@@ -13,7 +13,6 @@ import { toast } from "sonner";
 
 const SECTIONS = ["inicio", "galeria", "servicios", "transporte", "turismo", "contacto"];
 
-// Gallery categories
 const galleryCategories = [
   { id: "playas", label: "Playas" },
   { id: "lagos", label: "Lagos y Lagunas" },
@@ -21,20 +20,17 @@ const galleryCategories = [
   { id: "pueblo", label: "El Pueblo" },
 ];
 
-// Service categories
 const serviceCategories = [
-  { icon: UtensilsCrossed, title: "Restaurantes", desc: "Sabores patagónicos..." },
-  { icon: HomeIcon, title: "Cabañas / Hostales", desc: "Tu hogar en Aysén." },
-  { icon: ShoppingCart, title: "Supermercados", desc: "Abastécete..." },
+  { icon: UtensilsCrossed, title: "Restaurantes", desc: "Sabores patagónicos...", filter: "restaurantes" },
+  { icon: HomeIcon, title: "Cabañas / Hostales", desc: "Tu hogar en Aysén.", filter: "comida_rapida" },
+  { icon: ShoppingCart, title: "Supermercados", desc: "Abastécete...", filter: "tiendas" },
 ];
 
-// Transport categories
 const transportCategories = [
-  { icon: Truck, title: "Vía Terrestre", desc: "Recorre la mítica Carretera Austral." },
-  { icon: Anchor, title: "Vía Marítima", desc: "Navega los fiordos para una llegada inolvidable." },
+  { icon: Truck, title: "Vía Terrestre", desc: "Recorre la mítica Carretera Austral.", filter: "terrestre" },
+  { icon: Anchor, title: "Vía Marítima", desc: "Navega los fiordos para una llegada inolvidable.", filter: "maritimo" },
 ];
 
-// Tourism destinations
 const destinations = [
   { title: "Parque Nacional Queulat", desc: "Asómbrate con el icónico Ventisquero Colgante.", cta: "Conocer" },
   { title: "Parque Nacional Isla Magdalena", desc: "Relájate en sus termas y avista fauna marina.", cta: "Conocer" },
@@ -42,7 +38,6 @@ const destinations = [
   { title: "Río Cisnes", desc: "Pesca con mosca en uno de los ríos más puros.", cta: "Conocer" },
 ];
 
-// Contact links
 const contactLinks = [
   { icon: Instagram, label: "Instagram" },
   { icon: Facebook, label: "Facebook" },
@@ -51,6 +46,74 @@ const contactLinks = [
   { icon: Send, label: "Contáctanos" },
   { icon: Shield, label: "Privacidad" },
 ];
+
+function DetailPanel({ items, loading, onClose, title }: { items: any[]; loading: boolean; onClose: () => void; title: string }) {
+  return (
+    <motion.div
+      initial={{ opacity: 0 }}
+      animate={{ opacity: 1 }}
+      exit={{ opacity: 0 }}
+      className="fixed inset-0 z-[60] bg-background/90 backdrop-blur-sm flex items-center justify-center p-4"
+      onClick={onClose}
+    >
+      <motion.div
+        initial={{ scale: 0.95, opacity: 0 }}
+        animate={{ scale: 1, opacity: 1 }}
+        exit={{ scale: 0.95, opacity: 0 }}
+        className="bg-card border border-border rounded-xl p-6 w-full max-w-3xl max-h-[80vh] overflow-y-auto"
+        onClick={(e) => e.stopPropagation()}
+      >
+        <div className="flex items-center justify-between mb-6">
+          <h3 className="font-heading text-2xl font-bold text-foreground">{title}</h3>
+          <button onClick={onClose} className="p-2 rounded-lg hover:bg-muted transition-colors">
+            <X className="w-5 h-5 text-muted-foreground" />
+          </button>
+        </div>
+        {loading ? (
+          <p className="text-center text-muted-foreground py-8">Cargando...</p>
+        ) : items.length === 0 ? (
+          <p className="text-center text-muted-foreground py-8">No hay registros aún. ¡Pronto agregaremos información!</p>
+        ) : (
+          <div className="grid gap-4">
+            {items.map((item) => (
+              <div key={item.id} className="flex gap-4 p-4 rounded-lg border border-border bg-muted/20">
+                {item.foto_url && (
+                  <img src={item.foto_url} alt={item.nombre} className="w-20 h-20 rounded-lg object-cover flex-shrink-0" />
+                )}
+                <div className="flex-1 min-w-0">
+                  <h4 className="font-heading font-semibold text-foreground text-lg">{item.nombre}</h4>
+                  {item.descripcion && <p className="text-sm text-muted-foreground mt-1">{item.descripcion}</p>}
+                  {item.direccion && <p className="text-xs text-muted-foreground mt-1">📍 {item.direccion}</p>}
+                  {item.dificultad && <span className="text-xs bg-primary/20 text-primary px-2 py-0.5 rounded-full mr-2">{item.dificultad}</span>}
+                  {item.duracion && <span className="text-xs bg-muted text-muted-foreground px-2 py-0.5 rounded-full">{item.duracion}</span>}
+                  <div className="flex gap-2 mt-3">
+                    {item.telefono && (
+                      <a href={`tel:${item.telefono}`} className="inline-flex items-center gap-1 text-xs bg-secondary text-secondary-foreground px-3 py-1.5 rounded-lg hover:opacity-80">
+                        <Phone className="w-3 h-3" /> {item.telefono}
+                      </a>
+                    )}
+                    {item.whatsapp && (
+                      <a href={`https://wa.me/${item.whatsapp}`} target="_blank" rel="noopener noreferrer"
+                        className="inline-flex items-center gap-1 text-xs bg-secondary text-secondary-foreground px-3 py-1.5 rounded-lg hover:opacity-80">
+                        <MessageCircle className="w-3 h-3" /> WhatsApp
+                      </a>
+                    )}
+                    {item.sitio_web && (
+                      <a href={item.sitio_web} target="_blank" rel="noopener noreferrer"
+                        className="inline-flex items-center gap-1 text-xs bg-secondary text-secondary-foreground px-3 py-1.5 rounded-lg hover:opacity-80">
+                        🌐 Sitio Web
+                      </a>
+                    )}
+                  </div>
+                </div>
+              </div>
+            ))}
+          </div>
+        )}
+      </motion.div>
+    </motion.div>
+  );
+}
 
 export default function HorizontalHome() {
   const containerRef = useRef<HTMLDivElement>(null);
@@ -65,6 +128,12 @@ export default function HorizontalHome() {
   const [descripcion, setDescripcion] = useState("");
   const [file, setFile] = useState<File | null>(null);
 
+  // Detail panel state
+  const [detailOpen, setDetailOpen] = useState(false);
+  const [detailTitle, setDetailTitle] = useState("");
+  const [detailItems, setDetailItems] = useState<any[]>([]);
+  const [detailLoading, setDetailLoading] = useState(false);
+
   useEffect(() => {
     supabase
       .from("galeria_fotos")
@@ -77,31 +146,44 @@ export default function HorizontalHome() {
   const scrollToSection = useCallback((id: string) => {
     const idx = SECTIONS.indexOf(id);
     if (idx === -1 || !containerRef.current) return;
-    const sectionWidth = window.innerWidth;
-    containerRef.current.scrollTo({ left: idx * sectionWidth, behavior: "smooth" });
+    containerRef.current.scrollTo({ left: idx * window.innerWidth, behavior: "smooth" });
   }, []);
 
-  // Track active section on scroll
   useEffect(() => {
     const el = containerRef.current;
     if (!el) return;
-    const onScroll = () => {
-      const idx = Math.round(el.scrollLeft / window.innerWidth);
-      setActiveIdx(idx);
-    };
+    const onScroll = () => setActiveIdx(Math.round(el.scrollLeft / window.innerWidth));
     el.addEventListener("scroll", onScroll, { passive: true });
     return () => el.removeEventListener("scroll", onScroll);
   }, []);
 
-  // Keyboard navigation
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
+      if (detailOpen || showUpload) return;
       if (e.key === "ArrowRight" && activeIdx < SECTIONS.length - 1) scrollToSection(SECTIONS[activeIdx + 1]);
       if (e.key === "ArrowLeft" && activeIdx > 0) scrollToSection(SECTIONS[activeIdx - 1]);
     };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
-  }, [activeIdx, scrollToSection]);
+  }, [activeIdx, scrollToSection, detailOpen, showUpload]);
+
+  const openServiceCategory = async (filter: string, title: string) => {
+    setDetailTitle(title);
+    setDetailOpen(true);
+    setDetailLoading(true);
+    const { data } = await supabase.from("comercios").select("*").eq("categoria", filter).order("created_at", { ascending: false });
+    setDetailItems(data || []);
+    setDetailLoading(false);
+  };
+
+  const openTransportCategory = async (title: string) => {
+    setDetailTitle(title);
+    setDetailOpen(true);
+    setDetailLoading(true);
+    const { data } = await supabase.from("transporte").select("*").order("created_at", { ascending: false });
+    setDetailItems(data || []);
+    setDetailLoading(false);
+  };
 
   const handleUpload = async () => {
     if (!file) return toast.error("Selecciona una foto");
@@ -112,17 +194,10 @@ export default function HorizontalHome() {
     if (uploadErr) { toast.error("Error al subir"); setUploading(false); return; }
     const { data: { publicUrl } } = supabase.storage.from("fotos").getPublicUrl(path);
     await supabase.from("galeria_fotos").insert({
-      foto_url: publicUrl,
-      nombre_usuario: nombre || "Anónimo",
-      descripcion: descripcion || null,
-      estado: "pendiente",
+      foto_url: publicUrl, nombre_usuario: nombre || "Anónimo", descripcion: descripcion || null, estado: "pendiente",
     });
     toast.success("¡Foto enviada para revisión!");
-    setShowUpload(false);
-    setFile(null);
-    setNombre("");
-    setDescripcion("");
-    setUploading(false);
+    setShowUpload(false); setFile(null); setNombre(""); setDescripcion(""); setUploading(false);
   };
 
   const destsPerPage = 2;
@@ -133,12 +208,7 @@ export default function HorizontalHome() {
     <div className="h-screen w-screen overflow-hidden relative">
       <SideNav activeSection={SECTIONS[activeIdx]} onNavigate={scrollToSection} />
 
-      {/* Horizontal scroll container */}
-      <div
-        ref={containerRef}
-        className="h-full overflow-x-auto overflow-y-hidden snap-x snap-mandatory scrollbar-hide"
-        style={{ scrollbarWidth: "none" }}
-      >
+      <div ref={containerRef} className="h-full overflow-x-auto overflow-y-hidden snap-x snap-mandatory scrollbar-hide" style={{ scrollbarWidth: "none" }}>
         <div className="flex h-full" style={{ width: `${SECTIONS.length * 100}vw` }}>
 
           {/* === INICIO === */}
@@ -146,39 +216,19 @@ export default function HorizontalHome() {
             <img src={heroImg} alt="Puerto Cisnes" className="absolute inset-0 w-full h-full object-cover" />
             <div className="absolute inset-0 bg-background/70" />
             <div className="relative z-10 text-center px-4 max-w-3xl">
-              <motion.h1
-                initial={{ opacity: 0, y: 30 }}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{ duration: 1 }}
-                className="font-heading text-5xl md:text-7xl lg:text-8xl font-bold text-foreground mb-6 tracking-wider uppercase"
-              >
+              <motion.h1 initial={{ opacity: 0, y: 30 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 1 }}
+                className="font-heading text-5xl md:text-7xl lg:text-8xl font-bold text-foreground mb-6 tracking-wider uppercase">
                 Puerto Cisnes
               </motion.h1>
-              <motion.p
-                initial={{ opacity: 0, y: 20 }}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{ duration: 1, delay: 0.3 }}
-                className="text-base md:text-lg text-muted-foreground mb-8 leading-relaxed max-w-2xl mx-auto"
-              >
+              <motion.p initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 1, delay: 0.3 }}
+                className="text-base md:text-lg text-muted-foreground mb-8 leading-relaxed max-w-2xl mx-auto">
                 Donde los fiordos se encuentran con bosques siempreverdes. Un refugio de
                 naturaleza indómita y gente cálida te espera al final de la Carretera Austral.
-                <br />
-                Descubre la magia de la Patagonia Aysén.
+                <br />Descubre la magia de la Patagonia Aysén.
               </motion.p>
-              <motion.div
-                initial={{ opacity: 0 }}
-                animate={{ opacity: 1 }}
-                transition={{ delay: 0.8 }}
-                className="flex flex-col items-center gap-2"
-              >
+              <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: 0.8 }} className="flex flex-col items-center gap-2">
                 <span className="text-xs tracking-[0.3em] uppercase text-foreground font-medium">Explora</span>
-                <motion.span
-                  animate={{ y: [0, 6, 0] }}
-                  transition={{ repeat: Infinity, duration: 1.5 }}
-                  className="text-foreground text-lg"
-                >
-                  ↓
-                </motion.span>
+                <motion.span animate={{ y: [0, 6, 0] }} transition={{ repeat: Infinity, duration: 1.5 }} className="text-foreground text-lg">↓</motion.span>
               </motion.div>
             </div>
           </section>
@@ -188,30 +238,18 @@ export default function HorizontalHome() {
             <div className="absolute inset-0 bg-background" />
             <div className="relative z-10 w-full max-w-5xl">
               <p className="text-center text-muted-foreground mb-10 text-sm md:text-base">
-                Cada imagen cuenta una historia. Explora nuestras colecciones y sumérgete
-                en la belleza de Puerto Cisnes y sus alrededores.
+                Cada imagen cuenta una historia. Explora nuestras colecciones y sumérgete en la belleza de Puerto Cisnes y sus alrededores.
               </p>
               <div className="grid grid-cols-2 md:grid-cols-3 gap-4 md:gap-6">
                 {galleryCategories.map((cat, i) => (
-                  <motion.div
-                    key={cat.id}
-                    initial={{ opacity: 0, y: 20 }}
-                    whileInView={{ opacity: 1, y: 0 }}
-                    viewport={{ once: true }}
-                    transition={{ delay: i * 0.1 }}
-                    className={`rounded-xl border border-border bg-card/50 backdrop-blur-sm overflow-hidden flex items-end p-5 cursor-pointer hover:border-primary/50 transition-colors ${
-                      i === 0 ? "row-span-2 min-h-[280px] md:min-h-[360px]" : "min-h-[130px] md:min-h-[170px]"
-                    }`}
-                  >
+                  <motion.div key={cat.id} initial={{ opacity: 0, y: 20 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true }} transition={{ delay: i * 0.1 }}
+                    className={`rounded-xl border border-border bg-card/50 backdrop-blur-sm overflow-hidden flex items-end p-5 cursor-pointer hover:border-primary/50 transition-colors ${i === 0 ? "row-span-2 min-h-[280px] md:min-h-[360px]" : "min-h-[130px] md:min-h-[170px]"}`}>
                     <h3 className="font-heading font-semibold text-foreground text-lg">{cat.label}</h3>
                   </motion.div>
                 ))}
               </div>
               <div className="text-center mt-6">
-                <button
-                  onClick={() => setShowUpload(true)}
-                  className="inline-flex items-center gap-2 text-sm text-muted-foreground hover:text-foreground transition-colors"
-                >
+                <button onClick={() => setShowUpload(true)} className="inline-flex items-center gap-2 text-sm text-muted-foreground hover:text-foreground transition-colors">
                   <Upload className="w-4 h-4" /> Subir tu foto
                 </button>
               </div>
@@ -220,19 +258,12 @@ export default function HorizontalHome() {
 
           {/* === SERVICIOS === */}
           <section id="servicios" className="w-screen h-screen snap-start flex-shrink-0 flex flex-col items-center justify-center px-8 md:px-20">
-            <p className="text-muted-foreground mb-10 text-sm md:text-base text-center">
-              Encuentra todo lo que necesitas para tu estadía.
-            </p>
+            <p className="text-muted-foreground mb-10 text-sm md:text-base text-center">Encuentra todo lo que necesitas para tu estadía.</p>
             <div className="grid grid-cols-1 md:grid-cols-3 gap-6 w-full max-w-4xl">
               {serviceCategories.map((s, i) => (
-                <motion.div
-                  key={s.title}
-                  initial={{ opacity: 0, y: 20 }}
-                  whileInView={{ opacity: 1, y: 0 }}
-                  viewport={{ once: true }}
-                  transition={{ delay: i * 0.1 }}
-                  className="rounded-xl border border-border bg-card/30 p-8 text-center hover:border-primary/50 transition-colors cursor-pointer"
-                >
+                <motion.div key={s.title} initial={{ opacity: 0, y: 20 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true }} transition={{ delay: i * 0.1 }}
+                  onClick={() => openServiceCategory(s.filter, s.title)}
+                  className="rounded-xl border border-border bg-card/30 p-8 text-center hover:border-primary/50 transition-colors cursor-pointer">
                   <s.icon className="w-8 h-8 mx-auto mb-4 text-foreground" strokeWidth={1.5} />
                   <h3 className="font-heading font-bold text-foreground text-lg mb-2">{s.title}</h3>
                   <p className="text-sm text-muted-foreground">{s.desc}</p>
@@ -243,19 +274,12 @@ export default function HorizontalHome() {
 
           {/* === TRANSPORTE === */}
           <section id="transporte" className="w-screen h-screen snap-start flex-shrink-0 flex flex-col items-center justify-center px-8 md:px-20">
-            <p className="text-muted-foreground mb-10 text-sm md:text-base text-center">
-              Llegar a Puerto Cisnes es parte del viaje.
-            </p>
+            <p className="text-muted-foreground mb-10 text-sm md:text-base text-center">Llegar a Puerto Cisnes es parte del viaje.</p>
             <div className="grid grid-cols-1 md:grid-cols-2 gap-6 w-full max-w-4xl">
               {transportCategories.map((t, i) => (
-                <motion.div
-                  key={t.title}
-                  initial={{ opacity: 0, y: 20 }}
-                  whileInView={{ opacity: 1, y: 0 }}
-                  viewport={{ once: true }}
-                  transition={{ delay: i * 0.15 }}
-                  className="rounded-xl border border-border bg-card/30 p-10 text-center hover:border-primary/50 transition-colors cursor-pointer"
-                >
+                <motion.div key={t.title} initial={{ opacity: 0, y: 20 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true }} transition={{ delay: i * 0.15 }}
+                  onClick={() => openTransportCategory(t.title)}
+                  className="rounded-xl border border-border bg-card/30 p-10 text-center hover:border-primary/50 transition-colors cursor-pointer">
                   <t.icon className="w-8 h-8 mx-auto mb-4 text-foreground" strokeWidth={1.5} />
                   <h3 className="font-heading font-bold text-foreground text-xl mb-3">{t.title}</h3>
                   <p className="text-muted-foreground text-sm">{t.desc}</p>
@@ -266,42 +290,27 @@ export default function HorizontalHome() {
 
           {/* === TURISMO === */}
           <section id="turismo" className="w-screen h-screen snap-start flex-shrink-0 flex flex-col items-center justify-center px-8 md:px-20">
-            <p className="text-muted-foreground mb-10 text-sm md:text-base text-center">
-              Descubre la belleza natural que espera en los alrededores.
-            </p>
+            <p className="text-muted-foreground mb-10 text-sm md:text-base text-center">Descubre la belleza natural que espera en los alrededores.</p>
             <div className="flex items-center gap-6 w-full max-w-5xl">
-              <button
-                onClick={() => setDestPage(Math.max(0, destPage - 1))}
-                disabled={destPage === 0}
-                className="flex-shrink-0 w-10 h-10 rounded-full border border-border flex items-center justify-center text-foreground hover:border-primary/50 transition-colors disabled:opacity-30"
-              >
+              <button onClick={() => setDestPage(Math.max(0, destPage - 1))} disabled={destPage === 0}
+                className="flex-shrink-0 w-10 h-10 rounded-full border border-border flex items-center justify-center text-foreground hover:border-primary/50 transition-colors disabled:opacity-30">
                 <ChevronLeft className="w-5 h-5" />
               </button>
               <div className="flex-1 grid grid-cols-1 md:grid-cols-2 gap-6">
                 {visibleDests.map((d, i) => (
-                  <motion.div
-                    key={d.title}
-                    initial={{ opacity: 0, y: 20 }}
-                    animate={{ opacity: 1, y: 0 }}
-                    transition={{ delay: i * 0.1 }}
-                    className="rounded-xl border border-border bg-card/30 overflow-hidden flex flex-col"
-                  >
+                  <motion.div key={d.title} initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: i * 0.1 }}
+                    className="rounded-xl border border-border bg-card/30 overflow-hidden flex flex-col">
                     <div className="h-40 md:h-52 bg-muted/30" />
                     <div className="p-5">
                       <h3 className="font-heading font-bold text-foreground text-lg mb-2">{d.title}</h3>
                       <p className="text-sm text-muted-foreground mb-4">{d.desc}</p>
-                      <button className="text-sm font-semibold text-foreground hover:text-primary transition-colors">
-                        {d.cta}
-                      </button>
+                      <button className="text-sm font-semibold text-foreground hover:text-primary transition-colors">{d.cta}</button>
                     </div>
                   </motion.div>
                 ))}
               </div>
-              <button
-                onClick={() => setDestPage(Math.min(totalDestPages - 1, destPage + 1))}
-                disabled={destPage >= totalDestPages - 1}
-                className="flex-shrink-0 w-10 h-10 rounded-full border border-border flex items-center justify-center text-foreground hover:border-primary/50 transition-colors disabled:opacity-30"
-              >
+              <button onClick={() => setDestPage(Math.min(totalDestPages - 1, destPage + 1))} disabled={destPage >= totalDestPages - 1}
+                className="flex-shrink-0 w-10 h-10 rounded-full border border-border flex items-center justify-center text-foreground hover:border-primary/50 transition-colors disabled:opacity-30">
                 <ChevronRight className="w-5 h-5" />
               </button>
             </div>
@@ -310,20 +319,13 @@ export default function HorizontalHome() {
           {/* === CONTACTO === */}
           <section id="contacto" className="w-screen h-screen snap-start flex-shrink-0 flex flex-col items-center justify-center px-8 md:px-20">
             <p className="text-muted-foreground mb-4 text-sm md:text-base text-center max-w-xl">
-              Síguenos en nuestras redes, conoce nuestra historia o envíanos un mensaje.
-              <br />
+              Síguenos en nuestras redes, conoce nuestra historia o envíanos un mensaje.<br />
               Estamos aquí para ayudarte a descubrir la magia de Puerto Cisnes.
             </p>
             <div className="grid grid-cols-2 md:grid-cols-4 gap-4 w-full max-w-4xl mt-6">
               {contactLinks.slice(0, 4).map((c, i) => (
-                <motion.button
-                  key={c.label}
-                  initial={{ opacity: 0, y: 20 }}
-                  whileInView={{ opacity: 1, y: 0 }}
-                  viewport={{ once: true }}
-                  transition={{ delay: i * 0.1 }}
-                  className="rounded-xl border border-border bg-card/30 p-6 text-center hover:border-primary/50 transition-colors"
-                >
+                <motion.button key={c.label} initial={{ opacity: 0, y: 20 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true }} transition={{ delay: i * 0.1 }}
+                  className="rounded-xl border border-border bg-card/30 p-6 text-center hover:border-primary/50 transition-colors">
                   <c.icon className="w-6 h-6 mx-auto mb-3 text-foreground" strokeWidth={1.5} />
                   <span className="text-sm font-semibold text-foreground">{c.label}</span>
                 </motion.button>
@@ -331,25 +333,24 @@ export default function HorizontalHome() {
             </div>
             <div className="grid grid-cols-2 gap-4 w-full max-w-lg mt-4">
               {contactLinks.slice(4).map((c, i) => (
-                <motion.button
-                  key={c.label}
-                  initial={{ opacity: 0, y: 20 }}
-                  whileInView={{ opacity: 1, y: 0 }}
-                  viewport={{ once: true }}
-                  transition={{ delay: (i + 4) * 0.1 }}
-                  className="rounded-xl border border-border bg-card/30 p-6 text-center hover:border-primary/50 transition-colors"
-                >
+                <motion.button key={c.label} initial={{ opacity: 0, y: 20 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true }} transition={{ delay: (i + 4) * 0.1 }}
+                  className="rounded-xl border border-border bg-card/30 p-6 text-center hover:border-primary/50 transition-colors">
                   <c.icon className="w-6 h-6 mx-auto mb-3 text-foreground" strokeWidth={1.5} />
                   <span className="text-sm font-semibold text-foreground">{c.label}</span>
                 </motion.button>
               ))}
             </div>
-            <p className="text-xs text-muted-foreground mt-10">
-              © 2026 Puerto Cisnes Turismo. Todos los derechos reservados.
-            </p>
+            <p className="text-xs text-muted-foreground mt-10">© 2026 Puerto Cisnes Turismo. Todos los derechos reservados.</p>
           </section>
         </div>
       </div>
+
+      {/* Detail Panel */}
+      <AnimatePresence>
+        {detailOpen && (
+          <DetailPanel items={detailItems} loading={detailLoading} onClose={() => setDetailOpen(false)} title={detailTitle} />
+        )}
+      </AnimatePresence>
 
       {/* Upload Modal */}
       {showUpload && (
