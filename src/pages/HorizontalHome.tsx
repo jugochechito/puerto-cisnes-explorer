@@ -256,6 +256,10 @@ export default function HorizontalHome() {
   const totalDestPages = Math.ceil(destinations.length / destsPerPage);
   const visibleDests = destinations.slice(destPage * destsPerPage, destPage * destsPerPage + destsPerPage);
 
+  const stPerPage = 2;
+  const totalStPages = Math.ceil(serviciosTuristicos.length / stPerPage);
+  const visibleSt = serviciosTuristicos.slice(stPage * stPerPage, stPage * stPerPage + stPerPage);
+
   /* ===== SECTION CONTENT (shared between mobile & desktop) ===== */
 
   const SectionInicio = (
