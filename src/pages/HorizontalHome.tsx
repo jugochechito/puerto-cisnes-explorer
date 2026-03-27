@@ -1,0 +1,378 @@
+import { useRef, useState, useEffect, useCallback } from "react";
+import { motion } from "framer-motion";
+import {
+  UtensilsCrossed, Home as HomeIcon, ShoppingCart,
+  Truck, Anchor, TreePine, Fish, Ship,
+  Instagram, Facebook, Youtube, Users, Send, Shield,
+  ChevronLeft, ChevronRight, Upload, X, Camera,
+} from "lucide-react";
+import SideNav from "@/components/SideNav";
+import heroImg from "@/assets/hero-cisnes.jpg";
+import { supabase } from "@/integrations/supabase/client";
+import { toast } from "sonner";
+
+const SECTIONS = ["inicio", "galeria", "servicios", "transporte", "turismo", "contacto"];
+
+// Gallery categories
+const galleryCategories = [
+  { id: "playas", label: "Playas" },
+  { id: "lagos", label: "Lagos y Lagunas" },
+  { id: "cielos", label: "Cielos Patagones" },
+  { id: "pueblo", label: "El Pueblo" },
+];
+
+// Service categories
+const serviceCategories = [
+  { icon: UtensilsCrossed, title: "Restaurantes", desc: "Sabores patagónicos..." },
+  { icon: HomeIcon, title: "Cabañas / Hostales", desc: "Tu hogar en Aysén." },
+  { icon: ShoppingCart, title: "Supermercados", desc: "Abastécete..." },
+];
+
+// Transport categories
+const transportCategories = [
+  { icon: Truck, title: "Vía Terrestre", desc: "Recorre la mítica Carretera Austral." },
+  { icon: Anchor, title: "Vía Marítima", desc: "Navega los fiordos para una llegada inolvidable." },
+];
+
+// Tourism destinations
+const destinations = [
+  { title: "Parque Nacional Queulat", desc: "Asómbrate con el icónico Ventisquero Colgante.", cta: "Conocer" },
+  { title: "Parque Nacional Isla Magdalena", desc: "Relájate en sus termas y avista fauna marina.", cta: "Conocer" },
+  { title: "Lago Las Torres", desc: "Un espejo de agua rodeado de bosque nativo.", cta: "Conocer" },
+  { title: "Río Cisnes", desc: "Pesca con mosca en uno de los ríos más puros.", cta: "Conocer" },
+];
+
+// Contact links
+const contactLinks = [
+  { icon: Instagram, label: "Instagram" },
+  { icon: Facebook, label: "Facebook" },
+  { icon: Youtube, label: "YouTube" },
+  { icon: Users, label: "Quiénes Somos" },
+  { icon: Send, label: "Contáctanos" },
+  { icon: Shield, label: "Privacidad" },
+];
+
+export default function HorizontalHome() {
+  const containerRef = useRef<HTMLDivElement>(null);
+  const [activeIdx, setActiveIdx] = useState(0);
+  const [destPage, setDestPage] = useState(0);
+
+  // Gallery state
+  const [fotos, setFotos] = useState<any[]>([]);
+  const [showUpload, setShowUpload] = useState(false);
+  const [uploading, setUploading] = useState(false);
+  const [nombre, setNombre] = useState("");
+  const [descripcion, setDescripcion] = useState("");
+  const [file, setFile] = useState<File | null>(null);
+
+  useEffect(() => {
+    supabase
+      .from("galeria_fotos")
+      .select("*")
+      .eq("estado", "aprobada")
+      .order("created_at", { ascending: false })
+      .then(({ data }) => setFotos(data || []));
+  }, []);
+
+  const scrollToSection = useCallback((id: string) => {
+    const idx = SECTIONS.indexOf(id);
+    if (idx === -1 || !containerRef.current) return;
+    const sectionWidth = window.innerWidth;
+    containerRef.current.scrollTo({ left: idx * sectionWidth, behavior: "smooth" });
+  }, []);
+
+  // Track active section on scroll
+  useEffect(() => {
+    const el = containerRef.current;
+    if (!el) return;
+    const onScroll = () => {
+      const idx = Math.round(el.scrollLeft / window.innerWidth);
+      setActiveIdx(idx);
+    };
+    el.addEventListener("scroll", onScroll, { passive: true });
+    return () => el.removeEventListener("scroll", onScroll);
+  }, []);
+
+  // Keyboard navigation
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "ArrowRight" && activeIdx < SECTIONS.length - 1) scrollToSection(SECTIONS[activeIdx + 1]);
+      if (e.key === "ArrowLeft" && activeIdx > 0) scrollToSection(SECTIONS[activeIdx - 1]);
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [activeIdx, scrollToSection]);
+
+  const handleUpload = async () => {
+    if (!file) return toast.error("Selecciona una foto");
+    setUploading(true);
+    const ext = file.name.split(".").pop();
+    const path = `galeria/${Date.now()}.${ext}`;
+    const { error: uploadErr } = await supabase.storage.from("fotos").upload(path, file);
+    if (uploadErr) { toast.error("Error al subir"); setUploading(false); return; }
+    const { data: { publicUrl } } = supabase.storage.from("fotos").getPublicUrl(path);
+    await supabase.from("galeria_fotos").insert({
+      foto_url: publicUrl,
+      nombre_usuario: nombre || "Anónimo",
+      descripcion: descripcion || null,
+      estado: "pendiente",
+    });
+    toast.success("¡Foto enviada para revisión!");
+    setShowUpload(false);
+    setFile(null);
+    setNombre("");
+    setDescripcion("");
+    setUploading(false);
+  };
+
+  const destsPerPage = 2;
+  const totalDestPages = Math.ceil(destinations.length / destsPerPage);
+  const visibleDests = destinations.slice(destPage * destsPerPage, destPage * destsPerPage + destsPerPage);
+
+  return (
+    <div className="h-screen w-screen overflow-hidden relative">
+      <SideNav activeSection={SECTIONS[activeIdx]} onNavigate={scrollToSection} />
+
+      {/* Horizontal scroll container */}
+      <div
+        ref={containerRef}
+        className="h-full overflow-x-auto overflow-y-hidden snap-x snap-mandatory scrollbar-hide"
+        style={{ scrollbarWidth: "none" }}
+      >
+        <div className="flex h-full" style={{ width: `${SECTIONS.length * 100}vw` }}>
+
+          {/* === INICIO === */}
+          <section id="inicio" className="w-screen h-screen snap-start flex-shrink-0 relative flex items-center justify-center overflow-hidden">
+            <img src={heroImg} alt="Puerto Cisnes" className="absolute inset-0 w-full h-full object-cover" />
+            <div className="absolute inset-0 bg-background/70" />
+            <div className="relative z-10 text-center px-4 max-w-3xl">
+              <motion.h1
+                initial={{ opacity: 0, y: 30 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ duration: 1 }}
+                className="font-heading text-5xl md:text-7xl lg:text-8xl font-bold text-foreground mb-6 tracking-wider uppercase"
+              >
+                Puerto Cisnes
+              </motion.h1>
+              <motion.p
+                initial={{ opacity: 0, y: 20 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ duration: 1, delay: 0.3 }}
+                className="text-base md:text-lg text-muted-foreground mb-8 leading-relaxed max-w-2xl mx-auto"
+              >
+                Donde los fiordos se encuentran con bosques siempreverdes. Un refugio de
+                naturaleza indómita y gente cálida te espera al final de la Carretera Austral.
+                <br />
+                Descubre la magia de la Patagonia Aysén.
+              </motion.p>
+              <motion.div
+                initial={{ opacity: 0 }}
+                animate={{ opacity: 1 }}
+                transition={{ delay: 0.8 }}
+                className="flex flex-col items-center gap-2"
+              >
+                <span className="text-xs tracking-[0.3em] uppercase text-foreground font-medium">Explora</span>
+                <motion.span
+                  animate={{ y: [0, 6, 0] }}
+                  transition={{ repeat: Infinity, duration: 1.5 }}
+                  className="text-foreground text-lg"
+                >
+                  ↓
+                </motion.span>
+              </motion.div>
+            </div>
+          </section>
+
+          {/* === GALERÍA === */}
+          <section id="galeria" className="w-screen h-screen snap-start flex-shrink-0 flex flex-col items-center justify-center px-8 md:px-20 relative">
+            <div className="absolute inset-0 bg-background" />
+            <div className="relative z-10 w-full max-w-5xl">
+              <p className="text-center text-muted-foreground mb-10 text-sm md:text-base">
+                Cada imagen cuenta una historia. Explora nuestras colecciones y sumérgete
+                en la belleza de Puerto Cisnes y sus alrededores.
+              </p>
+              <div className="grid grid-cols-2 md:grid-cols-3 gap-4 md:gap-6">
+                {galleryCategories.map((cat, i) => (
+                  <motion.div
+                    key={cat.id}
+                    initial={{ opacity: 0, y: 20 }}
+                    whileInView={{ opacity: 1, y: 0 }}
+                    viewport={{ once: true }}
+                    transition={{ delay: i * 0.1 }}
+                    className={`rounded-xl border border-border bg-card/50 backdrop-blur-sm overflow-hidden flex items-end p-5 cursor-pointer hover:border-primary/50 transition-colors ${
+                      i === 0 ? "row-span-2 min-h-[280px] md:min-h-[360px]" : "min-h-[130px] md:min-h-[170px]"
+                    }`}
+                  >
+                    <h3 className="font-heading font-semibold text-foreground text-lg">{cat.label}</h3>
+                  </motion.div>
+                ))}
+              </div>
+              <div className="text-center mt-6">
+                <button
+                  onClick={() => setShowUpload(true)}
+                  className="inline-flex items-center gap-2 text-sm text-muted-foreground hover:text-foreground transition-colors"
+                >
+                  <Upload className="w-4 h-4" /> Subir tu foto
+                </button>
+              </div>
+            </div>
+          </section>
+
+          {/* === SERVICIOS === */}
+          <section id="servicios" className="w-screen h-screen snap-start flex-shrink-0 flex flex-col items-center justify-center px-8 md:px-20">
+            <p className="text-muted-foreground mb-10 text-sm md:text-base text-center">
+              Encuentra todo lo que necesitas para tu estadía.
+            </p>
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-6 w-full max-w-4xl">
+              {serviceCategories.map((s, i) => (
+                <motion.div
+                  key={s.title}
+                  initial={{ opacity: 0, y: 20 }}
+                  whileInView={{ opacity: 1, y: 0 }}
+                  viewport={{ once: true }}
+                  transition={{ delay: i * 0.1 }}
+                  className="rounded-xl border border-border bg-card/30 p-8 text-center hover:border-primary/50 transition-colors cursor-pointer"
+                >
+                  <s.icon className="w-8 h-8 mx-auto mb-4 text-foreground" strokeWidth={1.5} />
+                  <h3 className="font-heading font-bold text-foreground text-lg mb-2">{s.title}</h3>
+                  <p className="text-sm text-muted-foreground">{s.desc}</p>
+                </motion.div>
+              ))}
+            </div>
+          </section>
+
+          {/* === TRANSPORTE === */}
+          <section id="transporte" className="w-screen h-screen snap-start flex-shrink-0 flex flex-col items-center justify-center px-8 md:px-20">
+            <p className="text-muted-foreground mb-10 text-sm md:text-base text-center">
+              Llegar a Puerto Cisnes es parte del viaje.
+            </p>
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-6 w-full max-w-4xl">
+              {transportCategories.map((t, i) => (
+                <motion.div
+                  key={t.title}
+                  initial={{ opacity: 0, y: 20 }}
+                  whileInView={{ opacity: 1, y: 0 }}
+                  viewport={{ once: true }}
+                  transition={{ delay: i * 0.15 }}
+                  className="rounded-xl border border-border bg-card/30 p-10 text-center hover:border-primary/50 transition-colors cursor-pointer"
+                >
+                  <t.icon className="w-8 h-8 mx-auto mb-4 text-foreground" strokeWidth={1.5} />
+                  <h3 className="font-heading font-bold text-foreground text-xl mb-3">{t.title}</h3>
+                  <p className="text-muted-foreground text-sm">{t.desc}</p>
+                </motion.div>
+              ))}
+            </div>
+          </section>
+
+          {/* === TURISMO === */}
+          <section id="turismo" className="w-screen h-screen snap-start flex-shrink-0 flex flex-col items-center justify-center px-8 md:px-20">
+            <p className="text-muted-foreground mb-10 text-sm md:text-base text-center">
+              Descubre la belleza natural que espera en los alrededores.
+            </p>
+            <div className="flex items-center gap-6 w-full max-w-5xl">
+              <button
+                onClick={() => setDestPage(Math.max(0, destPage - 1))}
+                disabled={destPage === 0}
+                className="flex-shrink-0 w-10 h-10 rounded-full border border-border flex items-center justify-center text-foreground hover:border-primary/50 transition-colors disabled:opacity-30"
+              >
+                <ChevronLeft className="w-5 h-5" />
+              </button>
+              <div className="flex-1 grid grid-cols-1 md:grid-cols-2 gap-6">
+                {visibleDests.map((d, i) => (
+                  <motion.div
+                    key={d.title}
+                    initial={{ opacity: 0, y: 20 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    transition={{ delay: i * 0.1 }}
+                    className="rounded-xl border border-border bg-card/30 overflow-hidden flex flex-col"
+                  >
+                    <div className="h-40 md:h-52 bg-muted/30" />
+                    <div className="p-5">
+                      <h3 className="font-heading font-bold text-foreground text-lg mb-2">{d.title}</h3>
+                      <p className="text-sm text-muted-foreground mb-4">{d.desc}</p>
+                      <button className="text-sm font-semibold text-foreground hover:text-primary transition-colors">
+                        {d.cta}
+                      </button>
+                    </div>
+                  </motion.div>
+                ))}
+              </div>
+              <button
+                onClick={() => setDestPage(Math.min(totalDestPages - 1, destPage + 1))}
+                disabled={destPage >= totalDestPages - 1}
+                className="flex-shrink-0 w-10 h-10 rounded-full border border-border flex items-center justify-center text-foreground hover:border-primary/50 transition-colors disabled:opacity-30"
+              >
+                <ChevronRight className="w-5 h-5" />
+              </button>
+            </div>
+          </section>
+
+          {/* === CONTACTO === */}
+          <section id="contacto" className="w-screen h-screen snap-start flex-shrink-0 flex flex-col items-center justify-center px-8 md:px-20">
+            <p className="text-muted-foreground mb-4 text-sm md:text-base text-center max-w-xl">
+              Síguenos en nuestras redes, conoce nuestra historia o envíanos un mensaje.
+              <br />
+              Estamos aquí para ayudarte a descubrir la magia de Puerto Cisnes.
+            </p>
+            <div className="grid grid-cols-2 md:grid-cols-4 gap-4 w-full max-w-4xl mt-6">
+              {contactLinks.slice(0, 4).map((c, i) => (
+                <motion.button
+                  key={c.label}
+                  initial={{ opacity: 0, y: 20 }}
+                  whileInView={{ opacity: 1, y: 0 }}
+                  viewport={{ once: true }}
+                  transition={{ delay: i * 0.1 }}
+                  className="rounded-xl border border-border bg-card/30 p-6 text-center hover:border-primary/50 transition-colors"
+                >
+                  <c.icon className="w-6 h-6 mx-auto mb-3 text-foreground" strokeWidth={1.5} />
+                  <span className="text-sm font-semibold text-foreground">{c.label}</span>
+                </motion.button>
+              ))}
+            </div>
+            <div className="grid grid-cols-2 gap-4 w-full max-w-lg mt-4">
+              {contactLinks.slice(4).map((c, i) => (
+                <motion.button
+                  key={c.label}
+                  initial={{ opacity: 0, y: 20 }}
+                  whileInView={{ opacity: 1, y: 0 }}
+                  viewport={{ once: true }}
+                  transition={{ delay: (i + 4) * 0.1 }}
+                  className="rounded-xl border border-border bg-card/30 p-6 text-center hover:border-primary/50 transition-colors"
+                >
+                  <c.icon className="w-6 h-6 mx-auto mb-3 text-foreground" strokeWidth={1.5} />
+                  <span className="text-sm font-semibold text-foreground">{c.label}</span>
+                </motion.button>
+              ))}
+            </div>
+            <p className="text-xs text-muted-foreground mt-10">
+              © 2026 Puerto Cisnes Turismo. Todos los derechos reservados.
+            </p>
+          </section>
+        </div>
+      </div>
+
+      {/* Upload Modal */}
+      {showUpload && (
+        <div className="fixed inset-0 z-[60] bg-background/80 backdrop-blur-sm flex items-center justify-center p-4" onClick={() => setShowUpload(false)}>
+          <div className="bg-card border border-border rounded-xl p-6 w-full max-w-md" onClick={(e) => e.stopPropagation()}>
+            <div className="flex items-center justify-between mb-4">
+              <h3 className="font-heading text-xl font-semibold text-foreground">Subir tu foto</h3>
+              <button onClick={() => setShowUpload(false)}><X className="w-5 h-5 text-muted-foreground" /></button>
+            </div>
+            <div className="space-y-4">
+              <input type="text" placeholder="Tu nombre (opcional)" value={nombre} onChange={(e) => setNombre(e.target.value)}
+                className="w-full px-3 py-2 rounded-lg border border-input bg-background text-foreground text-sm" />
+              <textarea placeholder="Descripción (opcional)" value={descripcion} onChange={(e) => setDescripcion(e.target.value)}
+                className="w-full px-3 py-2 rounded-lg border border-input bg-background text-foreground text-sm" rows={2} />
+              <input type="file" accept="image/*" onChange={(e) => setFile(e.target.files?.[0] || null)} className="w-full text-sm text-foreground" />
+              <button onClick={handleUpload} disabled={uploading}
+                className="w-full bg-primary text-primary-foreground py-2 rounded-lg font-medium text-sm hover:opacity-90 transition-opacity disabled:opacity-50">
+                {uploading ? "Subiendo..." : "Enviar para revisión"}
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+    </div>
+  );
+}
