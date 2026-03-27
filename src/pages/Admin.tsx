@@ -127,21 +127,26 @@ export default function Admin() {
         {tab !== "galeria" && (
           <div className="space-y-3 mt-4">
             {items.map((item) => (
-              <div key={item.id} className="bg-card border border-border rounded-lg p-4 flex items-center gap-4">
-                {item.foto_url && <img src={item.foto_url} alt="" className="w-16 h-16 object-cover rounded" />}
-                <div className="flex-1 min-w-0">
-                  <p className="font-medium truncate">{item.nombre || item.nombre_usuario || "Sin nombre"}</p>
-                  <p className="text-xs text-muted-foreground truncate">{item.descripcion || item.categoria || ""}</p>
-                  {item.estado && <span className={`text-xs px-2 py-0.5 rounded-full ${item.estado === "aprobada" ? "bg-primary/20 text-primary" : item.estado === "pendiente" ? "bg-accent/20 text-accent-foreground" : "bg-destructive/20 text-destructive"}`}>{item.estado}</span>}
+              <div key={item.id} className="bg-card border border-border rounded-lg p-4">
+                <div className="flex items-center gap-4">
+                  {item.foto_url && <img src={item.foto_url} alt="" className="w-16 h-16 object-cover rounded" />}
+                  <div className="flex-1 min-w-0">
+                    <p className="font-medium truncate">{item.nombre || item.nombre_usuario || "Sin nombre"}</p>
+                    <p className="text-xs text-muted-foreground truncate">{item.descripcion || item.categoria || ""}</p>
+                    {item.estado && <span className={`text-xs px-2 py-0.5 rounded-full ${item.estado === "aprobada" ? "bg-primary/20 text-primary" : item.estado === "pendiente" ? "bg-accent/20 text-accent-foreground" : "bg-destructive/20 text-destructive"}`}>{item.estado}</span>}
+                  </div>
+                  <div className="flex gap-2">
+                    <button onClick={() => handleEdit(item)} className="p-2 bg-muted rounded-md hover:bg-muted/80" title="Editar">
+                      <Pencil className="w-4 h-4 text-foreground" />
+                    </button>
+                    <button onClick={() => handleDelete(item.id)} className="p-2 bg-destructive/10 rounded-md hover:bg-destructive/20">
+                      <Trash2 className="w-4 h-4 text-destructive" />
+                    </button>
+                  </div>
                 </div>
-                <div className="flex gap-2">
-                  <button onClick={() => handleEdit(item)} className="p-2 bg-muted rounded-md hover:bg-muted/80" title="Editar">
-                    <Pencil className="w-4 h-4 text-foreground" />
-                  </button>
-                  <button onClick={() => handleDelete(item.id)} className="p-2 bg-destructive/10 rounded-md hover:bg-destructive/20">
-                    <Trash2 className="w-4 h-4 text-destructive" />
-                  </button>
-                </div>
+                {tab === "comercios" && item.categoria === "restaurantes" && (
+                  <RestaurantDetailManager comercioId={item.id} />
+                )}
               </div>
             ))}
             {items.length === 0 && <p className="text-center text-muted-foreground py-8">Sin registros</p>}
