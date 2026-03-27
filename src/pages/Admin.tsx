@@ -255,6 +255,19 @@ function AddForm({ tab, editItem, defaultCategoria, onDone, onCancel }: { tab: s
       { key: "telefono", label: "Teléfono" },
       { key: "whatsapp", label: "WhatsApp" },
     ],
+    servicios_turisticos: [
+      { key: "nombre", label: "Nombre" },
+      { key: "descripcion", label: "Descripción" },
+      { key: "tipo_servicio", label: "Tipo de servicio", type: "select", options: [{ v: "tour", l: "Tour guiado" }, { v: "kayak", l: "Kayak" }, { v: "cabalgata", l: "Cabalgata" }, { v: "pesca", l: "Pesca deportiva" }, { v: "navegacion", l: "Navegación" }, { v: "avistamiento", l: "Avistamiento" }, { v: "otro", l: "Otro" }] },
+      { key: "precio", label: "Precio (ej: $25.000 CLP)" },
+      { key: "horario", label: "Horario" },
+      { key: "sitio_web", label: "Sitio Web" },
+      { key: "direccion", label: "Dirección" },
+      { key: "latitud", label: "Latitud" },
+      { key: "longitud", label: "Longitud" },
+      { key: "telefono", label: "Teléfono" },
+      { key: "whatsapp", label: "WhatsApp" },
+    ],
   };
 
   const toggleAmenidad = (a: string) => {
