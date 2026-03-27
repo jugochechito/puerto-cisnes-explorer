@@ -346,16 +346,23 @@ export default function HorizontalHome() {
     <section id="turismo" className={`${isMobile ? "min-h-screen py-20" : "w-screen h-screen snap-start flex-shrink-0"} flex flex-col items-center justify-center px-6 md:px-20 relative`}>
       <h2 className="font-heading text-3xl md:text-4xl font-bold text-foreground text-center mb-4">Turismo</h2>
       <p className="text-muted-foreground mb-10 text-sm md:text-base text-center">Descubre la belleza natural que espera en los alrededores.</p>
-      {isMobile ? (
+      {destinations.length === 0 ? (
+        <p className="text-muted-foreground text-center py-10">Próximamente: destinos turísticos.</p>
+      ) : isMobile ? (
         <div className="grid grid-cols-1 gap-4 w-full">
           {destinations.map((d, i) => (
-            <motion.div key={d.title} initial={{ opacity: 0, y: 20 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true }} transition={{ delay: i * 0.1 }}
-              className="rounded-xl border border-border bg-card/30 overflow-hidden">
-              <div className="h-32 bg-muted/30" />
+            <motion.div key={d.id} initial={{ opacity: 0, y: 20 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true }} transition={{ delay: i * 0.1 }}
+              onClick={() => navigate(`/experiencia/${d.id}`)}
+              className="rounded-xl border border-border bg-card/30 overflow-hidden cursor-pointer hover:border-primary/50 transition-colors">
+              {d.foto_url ? (
+                <img src={d.foto_url} alt={d.nombre} className="w-full h-32 object-cover" loading="lazy" />
+              ) : (
+                <div className="h-32 bg-muted/30" />
+              )}
               <div className="p-4">
-                <h3 className="font-heading font-bold text-foreground text-base mb-1">{d.title}</h3>
-                <p className="text-xs text-muted-foreground mb-3">{d.desc}</p>
-                <button className="text-sm font-semibold text-foreground hover:text-primary transition-colors">{d.cta}</button>
+                <h3 className="font-heading font-bold text-foreground text-base mb-1">{d.nombre}</h3>
+                <p className="text-xs text-muted-foreground mb-3 line-clamp-2">{d.descripcion}</p>
+                <span className="text-sm font-semibold text-foreground hover:text-primary transition-colors">Conocer</span>
               </div>
             </motion.div>
           ))}
@@ -368,13 +375,18 @@ export default function HorizontalHome() {
           </button>
           <div className="flex-1 grid grid-cols-1 md:grid-cols-2 gap-6">
             {visibleDests.map((d, i) => (
-              <motion.div key={d.title} initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: i * 0.1 }}
-                className="rounded-xl border border-border bg-card/30 overflow-hidden flex flex-col">
-                <div className="h-40 md:h-52 bg-muted/30" />
+              <motion.div key={d.id} initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: i * 0.1 }}
+                onClick={() => navigate(`/experiencia/${d.id}`)}
+                className="rounded-xl border border-border bg-card/30 overflow-hidden flex flex-col cursor-pointer hover:border-primary/50 transition-colors">
+                {d.foto_url ? (
+                  <img src={d.foto_url} alt={d.nombre} className="w-full h-40 md:h-52 object-cover" loading="lazy" />
+                ) : (
+                  <div className="h-40 md:h-52 bg-muted/30" />
+                )}
                 <div className="p-5">
-                  <h3 className="font-heading font-bold text-foreground text-lg mb-2">{d.title}</h3>
-                  <p className="text-sm text-muted-foreground mb-4">{d.desc}</p>
-                  <button className="text-sm font-semibold text-foreground hover:text-primary transition-colors">{d.cta}</button>
+                  <h3 className="font-heading font-bold text-foreground text-lg mb-2">{d.nombre}</h3>
+                  <p className="text-sm text-muted-foreground mb-4 line-clamp-2">{d.descripcion}</p>
+                  <span className="text-sm font-semibold text-foreground hover:text-primary transition-colors">Conocer</span>
                 </div>
               </motion.div>
             ))}
