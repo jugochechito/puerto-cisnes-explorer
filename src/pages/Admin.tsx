@@ -71,7 +71,7 @@ export default function Admin() {
 
   const handleDelete = async (id: string) => {
     if (!confirm("¿Eliminar este registro?")) return;
-    await supabase.from(tab).delete().eq("id", id);
+    await supabase.from(tab as any).delete().eq("id", id);
     toast.success("Eliminado");
     fetchItems();
   };

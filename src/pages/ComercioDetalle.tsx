@@ -4,7 +4,8 @@ import { supabase } from "@/integrations/supabase/client";
 import { motion, AnimatePresence } from "framer-motion";
 import {
   ArrowLeft, Phone, MessageCircle, MapPin, Clock, X,
-  ChevronLeft, ChevronRight, Globe,
+  ChevronLeft, ChevronRight, Wifi, Tv, Flame, UtensilsCrossed,
+  Car, Dog, Sunrise, TreePine, Bath, BedDouble, Shirt, Coffee,
 } from "lucide-react";
 
 export default function ComercioDetalle() {
