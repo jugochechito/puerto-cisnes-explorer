@@ -61,8 +61,7 @@ export default function Admin() {
 
   const fetchItems = async () => {
     if (tab === "galeria") return;
-    const table = tab;
-    let query = supabase.from(table).select("*").order("created_at", { ascending: false });
+    let query = supabase.from(tab as any).select("*").order("created_at", { ascending: false });
     if (tab === "comercios" && catFilter !== "todos") {
       query = query.eq("categoria", catFilter);
     }
