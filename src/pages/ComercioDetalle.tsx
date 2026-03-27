@@ -46,8 +46,7 @@ export default function ComercioDetalle() {
   ];
 
   return (
-    <BackgroundLayout>
-    <div className="min-h-screen">
+    <div className="min-h-screen bg-background">
       {/* Hero */}
       <div className="relative h-[45vh] md:h-[55vh] overflow-hidden">
         {heroImage ? (
@@ -304,6 +303,5 @@ export default function ComercioDetalle() {
         )}
       </AnimatePresence>
     </div>
-    </BackgroundLayout>
   );
 }
