@@ -6,6 +6,7 @@ import { TooltipProvider } from "@/components/ui/tooltip";
 import HorizontalHome from "./pages/HorizontalHome";
 import Admin from "./pages/Admin";
 import AdminLogin from "./pages/AdminLogin";
+import GaleriaCategoria from "./pages/GaleriaCategoria";
 import NotFound from "./pages/NotFound";
 
 const queryClient = new QueryClient();
