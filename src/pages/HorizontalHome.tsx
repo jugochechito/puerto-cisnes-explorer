@@ -4,7 +4,7 @@ import { motion, AnimatePresence } from "framer-motion";
 import {
   UtensilsCrossed, Home as HomeIcon, ShoppingCart,
   Truck, Anchor, TreePine, Fish, Ship,
-  Instagram, Facebook, Youtube, Users, Send, Shield,
+  Instagram, Facebook, Youtube, Users, Send, Shield, Globe,
   ChevronLeft, ChevronRight, Upload, X, Camera, Phone, MessageCircle, ArrowLeft,
 } from "lucide-react";
 import SideNav from "@/components/SideNav";
@@ -17,9 +17,10 @@ const SECTIONS = ["inicio", "galeria", "servicios", "transporte", "turismo", "co
 // Gallery categories now loaded from Supabase
 
 const serviceCategories = [
-  { icon: UtensilsCrossed, title: "Restaurantes", desc: "Sabores patagónicos...", filter: "restaurantes" },
-  { icon: HomeIcon, title: "Cabañas / Hostales", desc: "Tu hogar en Aysén.", filter: "comida_rapida" },
-  { icon: ShoppingCart, title: "Supermercados", desc: "Abastécete...", filter: "tiendas" },
+  { icon: UtensilsCrossed, title: "Restaurantes", desc: "Sabores patagónicos auténticos.", filter: "restaurantes" },
+  { icon: HomeIcon, title: "Cabañas / Hospedaje", desc: "Tu hogar en la Patagonia.", filter: "hospedaje" },
+  { icon: ShoppingCart, title: "Supermercados", desc: "Abastécete para tu estadía.", filter: "supermercados" },
+  { icon: Globe, title: "Otros Servicios", desc: "Todo lo que necesitas.", filter: "otros" },
 ];
 
 const transportCategories = [
@@ -259,10 +260,10 @@ export default function HorizontalHome() {
           {/* === SERVICIOS === */}
           <section id="servicios" className="w-screen h-screen snap-start flex-shrink-0 flex flex-col items-center justify-center px-8 md:px-20">
             <p className="text-muted-foreground mb-10 text-sm md:text-base text-center">Encuentra todo lo que necesitas para tu estadía.</p>
-            <div className="grid grid-cols-1 md:grid-cols-3 gap-6 w-full max-w-4xl">
+            <div className="grid grid-cols-2 md:grid-cols-4 gap-6 w-full max-w-5xl">
               {serviceCategories.map((s, i) => (
                 <motion.div key={s.title} initial={{ opacity: 0, y: 20 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true }} transition={{ delay: i * 0.1 }}
-                  onClick={() => s.filter === "restaurantes" ? navigate("/comercios/restaurantes") : openServiceCategory(s.filter, s.title)}
+                  onClick={() => navigate(`/comercios/${s.filter}`)}
                   className="rounded-xl border border-border bg-card/30 p-8 text-center hover:border-primary/50 transition-colors cursor-pointer">
                   <s.icon className="w-8 h-8 mx-auto mb-4 text-foreground" strokeWidth={1.5} />
                   <h3 className="font-heading font-bold text-foreground text-lg mb-2">{s.title}</h3>

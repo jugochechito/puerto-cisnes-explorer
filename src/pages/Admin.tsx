@@ -144,7 +144,7 @@ export default function Admin() {
                     </button>
                   </div>
                 </div>
-                {tab === "comercios" && item.categoria === "restaurantes" && (
+                {tab === "comercios" && (item.categoria === "restaurantes" || item.categoria === "hospedaje") && (
                   <RestaurantDetailManager comercioId={item.id} />
                 )}
               </div>
@@ -179,7 +179,7 @@ function AddForm({ tab, editItem, onDone, onCancel }: { tab: string; editItem?: 
       { key: "nombre", label: "Nombre" },
       { key: "descripcion", label: "Descripción" },
       { key: "slogan", label: "Slogan" },
-      { key: "categoria", label: "Categoría", type: "select", options: [{ v: "restaurantes", l: "Restaurantes" }, { v: "comida_rapida", l: "Comida Rápida" }, { v: "tiendas", l: "Tiendas" }] },
+      { key: "categoria", label: "Categoría", type: "select", options: [{ v: "restaurantes", l: "Restaurantes" }, { v: "hospedaje", l: "Cabañas / Hospedaje" }, { v: "supermercados", l: "Supermercados" }, { v: "otros", l: "Otros Servicios" }] },
       { key: "telefono", label: "Teléfono" },
       { key: "whatsapp", label: "WhatsApp" },
       { key: "direccion", label: "Dirección" },

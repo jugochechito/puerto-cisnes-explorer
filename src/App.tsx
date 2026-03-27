@@ -1,5 +1,5 @@
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import { BrowserRouter, Route, Routes, useLocation } from "react-router-dom";
+import { BrowserRouter, Route, Routes } from "react-router-dom";
 import { Toaster as Sonner } from "@/components/ui/sonner";
 import { Toaster } from "@/components/ui/toaster";
 import { TooltipProvider } from "@/components/ui/tooltip";
@@ -7,7 +7,7 @@ import HorizontalHome from "./pages/HorizontalHome";
 import Admin from "./pages/Admin";
 import AdminLogin from "./pages/AdminLogin";
 import GaleriaCategoria from "./pages/GaleriaCategoria";
-import RestaurantesList from "./pages/RestaurantesList";
+import ComerciosList from "./pages/ComerciosList";
 import ComercioDetalle from "./pages/ComercioDetalle";
 import NotFound from "./pages/NotFound";
 
@@ -18,7 +18,7 @@ function Layout() {
     <Routes>
       <Route path="/" element={<HorizontalHome />} />
       <Route path="/galeria/:id" element={<GaleriaCategoria />} />
-      <Route path="/comercios/restaurantes" element={<RestaurantesList />} />
+      <Route path="/comercios/:categoria" element={<ComerciosList />} />
       <Route path="/comercio/:id" element={<ComercioDetalle />} />
       <Route path="/admin" element={<Admin />} />
       <Route path="/admin/login" element={<AdminLogin />} />
