@@ -14,7 +14,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
 import { useIsMobile } from "@/hooks/use-mobile";
 
-const SECTIONS = ["inicio", "galeria", "servicios", "transporte", "turismo", "contacto"];
+const SECTIONS = ["inicio", "galeria", "servicios", "transporte", "turismo", "servicios_turisticos", "contacto"];
 
 const serviceCategories = [
   { icon: UtensilsCrossed, title: "Restaurantes", desc: "Sabores patagónicos auténticos.", filter: "restaurantes" },
