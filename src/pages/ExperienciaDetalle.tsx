@@ -44,6 +44,7 @@ export default function ExperienciaDetalle() {
   const [comentario, setComentario] = useState("");
   const [calificacion, setCalificacion] = useState(5);
   const [hoverStar, setHoverStar] = useState(0);
+  const [commentImages, setCommentImages] = useState<string[]>([]);
   const [sending, setSending] = useState(false);
   const [sent, setSent] = useState(false);
 
