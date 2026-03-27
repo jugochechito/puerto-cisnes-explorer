@@ -17,9 +17,10 @@ const SECTIONS = ["inicio", "galeria", "servicios", "transporte", "turismo", "co
 // Gallery categories now loaded from Supabase
 
 const serviceCategories = [
-  { icon: UtensilsCrossed, title: "Restaurantes", desc: "Sabores patagónicos...", filter: "restaurantes" },
-  { icon: HomeIcon, title: "Cabañas / Hostales", desc: "Tu hogar en Aysén.", filter: "comida_rapida" },
-  { icon: ShoppingCart, title: "Supermercados", desc: "Abastécete...", filter: "tiendas" },
+  { icon: UtensilsCrossed, title: "Restaurantes", desc: "Sabores patagónicos auténticos.", filter: "restaurantes" },
+  { icon: HomeIcon, title: "Cabañas / Hospedaje", desc: "Tu hogar en la Patagonia.", filter: "hospedaje" },
+  { icon: ShoppingCart, title: "Supermercados", desc: "Abastécete para tu estadía.", filter: "supermercados" },
+  { icon: Globe, title: "Otros Servicios", desc: "Todo lo que necesitas.", filter: "otros" },
 ];
 
 const transportCategories = [
