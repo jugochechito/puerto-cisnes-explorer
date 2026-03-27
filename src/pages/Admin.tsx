@@ -150,7 +150,7 @@ export default function Admin() {
         {tab === "galeria" && <GalleryCategoryManager />}
         {tab === "comentarios" && <CommentModerator />}
 
-        {tab !== "galeria" && (
+        {tab !== "galeria" && tab !== "comentarios" && (
           <div className="space-y-3 mt-4">
             {filteredItems.map((item) => (
               <div key={item.id} className="bg-card border border-border rounded-lg p-4">
