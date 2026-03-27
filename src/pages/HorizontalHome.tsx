@@ -397,6 +397,44 @@ export default function HorizontalHome() {
           </div>
         </div>
       )}
+
+      {/* Login Modal */}
+      <AnimatePresence>
+        {showLogin && (
+          <motion.div
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            className="fixed inset-0 z-[60] bg-background/80 backdrop-blur-sm flex items-center justify-center p-4"
+            onClick={() => setShowLogin(false)}
+          >
+            <motion.div
+              initial={{ scale: 0.95, opacity: 0 }}
+              animate={{ scale: 1, opacity: 1 }}
+              exit={{ scale: 0.95, opacity: 0 }}
+              className="bg-card border border-border rounded-xl p-8 w-full max-w-sm"
+              onClick={(e) => e.stopPropagation()}
+            >
+              <div className="flex items-center justify-center mb-6">
+                <div className="bg-primary/10 p-3 rounded-full">
+                  <Lock className="w-6 h-6 text-primary" />
+                </div>
+              </div>
+              <h3 className="font-heading text-2xl font-bold text-center mb-6 text-foreground">Administración</h3>
+              <form onSubmit={handleLogin} className="space-y-4">
+                <input type="email" placeholder="Email" value={loginEmail} onChange={(e) => setLoginEmail(e.target.value)}
+                  className="w-full px-3 py-2 rounded-md border border-input bg-background text-foreground text-sm" required />
+                <input type="password" placeholder="Contraseña" value={loginPassword} onChange={(e) => setLoginPassword(e.target.value)}
+                  className="w-full px-3 py-2 rounded-md border border-input bg-background text-foreground text-sm" required />
+                <button type="submit" disabled={loginLoading}
+                  className="w-full bg-primary text-primary-foreground py-2 rounded-md font-medium text-sm hover:opacity-90 disabled:opacity-50">
+                  {loginLoading ? "Ingresando..." : "Ingresar"}
+                </button>
+              </form>
+            </motion.div>
+          </motion.div>
+        )}
+      </AnimatePresence>
     </div>
   );
 }
