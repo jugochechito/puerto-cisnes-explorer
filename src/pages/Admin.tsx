@@ -6,6 +6,7 @@ import { LogOut, Plus, Trash2, Check, X, Image, ArrowLeft, Pencil } from "lucide
 import { Link } from "react-router-dom";
 import type { Session } from "@supabase/supabase-js";
 import GalleryCategoryManager from "@/components/admin/GalleryCategoryManager";
+import RestaurantDetailManager from "@/components/admin/RestaurantDetailManager";
 
 type Tab = "comercios" | "transporte" | "experiencias" | "galeria";
 
