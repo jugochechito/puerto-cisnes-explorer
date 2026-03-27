@@ -312,7 +312,7 @@ export default function HorizontalHome() {
           </section>
 
           {/* === TURISMO === */}
-          <section id="turismo" className="w-screen h-screen snap-start flex-shrink-0 flex flex-col items-center justify-center px-8 md:px-20">
+          <section id="turismo" className="w-screen h-screen snap-start flex-shrink-0 flex flex-col items-center justify-center px-8 md:px-20 relative">
             <p className="text-muted-foreground mb-10 text-sm md:text-base text-center">Descubre la belleza natural que espera en los alrededores.</p>
             <div className="flex items-center gap-6 w-full max-w-5xl">
               <button onClick={() => setDestPage(Math.max(0, destPage - 1))} disabled={destPage === 0}
