@@ -14,7 +14,141 @@ export type Database = {
   }
   public: {
     Tables: {
-      [_ in never]: never
+      comercios: {
+        Row: {
+          categoria: string
+          created_at: string
+          descripcion: string | null
+          direccion: string | null
+          foto_url: string | null
+          id: string
+          nombre: string
+          telefono: string | null
+          whatsapp: string | null
+        }
+        Insert: {
+          categoria: string
+          created_at?: string
+          descripcion?: string | null
+          direccion?: string | null
+          foto_url?: string | null
+          id?: string
+          nombre: string
+          telefono?: string | null
+          whatsapp?: string | null
+        }
+        Update: {
+          categoria?: string
+          created_at?: string
+          descripcion?: string | null
+          direccion?: string | null
+          foto_url?: string | null
+          id?: string
+          nombre?: string
+          telefono?: string | null
+          whatsapp?: string | null
+        }
+        Relationships: []
+      }
+      experiencias: {
+        Row: {
+          categoria: string
+          created_at: string
+          descripcion: string | null
+          dificultad: string | null
+          duracion: string | null
+          foto_url: string | null
+          id: string
+          nombre: string
+          telefono: string | null
+          whatsapp: string | null
+        }
+        Insert: {
+          categoria: string
+          created_at?: string
+          descripcion?: string | null
+          dificultad?: string | null
+          duracion?: string | null
+          foto_url?: string | null
+          id?: string
+          nombre: string
+          telefono?: string | null
+          whatsapp?: string | null
+        }
+        Update: {
+          categoria?: string
+          created_at?: string
+          descripcion?: string | null
+          dificultad?: string | null
+          duracion?: string | null
+          foto_url?: string | null
+          id?: string
+          nombre?: string
+          telefono?: string | null
+          whatsapp?: string | null
+        }
+        Relationships: []
+      }
+      galeria_fotos: {
+        Row: {
+          created_at: string
+          descripcion: string | null
+          estado: string
+          foto_url: string
+          id: string
+          nombre_usuario: string | null
+        }
+        Insert: {
+          created_at?: string
+          descripcion?: string | null
+          estado?: string
+          foto_url: string
+          id?: string
+          nombre_usuario?: string | null
+        }
+        Update: {
+          created_at?: string
+          descripcion?: string | null
+          estado?: string
+          foto_url?: string
+          id?: string
+          nombre_usuario?: string | null
+        }
+        Relationships: []
+      }
+      transporte: {
+        Row: {
+          created_at: string
+          descripcion: string | null
+          foto_url: string | null
+          id: string
+          nombre: string
+          sitio_web: string | null
+          telefono: string | null
+          whatsapp: string | null
+        }
+        Insert: {
+          created_at?: string
+          descripcion?: string | null
+          foto_url?: string | null
+          id?: string
+          nombre: string
+          sitio_web?: string | null
+          telefono?: string | null
+          whatsapp?: string | null
+        }
+        Update: {
+          created_at?: string
+          descripcion?: string | null
+          foto_url?: string | null
+          id?: string
+          nombre?: string
+          sitio_web?: string | null
+          telefono?: string | null
+          whatsapp?: string | null
+        }
+        Relationships: []
+      }
     }
     Views: {
       [_ in never]: never
