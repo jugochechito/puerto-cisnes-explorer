@@ -363,6 +363,7 @@ export type Database = {
           id: string
           latitud: number | null
           longitud: number | null
+          mapa_iframe: string | null
           nombre: string
           precio: string | null
           sitio_web: string | null
@@ -379,6 +380,7 @@ export type Database = {
           id?: string
           latitud?: number | null
           longitud?: number | null
+          mapa_iframe?: string | null
           nombre: string
           precio?: string | null
           sitio_web?: string | null
@@ -395,6 +397,7 @@ export type Database = {
           id?: string
           latitud?: number | null
           longitud?: number | null
+          mapa_iframe?: string | null
           nombre?: string
           precio?: string | null
           sitio_web?: string | null

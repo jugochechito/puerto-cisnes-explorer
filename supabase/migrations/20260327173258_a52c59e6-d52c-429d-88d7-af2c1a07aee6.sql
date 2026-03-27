@@ -1,0 +1,1 @@
+ALTER TABLE public.servicios_turisticos ADD COLUMN mapa_iframe text;
