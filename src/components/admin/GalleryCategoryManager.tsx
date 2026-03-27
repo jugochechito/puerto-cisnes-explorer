@@ -1,19 +1,19 @@
 import { useState, useEffect } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
-import { Plus, Trash2, Image, FolderOpen, ArrowLeft } from "lucide-react";
+import { Plus, Trash2, Image, FolderOpen, ArrowLeft, Pencil, X } from "lucide-react";
 
 export default function GalleryCategoryManager() {
   const [categorias, setCategorias] = useState<any[]>([]);
   const [selectedCat, setSelectedCat] = useState<string | null>(null);
   const [fotos, setFotos] = useState<any[]>([]);
   const [showAddCat, setShowAddCat] = useState(false);
+  const [editingCat, setEditingCat] = useState<any | null>(null);
   const [catName, setCatName] = useState("");
   const [catDesc, setCatDesc] = useState("");
   const [catCoverFile, setCatCoverFile] = useState<File | null>(null);
   const [saving, setSaving] = useState(false);
 
-  // Photo upload state
   const [photoFile, setPhotoFile] = useState<File | null>(null);
   const [photoDesc, setPhotoDesc] = useState("");
   const [photoNombre, setPhotoNombre] = useState("");
@@ -32,22 +32,42 @@ export default function GalleryCategoryManager() {
   useEffect(() => { fetchCategorias(); }, []);
   useEffect(() => { if (selectedCat) fetchFotos(selectedCat); }, [selectedCat]);
 
-  const addCategoria = async () => {
+  const resetCatForm = () => {
+    setCatName(""); setCatDesc(""); setCatCoverFile(null); setShowAddCat(false); setEditingCat(null);
+  };
+
+  const openEditCat = (cat: any) => {
+    setEditingCat(cat);
+    setCatName(cat.nombre);
+    setCatDesc(cat.descripcion || "");
+    setCatCoverFile(null);
+    setShowAddCat(true);
+  };
+
+  const saveCat = async () => {
     if (!catName.trim()) return toast.error("Nombre requerido");
     setSaving(true);
-    let foto_portada_url = null;
+    let foto_portada_url: string | null = null;
     if (catCoverFile) {
       const ext = catCoverFile.name.split(".").pop();
       const path = `galeria/covers/${Date.now()}.${ext}`;
       const { error } = await supabase.storage.from("fotos").upload(path, catCoverFile);
       if (!error) foto_portada_url = supabase.storage.from("fotos").getPublicUrl(path).data.publicUrl;
     }
-    const { error } = await supabase.from("galeria_categorias").insert({
-      nombre: catName, descripcion: catDesc || null, foto_portada_url,
-      orden: categorias.length,
-    } as any);
-    if (error) toast.error("Error al crear categoría");
-    else { toast.success("Categoría creada"); setCatName(""); setCatDesc(""); setCatCoverFile(null); setShowAddCat(false); fetchCategorias(); }
+
+    if (editingCat) {
+      const payload: any = { nombre: catName, descripcion: catDesc || null };
+      if (foto_portada_url) payload.foto_portada_url = foto_portada_url;
+      const { error } = await supabase.from("galeria_categorias").update(payload).eq("id", editingCat.id);
+      if (error) toast.error("Error al actualizar");
+      else { toast.success("Categoría actualizada"); resetCatForm(); fetchCategorias(); }
+    } else {
+      const { error } = await supabase.from("galeria_categorias").insert({
+        nombre: catName, descripcion: catDesc || null, foto_portada_url, orden: categorias.length,
+      } as any);
+      if (error) toast.error("Error al crear categoría");
+      else { toast.success("Categoría creada"); resetCatForm(); fetchCategorias(); }
+    }
     setSaving(false);
   };
 
@@ -68,11 +88,8 @@ export default function GalleryCategoryManager() {
     if (ue) { toast.error("Error al subir"); setUploading(false); return; }
     const { data: { publicUrl } } = supabase.storage.from("fotos").getPublicUrl(path);
     await supabase.from("galeria_fotos").insert({
-      foto_url: publicUrl,
-      nombre_usuario: photoNombre || "Administrador",
-      descripcion: photoDesc || null,
-      estado: "aprobada",
-      categoria_id: selectedCat,
+      foto_url: publicUrl, nombre_usuario: photoNombre || "Administrador",
+      descripcion: photoDesc || null, estado: "aprobada", categoria_id: selectedCat,
     } as any);
     toast.success("Foto subida");
     setPhotoFile(null); setPhotoDesc(""); setPhotoNombre("");
@@ -86,19 +103,22 @@ export default function GalleryCategoryManager() {
     if (selectedCat) fetchFotos(selectedCat);
   };
 
-  // Category list view
   if (!selectedCat) {
     return (
       <div>
         <div className="flex items-center justify-between mb-4">
           <h3 className="font-heading text-lg font-semibold">Categorías de Galería</h3>
-          <button onClick={() => setShowAddCat(!showAddCat)} className="flex items-center gap-2 bg-primary text-primary-foreground px-4 py-2 rounded-lg text-sm font-medium hover:opacity-90">
+          <button onClick={() => { resetCatForm(); setShowAddCat(!showAddCat); }} className="flex items-center gap-2 bg-primary text-primary-foreground px-4 py-2 rounded-lg text-sm font-medium hover:opacity-90">
             <Plus className="w-4 h-4" /> Nueva Categoría
           </button>
         </div>
 
         {showAddCat && (
           <div className="bg-card border border-border rounded-lg p-4 mb-4 grid sm:grid-cols-2 gap-3">
+            <div className="sm:col-span-2 flex items-center justify-between mb-1">
+              <h4 className="font-heading text-sm font-semibold">{editingCat ? "Editar categoría" : "Nueva categoría"}</h4>
+              <button onClick={resetCatForm} className="text-xs text-muted-foreground hover:text-foreground">Cancelar</button>
+            </div>
             <div>
               <label className="text-xs text-muted-foreground block mb-1">Nombre</label>
               <input type="text" value={catName} onChange={(e) => setCatName(e.target.value)}
@@ -110,13 +130,13 @@ export default function GalleryCategoryManager() {
                 className="w-full px-3 py-2 rounded-md border border-input bg-background text-sm" />
             </div>
             <div>
-              <label className="text-xs text-muted-foreground block mb-1">Foto de portada</label>
+              <label className="text-xs text-muted-foreground block mb-1">Foto de portada {editingCat && "(dejar vacío para mantener)"}</label>
               <input type="file" accept="image/*" onChange={(e) => setCatCoverFile(e.target.files?.[0] || null)} className="text-sm" />
             </div>
             <div className="flex items-end">
-              <button onClick={addCategoria} disabled={saving}
+              <button onClick={saveCat} disabled={saving}
                 className="bg-primary text-primary-foreground px-6 py-2 rounded-md text-sm font-medium disabled:opacity-50">
-                {saving ? "Guardando..." : "Crear"}
+                {saving ? "Guardando..." : editingCat ? "Actualizar" : "Crear"}
               </button>
             </div>
           </div>
@@ -133,6 +153,9 @@ export default function GalleryCategoryManager() {
               <button onClick={() => setSelectedCat(cat.id)} className="p-2 bg-primary/10 rounded-md hover:bg-primary/20" title="Ver fotos">
                 <FolderOpen className="w-4 h-4 text-primary" />
               </button>
+              <button onClick={() => openEditCat(cat)} className="p-2 bg-muted rounded-md hover:bg-muted/80" title="Editar">
+                <Pencil className="w-4 h-4 text-foreground" />
+              </button>
               <button onClick={() => deleteCategoria(cat.id)} className="p-2 bg-destructive/10 rounded-md hover:bg-destructive/20">
                 <Trash2 className="w-4 h-4 text-destructive" />
               </button>
@@ -144,7 +167,6 @@ export default function GalleryCategoryManager() {
     );
   }
 
-  // Photos in category view
   const catName2 = categorias.find((c) => c.id === selectedCat)?.nombre || "Categoría";
   return (
     <div>
@@ -155,7 +177,6 @@ export default function GalleryCategoryManager() {
         <h3 className="font-heading text-lg font-semibold">Fotos en "{catName2}"</h3>
       </div>
 
-      {/* Upload form */}
       <div className="bg-card border border-border rounded-lg p-4 mb-4 flex flex-wrap items-end gap-3">
         <div className="flex-1 min-w-[150px]">
           <label className="text-xs text-muted-foreground block mb-1">Foto</label>
@@ -172,7 +193,6 @@ export default function GalleryCategoryManager() {
         </button>
       </div>
 
-      {/* Photos grid */}
       <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-3">
         {fotos.map((f) => (
           <div key={f.id} className="relative group rounded-lg overflow-hidden border border-border">

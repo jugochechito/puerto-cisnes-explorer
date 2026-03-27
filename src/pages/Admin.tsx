@@ -2,12 +2,10 @@ import { useEffect, useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { useNavigate } from "react-router-dom";
 import { toast } from "sonner";
-import { LogOut, Plus, Trash2, Check, X, Image, ArrowLeft } from "lucide-react";
+import { LogOut, Plus, Trash2, Check, X, Image, ArrowLeft, Pencil } from "lucide-react";
 import { Link } from "react-router-dom";
 import type { Session } from "@supabase/supabase-js";
 import GalleryCategoryManager from "@/components/admin/GalleryCategoryManager";
-
-const GalleryCategoryManagerLazy = () => <GalleryCategoryManager />;
 
 type Tab = "comercios" | "transporte" | "experiencias" | "galeria";
 
@@ -24,6 +22,7 @@ export default function Admin() {
   const [tab, setTab] = useState<Tab>("comercios");
   const [items, setItems] = useState<any[]>([]);
   const [showForm, setShowForm] = useState(false);
+  const [editItem, setEditItem] = useState<any | null>(null);
   const navigate = useNavigate();
 
   useEffect(() => {
@@ -51,6 +50,7 @@ export default function Admin() {
   };
 
   const handleDelete = async (id: string) => {
+    if (!confirm("¿Eliminar este registro?")) return;
     const table = tab === "galeria" ? "galeria_fotos" : tab;
     await supabase.from(table).delete().eq("id", id);
     toast.success("Eliminado");
@@ -67,6 +67,11 @@ export default function Admin() {
     await supabase.from("galeria_fotos").update({ estado: "rechazada" }).eq("id", id);
     toast.success("Foto rechazada");
     fetchItems();
+  };
+
+  const handleEdit = (item: any) => {
+    setEditItem(item);
+    setShowForm(true);
   };
 
   const handleLogout = async () => {
@@ -94,7 +99,7 @@ export default function Admin() {
 
         <div className="flex flex-wrap gap-2 mb-6">
           {tabs.map((t) => (
-            <button key={t.key} onClick={() => { setTab(t.key); setShowForm(false); }}
+            <button key={t.key} onClick={() => { setTab(t.key); setShowForm(false); setEditItem(null); }}
               className={`px-4 py-2 rounded-full text-sm font-medium transition-colors ${tab === t.key ? "bg-primary text-primary-foreground" : "bg-secondary text-secondary-foreground"}`}>
               {t.label}
             </button>
@@ -102,80 +107,64 @@ export default function Admin() {
         </div>
 
         {tab !== "galeria" && (
-          <button onClick={() => setShowForm(!showForm)} className="flex items-center gap-2 bg-primary text-primary-foreground px-4 py-2 rounded-lg text-sm font-medium mb-6 hover:opacity-90">
+          <button onClick={() => { setEditItem(null); setShowForm(!showForm); }} className="flex items-center gap-2 bg-primary text-primary-foreground px-4 py-2 rounded-lg text-sm font-medium mb-6 hover:opacity-90">
             <Plus className="w-4 h-4" /> Agregar
           </button>
         )}
 
-        {showForm && tab !== "galeria" && <AddForm tab={tab} onDone={() => { setShowForm(false); fetchItems(); }} />}
+        {showForm && tab !== "galeria" && (
+          <AddForm
+            tab={tab}
+            editItem={editItem}
+            onDone={() => { setShowForm(false); setEditItem(null); fetchItems(); }}
+            onCancel={() => { setShowForm(false); setEditItem(null); }}
+          />
+        )}
 
-        {tab === "galeria" && <GalleryCategoryManagerLazy />}
+        {tab === "galeria" && <GalleryCategoryManager />}
 
-        <div className="space-y-3 mt-4">
-          {items.map((item) => (
-            <div key={item.id} className="bg-card border border-border rounded-lg p-4 flex items-center gap-4">
-              {item.foto_url && <img src={item.foto_url} alt="" className="w-16 h-16 object-cover rounded" />}
-              <div className="flex-1 min-w-0">
-                <p className="font-medium truncate">{item.nombre || item.nombre_usuario || "Sin nombre"}</p>
-                <p className="text-xs text-muted-foreground truncate">{item.descripcion || item.categoria || ""}</p>
-                {item.estado && <span className={`text-xs px-2 py-0.5 rounded-full ${item.estado === "aprobada" ? "bg-primary/20 text-primary" : item.estado === "pendiente" ? "bg-accent/20 text-accent-foreground" : "bg-destructive/20 text-destructive"}`}>{item.estado}</span>}
+        {tab !== "galeria" && (
+          <div className="space-y-3 mt-4">
+            {items.map((item) => (
+              <div key={item.id} className="bg-card border border-border rounded-lg p-4 flex items-center gap-4">
+                {item.foto_url && <img src={item.foto_url} alt="" className="w-16 h-16 object-cover rounded" />}
+                <div className="flex-1 min-w-0">
+                  <p className="font-medium truncate">{item.nombre || item.nombre_usuario || "Sin nombre"}</p>
+                  <p className="text-xs text-muted-foreground truncate">{item.descripcion || item.categoria || ""}</p>
+                  {item.estado && <span className={`text-xs px-2 py-0.5 rounded-full ${item.estado === "aprobada" ? "bg-primary/20 text-primary" : item.estado === "pendiente" ? "bg-accent/20 text-accent-foreground" : "bg-destructive/20 text-destructive"}`}>{item.estado}</span>}
+                </div>
+                <div className="flex gap-2">
+                  <button onClick={() => handleEdit(item)} className="p-2 bg-muted rounded-md hover:bg-muted/80" title="Editar">
+                    <Pencil className="w-4 h-4 text-foreground" />
+                  </button>
+                  <button onClick={() => handleDelete(item.id)} className="p-2 bg-destructive/10 rounded-md hover:bg-destructive/20">
+                    <Trash2 className="w-4 h-4 text-destructive" />
+                  </button>
+                </div>
               </div>
-              <div className="flex gap-2">
-                {tab === "galeria" && item.estado === "pendiente" && (
-                  <>
-                    <button onClick={() => handleApprove(item.id)} className="p-2 bg-primary/10 rounded-md hover:bg-primary/20"><Check className="w-4 h-4 text-primary" /></button>
-                    <button onClick={() => handleReject(item.id)} className="p-2 bg-destructive/10 rounded-md hover:bg-destructive/20"><X className="w-4 h-4 text-destructive" /></button>
-                  </>
-                )}
-                <button onClick={() => handleDelete(item.id)} className="p-2 bg-destructive/10 rounded-md hover:bg-destructive/20"><Trash2 className="w-4 h-4 text-destructive" /></button>
-              </div>
-            </div>
-          ))}
-          {items.length === 0 && <p className="text-center text-muted-foreground py-8">Sin registros</p>}
-        </div>
+            ))}
+            {items.length === 0 && <p className="text-center text-muted-foreground py-8">Sin registros</p>}
+          </div>
+        )}
       </div>
     </div>
   );
 }
 
-function GalleryUploadAdmin({ onDone }: { onDone: () => void }) {
-  const [file, setFile] = useState<File | null>(null);
-  const [desc, setDesc] = useState("");
-  const [uploading, setUploading] = useState(false);
-
-  const upload = async () => {
-    if (!file) return;
-    setUploading(true);
-    const ext = file.name.split(".").pop();
-    const path = `galeria/${Date.now()}.${ext}`;
-    const { error: ue } = await supabase.storage.from("fotos").upload(path, file);
-    if (ue) { toast.error("Error al subir"); setUploading(false); return; }
-    const { data: { publicUrl } } = supabase.storage.from("fotos").getPublicUrl(path);
-    await supabase.from("galeria_fotos").insert({ foto_url: publicUrl, nombre_usuario: "Administrador", descripcion: desc || null, estado: "aprobada" });
-    toast.success("Foto subida");
-    setFile(null); setDesc(""); setUploading(false); onDone();
-  };
-
-  return (
-    <div className="bg-card border border-border rounded-lg p-4 mb-4 flex flex-wrap items-end gap-3">
-      <div className="flex-1 min-w-[200px]">
-        <label className="text-xs text-muted-foreground block mb-1">Foto</label>
-        <input type="file" accept="image/*" onChange={(e) => setFile(e.target.files?.[0] || null)} className="text-sm" />
-      </div>
-      <div className="flex-1 min-w-[200px]">
-        <label className="text-xs text-muted-foreground block mb-1">Descripción</label>
-        <input type="text" value={desc} onChange={(e) => setDesc(e.target.value)} className="w-full px-3 py-2 rounded-md border border-input bg-background text-sm" />
-      </div>
-      <button onClick={upload} disabled={uploading || !file}
-        className="flex items-center gap-2 bg-primary text-primary-foreground px-4 py-2 rounded-md text-sm font-medium disabled:opacity-50">
-        <Image className="w-4 h-4" /> {uploading ? "Subiendo..." : "Subir"}
-      </button>
-    </div>
-  );
-}
-
-function AddForm({ tab, onDone }: { tab: string; onDone: () => void }) {
-  const [form, setForm] = useState<Record<string, string>>({});
+function AddForm({ tab, editItem, onDone, onCancel }: { tab: string; editItem?: any; onDone: () => void; onCancel: () => void }) {
+  const isEdit = !!editItem;
+  const [form, setForm] = useState<Record<string, string>>(() => {
+    if (editItem) {
+      const copy: Record<string, string> = {};
+      for (const key of Object.keys(editItem)) {
+        if (editItem[key] != null && key !== "id" && key !== "created_at" && key !== "foto_url") {
+          copy[key] = String(editItem[key]);
+        }
+      }
+      return copy;
+    }
+    return {};
+  });
   const [file, setFile] = useState<File | null>(null);
   const [saving, setSaving] = useState(false);
 
@@ -209,7 +198,7 @@ function AddForm({ tab, onDone }: { tab: string; onDone: () => void }) {
   const save = async () => {
     if (!form.nombre) return toast.error("Nombre requerido");
     setSaving(true);
-    let foto_url = null;
+    let foto_url: string | null = null;
     if (file) {
       const ext = file.name.split(".").pop();
       const path = `${tab}/${Date.now()}.${ext}`;
@@ -219,14 +208,25 @@ function AddForm({ tab, onDone }: { tab: string; onDone: () => void }) {
       }
     }
     const payload = { ...form, ...(foto_url ? { foto_url } : {}) };
-    const { error } = await supabase.from(tab as any).insert(payload as any);
-    if (error) toast.error("Error al guardar");
-    else { toast.success("Guardado"); onDone(); }
+
+    if (isEdit) {
+      const { error } = await supabase.from(tab as any).update(payload as any).eq("id", editItem.id);
+      if (error) toast.error("Error al actualizar");
+      else { toast.success("Actualizado"); onDone(); }
+    } else {
+      const { error } = await supabase.from(tab as any).insert(payload as any);
+      if (error) toast.error("Error al guardar");
+      else { toast.success("Guardado"); onDone(); }
+    }
     setSaving(false);
   };
 
   return (
     <div className="bg-card border border-border rounded-lg p-4 mb-4 grid sm:grid-cols-2 gap-3">
+      <div className="sm:col-span-2 flex items-center justify-between mb-1">
+        <h3 className="font-heading text-sm font-semibold">{isEdit ? "Editar registro" : "Nuevo registro"}</h3>
+        <button onClick={onCancel} className="text-xs text-muted-foreground hover:text-foreground">Cancelar</button>
+      </div>
       {(fields[tab] || []).map((f) => (
         <div key={f.key}>
           <label className="text-xs text-muted-foreground block mb-1">{f.label}</label>
@@ -243,13 +243,13 @@ function AddForm({ tab, onDone }: { tab: string; onDone: () => void }) {
         </div>
       ))}
       <div>
-        <label className="text-xs text-muted-foreground block mb-1">Foto</label>
+        <label className="text-xs text-muted-foreground block mb-1">Foto {isEdit && "(dejar vacío para mantener)"}</label>
         <input type="file" accept="image/*" onChange={(e) => setFile(e.target.files?.[0] || null)} className="text-sm" />
       </div>
       <div className="sm:col-span-2">
         <button onClick={save} disabled={saving}
           className="bg-primary text-primary-foreground px-6 py-2 rounded-md text-sm font-medium disabled:opacity-50">
-          {saving ? "Guardando..." : "Guardar"}
+          {saving ? "Guardando..." : isEdit ? "Actualizar" : "Guardar"}
         </button>
       </div>
     </div>
