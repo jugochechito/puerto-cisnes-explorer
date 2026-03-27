@@ -16,7 +16,7 @@ interface SideNavProps {
   onLoginClick?: () => void;
 }
 
-export default function SideNav({ activeSection, onNavigate }: SideNavProps) {
+export default function SideNav({ activeSection, onNavigate, onLoginClick }: SideNavProps) {
   return (
     <nav className="fixed left-0 top-0 bottom-0 z-50 flex flex-col items-center justify-center gap-4 w-16 md:w-20">
       {sections.map((s) => {
