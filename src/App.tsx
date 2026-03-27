@@ -15,6 +15,7 @@ function Layout() {
   return (
     <Routes>
       <Route path="/" element={<HorizontalHome />} />
+      <Route path="/galeria/:id" element={<GaleriaCategoria />} />
       <Route path="/admin" element={<Admin />} />
       <Route path="/admin/login" element={<AdminLogin />} />
       <Route path="*" element={<NotFound />} />

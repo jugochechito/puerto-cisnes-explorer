@@ -5,6 +5,9 @@ import { toast } from "sonner";
 import { LogOut, Plus, Trash2, Check, X, Image, ArrowLeft } from "lucide-react";
 import { Link } from "react-router-dom";
 import type { Session } from "@supabase/supabase-js";
+import GalleryCategoryManager from "@/components/admin/GalleryCategoryManager";
+
+const GalleryCategoryManagerLazy = () => <GalleryCategoryManager />;
 
 type Tab = "comercios" | "transporte" | "experiencias" | "galeria";
 
