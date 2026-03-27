@@ -118,7 +118,7 @@ export default function HorizontalHome() {
   const [destPage, setDestPage] = useState(0);
 
   // Gallery state
-  const [fotos, setFotos] = useState<any[]>([]);
+  const [galleryCats, setGalleryCats] = useState<any[]>([]);
   const [showUpload, setShowUpload] = useState(false);
   const [uploading, setUploading] = useState(false);
   const [nombre, setNombre] = useState("");
@@ -132,12 +132,8 @@ export default function HorizontalHome() {
   const [detailLoading, setDetailLoading] = useState(false);
 
   useEffect(() => {
-    supabase
-      .from("galeria_fotos")
-      .select("*")
-      .eq("estado", "aprobada")
-      .order("created_at", { ascending: false })
-      .then(({ data }) => setFotos(data || []));
+    supabase.from("galeria_categorias").select("*").order("orden", { ascending: true })
+      .then(({ data }) => setGalleryCats(data || []));
   }, []);
 
   const scrollToSection = useCallback((id: string) => {
