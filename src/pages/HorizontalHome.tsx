@@ -204,7 +204,7 @@ export default function HorizontalHome() {
     };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
-  }, [activeIdx, scrollToSection, detailOpen, showUpload]);
+  }, [activeIdx, scrollToSection, detailOpen, showUpload, showLogin]);
 
   const openServiceCategory = async (filter: string, title: string) => {
     setDetailTitle(title);
