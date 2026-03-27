@@ -1,4 +1,5 @@
 import { useRef, useState, useEffect, useCallback } from "react";
+import { useNavigate } from "react-router-dom";
 import { motion, AnimatePresence } from "framer-motion";
 import {
   UtensilsCrossed, Home as HomeIcon, ShoppingCart,
@@ -13,12 +14,7 @@ import { toast } from "sonner";
 
 const SECTIONS = ["inicio", "galeria", "servicios", "transporte", "turismo", "contacto"];
 
-const galleryCategories = [
-  { id: "playas", label: "Playas" },
-  { id: "lagos", label: "Lagos y Lagunas" },
-  { id: "cielos", label: "Cielos Patagones" },
-  { id: "pueblo", label: "El Pueblo" },
-];
+// Gallery categories now loaded from Supabase
 
 const serviceCategories = [
   { icon: UtensilsCrossed, title: "Restaurantes", desc: "Sabores patagónicos...", filter: "restaurantes" },
@@ -116,12 +112,13 @@ function DetailPanel({ items, loading, onClose, title }: { items: any[]; loading
 }
 
 export default function HorizontalHome() {
+  const navigate = useNavigate();
   const containerRef = useRef<HTMLDivElement>(null);
   const [activeIdx, setActiveIdx] = useState(0);
   const [destPage, setDestPage] = useState(0);
 
   // Gallery state
-  const [fotos, setFotos] = useState<any[]>([]);
+  const [galleryCats, setGalleryCats] = useState<any[]>([]);
   const [showUpload, setShowUpload] = useState(false);
   const [uploading, setUploading] = useState(false);
   const [nombre, setNombre] = useState("");
@@ -135,12 +132,8 @@ export default function HorizontalHome() {
   const [detailLoading, setDetailLoading] = useState(false);
 
   useEffect(() => {
-    supabase
-      .from("galeria_fotos")
-      .select("*")
-      .eq("estado", "aprobada")
-      .order("created_at", { ascending: false })
-      .then(({ data }) => setFotos(data || []));
+    supabase.from("galeria_categorias").select("*").order("orden", { ascending: true })
+      .then(({ data }) => setGalleryCats(data || []));
   }, []);
 
   const scrollToSection = useCallback((id: string) => {
@@ -240,14 +233,21 @@ export default function HorizontalHome() {
               <p className="text-center text-muted-foreground mb-10 text-sm md:text-base">
                 Cada imagen cuenta una historia. Explora nuestras colecciones y sumérgete en la belleza de Puerto Cisnes y sus alrededores.
               </p>
-              <div className="grid grid-cols-2 md:grid-cols-3 gap-4 md:gap-6">
-                {galleryCategories.map((cat, i) => (
-                  <motion.div key={cat.id} initial={{ opacity: 0, y: 20 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true }} transition={{ delay: i * 0.1 }}
-                    className={`rounded-xl border border-border bg-card/50 backdrop-blur-sm overflow-hidden flex items-end p-5 cursor-pointer hover:border-primary/50 transition-colors ${i === 0 ? "row-span-2 min-h-[280px] md:min-h-[360px]" : "min-h-[130px] md:min-h-[170px]"}`}>
-                    <h3 className="font-heading font-semibold text-foreground text-lg">{cat.label}</h3>
-                  </motion.div>
-                ))}
-              </div>
+              {galleryCats.length === 0 ? (
+                <p className="text-muted-foreground text-center py-10">Próximamente: galerías fotográficas de Puerto Cisnes.</p>
+              ) : (
+                <div className="grid grid-cols-2 md:grid-cols-3 gap-4 md:gap-6">
+                  {galleryCats.map((cat, i) => (
+                    <motion.div key={cat.id} initial={{ opacity: 0, y: 20 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true }} transition={{ delay: i * 0.1 }}
+                      onClick={() => navigate(`/galeria/${cat.id}`)}
+                      className={`rounded-xl border border-border bg-card/50 backdrop-blur-sm overflow-hidden flex items-end p-5 cursor-pointer hover:border-primary/50 transition-colors relative ${i === 0 ? "row-span-2 min-h-[280px] md:min-h-[360px]" : "min-h-[130px] md:min-h-[170px]"}`}>
+                      {cat.foto_portada_url && <img src={cat.foto_portada_url} alt={cat.nombre} className="absolute inset-0 w-full h-full object-cover" />}
+                      {cat.foto_portada_url && <div className="absolute inset-0 bg-background/40" />}
+                      <h3 className="font-heading font-semibold text-foreground text-lg relative z-10">{cat.nombre}</h3>
+                    </motion.div>
+                  ))}
+                </div>
+              )}
               <div className="text-center mt-6">
                 <button onClick={() => setShowUpload(true)} className="inline-flex items-center gap-2 text-sm text-muted-foreground hover:text-foreground transition-colors">
                   <Upload className="w-4 h-4" /> Subir tu foto

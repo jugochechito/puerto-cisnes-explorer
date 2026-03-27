@@ -89,8 +89,36 @@ export type Database = {
         }
         Relationships: []
       }
+      galeria_categorias: {
+        Row: {
+          created_at: string
+          descripcion: string | null
+          foto_portada_url: string | null
+          id: string
+          nombre: string
+          orden: number | null
+        }
+        Insert: {
+          created_at?: string
+          descripcion?: string | null
+          foto_portada_url?: string | null
+          id?: string
+          nombre: string
+          orden?: number | null
+        }
+        Update: {
+          created_at?: string
+          descripcion?: string | null
+          foto_portada_url?: string | null
+          id?: string
+          nombre?: string
+          orden?: number | null
+        }
+        Relationships: []
+      }
       galeria_fotos: {
         Row: {
+          categoria_id: string | null
           created_at: string
           descripcion: string | null
           estado: string
@@ -99,6 +127,7 @@ export type Database = {
           nombre_usuario: string | null
         }
         Insert: {
+          categoria_id?: string | null
           created_at?: string
           descripcion?: string | null
           estado?: string
@@ -107,6 +136,7 @@ export type Database = {
           nombre_usuario?: string | null
         }
         Update: {
+          categoria_id?: string | null
           created_at?: string
           descripcion?: string | null
           estado?: string
@@ -114,7 +144,15 @@ export type Database = {
           id?: string
           nombre_usuario?: string | null
         }
-        Relationships: []
+        Relationships: [
+          {
+            foreignKeyName: "galeria_fotos_categoria_id_fkey"
+            columns: ["categoria_id"]
+            isOneToOne: false
+            referencedRelation: "galeria_categorias"
+            referencedColumns: ["id"]
+          },
+        ]
       }
       transporte: {
         Row: {
