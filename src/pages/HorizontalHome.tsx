@@ -221,15 +221,17 @@ export default function HorizontalHome() {
 
   return (
     <div className="h-screen w-screen overflow-hidden relative">
+      {/* Fixed background image for all sections */}
+      <img src={heroImg} alt="" className="fixed inset-0 w-full h-full object-cover z-0" aria-hidden="true" />
+      <div className="fixed inset-0 bg-background/70 z-0" />
+
       <SideNav activeSection={SECTIONS[activeIdx]} onNavigate={scrollToSection} />
 
-      <div ref={containerRef} className="h-full overflow-x-auto overflow-y-hidden snap-x snap-mandatory scrollbar-hide" style={{ scrollbarWidth: "none" }}>
+      <div ref={containerRef} className="h-full overflow-x-auto overflow-y-hidden snap-x snap-mandatory scrollbar-hide relative z-10" style={{ scrollbarWidth: "none", scrollBehavior: "smooth" }}>
         <div className="flex h-full" style={{ width: `${SECTIONS.length * 100}vw` }}>
 
           {/* === INICIO === */}
           <section id="inicio" className="w-screen h-screen snap-start flex-shrink-0 relative flex items-center justify-center overflow-hidden">
-            <img src={heroImg} alt="Puerto Cisnes" className="absolute inset-0 w-full h-full object-cover" />
-            <div className="absolute inset-0 bg-background/70" />
             <div className="relative z-10 text-center px-4 max-w-3xl">
               <motion.h1 initial={{ opacity: 0, y: 30 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 1 }}
                 className="font-heading text-5xl md:text-7xl lg:text-8xl font-bold text-foreground mb-6 tracking-wider uppercase">
