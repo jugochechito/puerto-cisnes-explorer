@@ -321,6 +321,89 @@ export type Database = {
           },
         ]
       }
+      servicio_turistico_imagenes: {
+        Row: {
+          created_at: string
+          foto_url: string
+          id: string
+          orden: number | null
+          servicio_id: string
+        }
+        Insert: {
+          created_at?: string
+          foto_url: string
+          id?: string
+          orden?: number | null
+          servicio_id: string
+        }
+        Update: {
+          created_at?: string
+          foto_url?: string
+          id?: string
+          orden?: number | null
+          servicio_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "servicio_turistico_imagenes_servicio_id_fkey"
+            columns: ["servicio_id"]
+            isOneToOne: false
+            referencedRelation: "servicios_turisticos"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      servicios_turisticos: {
+        Row: {
+          created_at: string
+          descripcion: string | null
+          direccion: string | null
+          foto_url: string | null
+          horario: string | null
+          id: string
+          latitud: number | null
+          longitud: number | null
+          nombre: string
+          precio: string | null
+          sitio_web: string | null
+          telefono: string | null
+          tipo_servicio: string
+          whatsapp: string | null
+        }
+        Insert: {
+          created_at?: string
+          descripcion?: string | null
+          direccion?: string | null
+          foto_url?: string | null
+          horario?: string | null
+          id?: string
+          latitud?: number | null
+          longitud?: number | null
+          nombre: string
+          precio?: string | null
+          sitio_web?: string | null
+          telefono?: string | null
+          tipo_servicio?: string
+          whatsapp?: string | null
+        }
+        Update: {
+          created_at?: string
+          descripcion?: string | null
+          direccion?: string | null
+          foto_url?: string | null
+          horario?: string | null
+          id?: string
+          latitud?: number | null
+          longitud?: number | null
+          nombre?: string
+          precio?: string | null
+          sitio_web?: string | null
+          telefono?: string | null
+          tipo_servicio?: string
+          whatsapp?: string | null
+        }
+        Relationships: []
+      }
       transporte: {
         Row: {
           created_at: string
