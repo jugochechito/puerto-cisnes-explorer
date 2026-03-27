@@ -22,8 +22,10 @@ const difficultyColors: Record<string, string> = {
 };
 
 export default function DirectoryCard({
-  nombre, descripcion, foto_url, telefono, whatsapp, direccion, dificultad, duracion,
+  id, nombre, descripcion, foto_url, telefono, whatsapp, direccion, dificultad, duracion, linkTo,
 }: DirectoryCardProps) {
+  const Wrapper = linkTo ? Link : "div";
+  const wrapperProps = linkTo ? { to: linkTo } : {};
   return (
     <motion.div
       initial={{ opacity: 0, y: 20 }}
