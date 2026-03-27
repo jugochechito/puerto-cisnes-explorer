@@ -5,7 +5,7 @@ import {
   UtensilsCrossed, Home as HomeIcon, ShoppingCart,
   Truck, Anchor, TreePine, Fish, Ship,
   Instagram, Facebook, Youtube, Users, Send, Shield, Globe,
-  ChevronLeft, ChevronRight, Upload, X, Camera, Phone, MessageCircle, ArrowLeft,
+  ChevronLeft, ChevronRight, Upload, X, Camera, Phone, MessageCircle, ArrowLeft, Lock,
 } from "lucide-react";
 import SideNav from "@/components/SideNav";
 import heroImg from "@/assets/hero-cisnes.jpg";
