@@ -7,7 +7,7 @@ import {
   ChevronLeft, ChevronRight, Wifi, Tv, Flame, UtensilsCrossed,
   Car, Dog, Sunrise, TreePine, Bath, BedDouble, Shirt, Coffee,
 } from "lucide-react";
-import BackgroundLayout from "@/components/BackgroundLayout";
+
 
 export default function ComercioDetalle() {
   const { id } = useParams();
