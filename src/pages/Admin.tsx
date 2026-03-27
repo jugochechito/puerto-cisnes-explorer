@@ -2,7 +2,8 @@ import { useEffect, useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { useNavigate } from "react-router-dom";
 import { toast } from "sonner";
-import { LogOut, Plus, Trash2, Check, X, Image } from "lucide-react";
+import { LogOut, Plus, Trash2, Check, X, Image, ArrowLeft } from "lucide-react";
+import { Link } from "react-router-dom";
 import type { Session } from "@supabase/supabase-js";
 
 type Tab = "comercios" | "transporte" | "experiencias" | "galeria";
@@ -77,7 +78,12 @@ export default function Admin() {
     <div className="pt-20 section-padding">
       <div className="container-narrow">
         <div className="flex items-center justify-between mb-8">
-          <h1 className="font-heading text-3xl font-bold">Panel de Administración</h1>
+          <div className="flex items-center gap-4">
+            <Link to="/" className="flex items-center gap-2 text-sm text-muted-foreground hover:text-foreground transition-colors">
+              <ArrowLeft className="w-4 h-4" /> Volver
+            </Link>
+            <h1 className="font-heading text-3xl font-bold">Panel de Administración</h1>
+          </div>
           <button onClick={handleLogout} className="flex items-center gap-2 text-sm text-muted-foreground hover:text-destructive">
             <LogOut className="w-4 h-4" /> Salir
           </button>
