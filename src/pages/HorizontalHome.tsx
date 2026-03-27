@@ -263,7 +263,7 @@ export default function HorizontalHome() {
             <div className="grid grid-cols-1 md:grid-cols-3 gap-6 w-full max-w-4xl">
               {serviceCategories.map((s, i) => (
                 <motion.div key={s.title} initial={{ opacity: 0, y: 20 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true }} transition={{ delay: i * 0.1 }}
-                  onClick={() => s.filter === "restaurantes" ? navigate("/comercios/restaurantes") : openServiceCategory(s.filter, s.title)}
+                  onClick={() => navigate(`/comercios/${s.filter}`)}
                   className="rounded-xl border border-border bg-card/30 p-8 text-center hover:border-primary/50 transition-colors cursor-pointer">
                   <s.icon className="w-8 h-8 mx-auto mb-4 text-foreground" strokeWidth={1.5} />
                   <h3 className="font-heading font-bold text-foreground text-lg mb-2">{s.title}</h3>
