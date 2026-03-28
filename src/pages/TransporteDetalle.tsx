@@ -2,7 +2,8 @@ import { useState, useEffect } from "react";
 import { useParams, useNavigate } from "react-router-dom";
 import { supabase } from "@/integrations/supabase/client";
 import { motion } from "framer-motion";
-import { ArrowLeft, Phone, MessageCircle, MapPin, Globe } from "lucide-react";
+import { Phone, MessageCircle, MapPin, Globe } from "lucide-react";
+import BackButton from "@/components/BackButton";
 
 export default function TransporteDetalle() {
   const { id } = useParams();
