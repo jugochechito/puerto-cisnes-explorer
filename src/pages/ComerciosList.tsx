@@ -2,7 +2,8 @@ import { useState, useEffect } from "react";
 import { useNavigate, useParams } from "react-router-dom";
 import { supabase } from "@/integrations/supabase/client";
 import { motion } from "framer-motion";
-import { ArrowLeft, MapPin, Phone, MessageCircle, Clock } from "lucide-react";
+import { MapPin, Phone, MessageCircle, Clock } from "lucide-react";
+import BackButton from "@/components/BackButton";
 import BackgroundLayout from "@/components/BackgroundLayout";
 
 const categoryConfig: Record<string, { title: string; subtitle: string; emoji: string }> = {
@@ -60,12 +61,9 @@ export default function ComerciosList() {
       <div className="relative h-[30vh] flex items-end overflow-hidden">
         <div className="absolute inset-0 bg-gradient-to-b from-background/20 via-background/60 to-background" />
         <div className="relative z-10 w-full max-w-5xl mx-auto px-6 pb-8">
-          <button
-            onClick={() => navigate("/")}
-            className="flex items-center gap-2 text-sm text-muted-foreground hover:text-foreground transition-colors mb-4"
-          >
-            <ArrowLeft className="w-4 h-4" /> Volver al inicio
-          </button>
+          <div className="mb-4">
+            <BackButton label="Volver al inicio" to="/" variant="inline" />
+          </div>
           <motion.h1
             initial={{ opacity: 0, y: 20 }}
             animate={{ opacity: 1, y: 0 }}

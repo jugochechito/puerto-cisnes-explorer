@@ -2,6 +2,7 @@ import { useState, useEffect } from "react";
 import { useParams, useNavigate } from "react-router-dom";
 import { supabase } from "@/integrations/supabase/client";
 import { motion, AnimatePresence } from "framer-motion";
+import BackButton from "@/components/BackButton";
 import {
   ArrowLeft, Phone, MessageCircle, MapPin, Clock, X,
   ChevronLeft, ChevronRight, Wifi, Tv, Flame, UtensilsCrossed,
@@ -60,12 +61,7 @@ export default function ComercioDetalle() {
 
         {/* Back */}
         <div className="absolute top-6 left-6 z-20">
-          <button
-            onClick={() => navigate(-1)}
-            className="flex items-center gap-2 text-sm bg-background/60 backdrop-blur-sm text-foreground px-4 py-2 rounded-full hover:bg-background/80 transition-colors"
-          >
-            <ArrowLeft className="w-4 h-4" /> Volver
-          </button>
+          <BackButton />
         </div>
 
         {/* Title overlay */}

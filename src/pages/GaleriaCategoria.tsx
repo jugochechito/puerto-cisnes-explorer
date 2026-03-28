@@ -1,21 +1,21 @@
 import { useState, useEffect } from "react";
-import { useParams, useNavigate } from "react-router-dom";
+import { useParams } from "react-router-dom";
 import { supabase } from "@/integrations/supabase/client";
-import { motion } from "framer-motion";
-import { ArrowLeft, X } from "lucide-react";
+import { motion, AnimatePresence } from "framer-motion";
+import { X, ChevronLeft, ChevronRight, Camera } from "lucide-react";
 import BackgroundLayout from "@/components/BackgroundLayout";
+import BackButton from "@/components/BackButton";
 
 export default function GaleriaCategoria() {
   const { id } = useParams<{ id: string }>();
-  const navigate = useNavigate();
   const [categoria, setCategoria] = useState<any>(null);
   const [fotos, setFotos] = useState<any[]>([]);
   const [loading, setLoading] = useState(true);
-  const [selectedImg, setSelectedImg] = useState<string | null>(null);
+  const [selectedIdx, setSelectedIdx] = useState<number | null>(null);
 
   useEffect(() => {
     if (!id) return;
-    const fetch = async () => {
+    const fetchData = async () => {
       const [catRes, fotosRes] = await Promise.all([
         supabase.from("galeria_categorias").select("*").eq("id", id).single(),
         supabase.from("galeria_fotos").select("*").eq("categoria_id", id).eq("estado", "aprobada").order("created_at", { ascending: false }),
@@ -24,74 +24,182 @@ export default function GaleriaCategoria() {
       setFotos(fotosRes.data || []);
       setLoading(false);
     };
-    fetch();
+    fetchData();
   }, [id]);
+
+  const navigateLightbox = (dir: number) => {
+    if (selectedIdx === null) return;
+    const next = selectedIdx + dir;
+    if (next >= 0 && next < fotos.length) setSelectedIdx(next);
+  };
 
   if (loading) return <div className="min-h-screen bg-background flex items-center justify-center text-muted-foreground">Cargando...</div>;
   if (!categoria) return <div className="min-h-screen bg-background flex items-center justify-center text-muted-foreground">Categoría no encontrada</div>;
 
   return (
     <BackgroundLayout>
-    <div className="min-h-screen text-foreground">
-      {/* Header */}
-      <div className="sticky top-0 z-40 bg-background/80 backdrop-blur-md border-b border-border">
-        <div className="max-w-6xl mx-auto px-6 py-4 flex items-center gap-4">
-          <button onClick={() => navigate("/")} className="flex items-center gap-2 text-sm text-muted-foreground hover:text-foreground transition-colors">
-            <ArrowLeft className="w-4 h-4" /> Volver
-          </button>
-          <div>
-            <h1 className="font-heading text-2xl font-bold">{categoria.nombre}</h1>
-            {categoria.descripcion && <p className="text-sm text-muted-foreground">{categoria.descripcion}</p>}
-          </div>
-        </div>
-      </div>
-
-      {/* Masonry grid */}
-      <div className="max-w-6xl mx-auto px-6 py-8">
-        {fotos.length === 0 ? (
-          <p className="text-center text-muted-foreground py-20">Aún no hay fotos en esta categoría.</p>
-        ) : (
-          <div className="columns-2 md:columns-3 lg:columns-4 gap-4 space-y-4">
-            {fotos.map((f, i) => (
-              <motion.div
-                key={f.id}
-                initial={{ opacity: 0, y: 20 }}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{ delay: i * 0.05 }}
-                className="break-inside-avoid cursor-pointer group"
-                onClick={() => setSelectedImg(f.foto_url)}
-              >
-                <div className="relative rounded-lg overflow-hidden">
-                  <img
-                    src={f.foto_url}
-                    alt={f.descripcion || "Foto de galería"}
-                    className="w-full rounded-lg transition-transform duration-300 group-hover:scale-105"
-                    loading="lazy"
-                  />
-                  <div className="absolute inset-0 bg-background/0 group-hover:bg-background/20 transition-colors rounded-lg" />
-                </div>
-                {(f.nombre_usuario || f.descripcion) && (
-                  <div className="mt-2 px-1">
-                    {f.descripcion && <p className="text-sm text-foreground/80">{f.descripcion}</p>}
-                    {f.nombre_usuario && <p className="text-xs text-muted-foreground mt-1">📷 {f.nombre_usuario}</p>}
+      <div className="min-h-screen text-foreground">
+        {/* Hero header */}
+        <div className="relative overflow-hidden">
+          {categoria.foto_portada_url ? (
+            <div className="relative h-[35vh] md:h-[45vh]">
+              <img
+                src={categoria.foto_portada_url}
+                alt={categoria.nombre}
+                className="w-full h-full object-cover"
+              />
+              <div className="absolute inset-0 bg-gradient-to-t from-background via-background/60 to-background/20" />
+              <div className="absolute top-6 left-6 z-20">
+                <BackButton label="Galería" to="/" />
+              </div>
+              <div className="absolute bottom-0 left-0 right-0 z-10 p-6 md:p-10 max-w-6xl mx-auto">
+                <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }}>
+                  <div className="flex items-center gap-3 mb-2">
+                    <span className="flex items-center justify-center w-10 h-10 rounded-full bg-primary/20 text-primary">
+                      <Camera className="w-5 h-5" />
+                    </span>
+                    <span className="text-xs text-muted-foreground font-medium uppercase tracking-widest">
+                      {fotos.length} {fotos.length === 1 ? "foto" : "fotos"}
+                    </span>
                   </div>
+                  <h1 className="font-heading text-4xl md:text-5xl font-bold">{categoria.nombre}</h1>
+                  {categoria.descripcion && (
+                    <p className="text-muted-foreground mt-2 max-w-2xl">{categoria.descripcion}</p>
+                  )}
+                </motion.div>
+              </div>
+            </div>
+          ) : (
+            <div className="pt-24 pb-10 px-6 max-w-6xl mx-auto">
+              <div className="mb-6">
+                <BackButton label="Galería" to="/" variant="inline" />
+              </div>
+              <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }}>
+                <div className="flex items-center gap-3 mb-3">
+                  <span className="flex items-center justify-center w-12 h-12 rounded-2xl bg-primary/10 text-primary border border-primary/20">
+                    <Camera className="w-6 h-6" />
+                  </span>
+                  <span className="text-xs text-muted-foreground font-medium uppercase tracking-widest">
+                    {fotos.length} {fotos.length === 1 ? "foto" : "fotos"}
+                  </span>
+                </div>
+                <h1 className="font-heading text-4xl md:text-5xl font-bold">{categoria.nombre}</h1>
+                {categoria.descripcion && (
+                  <p className="text-muted-foreground mt-2 max-w-2xl">{categoria.descripcion}</p>
                 )}
               </motion.div>
-            ))}
-          </div>
-        )}
-      </div>
-
-      {/* Lightbox */}
-      {selectedImg && (
-        <div className="fixed inset-0 z-50 bg-background/90 backdrop-blur-sm flex items-center justify-center p-4" onClick={() => setSelectedImg(null)}>
-          <button onClick={() => setSelectedImg(null)} className="absolute top-6 right-6 p-2 rounded-full bg-card/50 hover:bg-card transition-colors">
-            <X className="w-6 h-6 text-foreground" />
-          </button>
-          <img src={selectedImg} alt="" className="max-w-full max-h-[90vh] rounded-lg" />
+            </div>
+          )}
         </div>
-      )}
-    </div>
+
+        {/* Masonry grid */}
+        <div className="max-w-6xl mx-auto px-6 py-8">
+          {fotos.length === 0 ? (
+            <div className="text-center py-20">
+              <Camera className="w-16 h-16 text-muted-foreground/20 mx-auto mb-4" />
+              <p className="text-muted-foreground text-lg">Aún no hay fotos en esta categoría.</p>
+            </div>
+          ) : (
+            <div className="columns-2 md:columns-3 lg:columns-4 gap-4 space-y-4">
+              {fotos.map((f, i) => (
+                <motion.div
+                  key={f.id}
+                  initial={{ opacity: 0, y: 20 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  transition={{ delay: i * 0.04 }}
+                  className="break-inside-avoid cursor-pointer group"
+                  onClick={() => setSelectedIdx(i)}
+                >
+                  <div className="relative rounded-xl overflow-hidden border border-border/50 shadow-sm group-hover:shadow-lg group-hover:border-primary/20 transition-all duration-300">
+                    <img
+                      src={f.foto_url}
+                      alt={f.descripcion || "Foto de galería"}
+                      className="w-full transition-transform duration-500 group-hover:scale-105"
+                      loading="lazy"
+                    />
+                    <div className="absolute inset-0 bg-gradient-to-t from-background/60 via-transparent to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300" />
+                    {(f.nombre_usuario || f.descripcion) && (
+                      <div className="absolute bottom-0 left-0 right-0 p-3 translate-y-full group-hover:translate-y-0 transition-transform duration-300">
+                        {f.descripcion && <p className="text-sm text-foreground font-medium line-clamp-2">{f.descripcion}</p>}
+                        {f.nombre_usuario && <p className="text-xs text-foreground/70 mt-1">📷 {f.nombre_usuario}</p>}
+                      </div>
+                    )}
+                  </div>
+                </motion.div>
+              ))}
+            </div>
+          )}
+        </div>
+
+        {/* Lightbox */}
+        <AnimatePresence>
+          {selectedIdx !== null && fotos[selectedIdx] && (
+            <motion.div
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              exit={{ opacity: 0 }}
+              className="fixed inset-0 z-50 bg-background/95 backdrop-blur-xl flex items-center justify-center"
+              onClick={() => setSelectedIdx(null)}
+            >
+              {/* Close */}
+              <button
+                onClick={() => setSelectedIdx(null)}
+                className="absolute top-6 right-6 z-10 p-2.5 rounded-full bg-card/60 border border-border/50 hover:bg-card transition-colors"
+              >
+                <X className="w-5 h-5 text-foreground" />
+              </button>
+
+              {/* Nav buttons */}
+              {selectedIdx > 0 && (
+                <button
+                  onClick={(e) => { e.stopPropagation(); navigateLightbox(-1); }}
+                  className="absolute left-4 md:left-8 z-10 p-3 rounded-full bg-card/60 border border-border/50 hover:bg-card transition-colors"
+                >
+                  <ChevronLeft className="w-6 h-6 text-foreground" />
+                </button>
+              )}
+              {selectedIdx < fotos.length - 1 && (
+                <button
+                  onClick={(e) => { e.stopPropagation(); navigateLightbox(1); }}
+                  className="absolute right-4 md:right-8 z-10 p-3 rounded-full bg-card/60 border border-border/50 hover:bg-card transition-colors"
+                >
+                  <ChevronRight className="w-6 h-6 text-foreground" />
+                </button>
+              )}
+
+              {/* Image */}
+              <motion.img
+                key={fotos[selectedIdx].id}
+                initial={{ opacity: 0, scale: 0.9 }}
+                animate={{ opacity: 1, scale: 1 }}
+                exit={{ opacity: 0, scale: 0.9 }}
+                transition={{ duration: 0.2 }}
+                src={fotos[selectedIdx].foto_url}
+                alt={fotos[selectedIdx].descripcion || ""}
+                className="max-w-[90vw] max-h-[85vh] rounded-xl shadow-2xl"
+                onClick={(e) => e.stopPropagation()}
+              />
+
+              {/* Caption */}
+              {(fotos[selectedIdx].descripcion || fotos[selectedIdx].nombre_usuario) && (
+                <div className="absolute bottom-6 left-1/2 -translate-x-1/2 bg-card/80 backdrop-blur-md border border-border/50 rounded-xl px-5 py-3 text-center max-w-md">
+                  {fotos[selectedIdx].descripcion && (
+                    <p className="text-sm text-foreground">{fotos[selectedIdx].descripcion}</p>
+                  )}
+                  {fotos[selectedIdx].nombre_usuario && (
+                    <p className="text-xs text-muted-foreground mt-1">📷 {fotos[selectedIdx].nombre_usuario}</p>
+                  )}
+                </div>
+              )}
+
+              {/* Counter */}
+              <div className="absolute top-6 left-6 text-xs text-muted-foreground bg-card/60 backdrop-blur-md border border-border/50 rounded-full px-3 py-1.5">
+                {selectedIdx + 1} / {fotos.length}
+              </div>
+            </motion.div>
+          )}
+        </AnimatePresence>
+      </div>
     </BackgroundLayout>
   );
 }
