@@ -2,7 +2,8 @@ import { useState, useEffect } from "react";
 import { useNavigate, useParams } from "react-router-dom";
 import { supabase } from "@/integrations/supabase/client";
 import { motion } from "framer-motion";
-import { ArrowLeft, MapPin, Phone, MessageCircle, Clock } from "lucide-react";
+import { MapPin, Phone, MessageCircle, Clock } from "lucide-react";
+import BackButton from "@/components/BackButton";
 import BackgroundLayout from "@/components/BackgroundLayout";
 
 const categoryConfig: Record<string, { title: string; subtitle: string; emoji: string }> = {
