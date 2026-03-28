@@ -138,14 +138,14 @@ export default function HorizontalHome() {
   const [loginPassword, setLoginPassword] = useState("");
   const [loginLoading, setLoginLoading] = useState(false);
 
-  const handleAdminClick = async () => {
+  const handleAdminClick = useCallback(async () => {
     const { data: { session: s } } = await supabase.auth.getSession();
     if (s) {
       navigate("/admin");
     } else {
       setShowLogin(true);
     }
-  };
+  }, [navigate]);
 
   const handleLogin = async (e: React.FormEvent) => {
     e.preventDefault();
