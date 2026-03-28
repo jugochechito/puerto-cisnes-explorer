@@ -138,6 +138,15 @@ export default function HorizontalHome() {
   const [loginPassword, setLoginPassword] = useState("");
   const [loginLoading, setLoginLoading] = useState(false);
 
+  const handleAdminClick = async () => {
+    const { data: { session: s } } = await supabase.auth.getSession();
+    if (s) {
+      navigate("/admin");
+    } else {
+      setShowLogin(true);
+    }
+  };
+
   const handleLogin = async (e: React.FormEvent) => {
     e.preventDefault();
     setLoginLoading(true);
@@ -507,9 +516,9 @@ export default function HorizontalHome() {
 
       {/* Navigation */}
       {isMobile ? (
-        <MobileNav onNavigate={scrollToSection} onLoginClick={() => setShowLogin(true)} />
+      <MobileNav onNavigate={scrollToSection} onLoginClick={handleAdminClick} />
       ) : (
-        <SideNav activeSection={SECTIONS[activeIdx]} onNavigate={scrollToSection} onLoginClick={() => setShowLogin(true)} />
+        <SideNav activeSection={SECTIONS[activeIdx]} onNavigate={scrollToSection} onLoginClick={handleAdminClick} />
       )}
 
       {/* Content */}
