@@ -54,11 +54,6 @@ export default function Admin() {
       setSession(s);
       if (_e === "SIGNED_OUT") navigate("/");
     });
-    supabase.auth.getSession().then(({ data: { session: s } }) => {
-      setSession(s);
-      if (!s) navigate("/");
-      setLoading(false);
-    });
     return () => subscription.unsubscribe();
   }, [navigate]);
 
