@@ -2,6 +2,7 @@ import { useState, useEffect } from "react";
 import { useParams, useNavigate } from "react-router-dom";
 import { supabase } from "@/integrations/supabase/client";
 import { motion, AnimatePresence } from "framer-motion";
+import BackButton from "@/components/BackButton";
 import {
   ArrowLeft, Phone, MessageCircle, MapPin, Clock, X,
   ChevronLeft, ChevronRight, Wifi, Tv, Flame, UtensilsCrossed,
