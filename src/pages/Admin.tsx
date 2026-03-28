@@ -45,14 +45,14 @@ export default function Admin() {
   const navigate = useNavigate();
 
   useEffect(() => {
-    const { data: { subscription } } = supabase.auth.onAuthStateChange((_e, s) => {
-      setSession(s);
-      if (!s) navigate("/");
-    });
     supabase.auth.getSession().then(({ data: { session: s } }) => {
       setSession(s);
       if (!s) navigate("/");
       setLoading(false);
+    });
+    const { data: { subscription } } = supabase.auth.onAuthStateChange((_e, s) => {
+      setSession(s);
+      if (_e === "SIGNED_OUT") navigate("/");
     });
     return () => subscription.unsubscribe();
   }, [navigate]);
