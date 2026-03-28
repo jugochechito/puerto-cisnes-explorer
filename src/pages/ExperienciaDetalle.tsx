@@ -109,13 +109,8 @@ export default function ExperienciaDetalle() {
           className="w-full h-full object-cover"
         />
         <div className="absolute inset-0 bg-gradient-to-t from-background via-background/40 to-transparent" />
-        <div className="absolute top-4 left-4 z-10">
-          <Link
-            to="/"
-            className="flex items-center gap-2 bg-background/60 backdrop-blur-md text-foreground px-4 py-2 rounded-full text-sm hover:bg-background/80 transition-colors"
-          >
-            <ArrowLeft className="w-4 h-4" /> Volver
-          </Link>
+        <div className="absolute top-6 left-6 z-20">
+          <BackButton />
         </div>
         <div className="absolute bottom-0 left-0 right-0 p-6 md:p-10">
           <div className="container-narrow">

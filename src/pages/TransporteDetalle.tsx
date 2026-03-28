@@ -32,9 +32,7 @@ export default function TransporteDetalle() {
         <div className="absolute inset-0 bg-gradient-to-t from-background via-background/50 to-transparent" />
 
         <div className="absolute top-6 left-6 z-20">
-          <button onClick={() => navigate(-1)} className="flex items-center gap-2 text-sm bg-background/60 backdrop-blur-sm text-foreground px-4 py-2 rounded-full hover:bg-background/80 transition-colors">
-            <ArrowLeft className="w-4 h-4" /> Volver
-          </button>
+          <BackButton />
         </div>
 
         <div className="absolute bottom-0 left-0 right-0 z-10 p-6 md:p-10 max-w-5xl mx-auto">
