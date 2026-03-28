@@ -507,9 +507,9 @@ export default function HorizontalHome() {
 
       {/* Navigation */}
       {isMobile ? (
-        <MobileNav onNavigate={scrollToSection} onLoginClick={() => setShowLogin(true)} />
+      <MobileNav onNavigate={scrollToSection} onLoginClick={handleAdminClick} />
       ) : (
-        <SideNav activeSection={SECTIONS[activeIdx]} onNavigate={scrollToSection} onLoginClick={() => setShowLogin(true)} />
+        <SideNav activeSection={SECTIONS[activeIdx]} onNavigate={scrollToSection} onLoginClick={handleAdminClick} />
       )}
 
       {/* Content */}
