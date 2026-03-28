@@ -3,9 +3,10 @@ import { useParams, Link } from "react-router-dom";
 import { supabase } from "@/integrations/supabase/client";
 import { motion, AnimatePresence } from "framer-motion";
 import {
-  ArrowLeft, Phone, MessageCircle, MapPin, Globe,
+  Phone, MessageCircle, MapPin, Globe,
   Clock, DollarSign, Camera, ChevronLeft, ChevronRight, X, Compass,
 } from "lucide-react";
+import BackButton from "@/components/BackButton";
 
 const tipoLabels: Record<string, string> = {
   tour: "Tour guiado",
