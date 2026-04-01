@@ -5,8 +5,10 @@ import { motion, AnimatePresence } from "framer-motion";
 import {
   Phone, MessageCircle, MapPin, Globe,
   Clock, DollarSign, Camera, ChevronLeft, ChevronRight, X, Compass,
+  Star, Send,
 } from "lucide-react";
 import BackButton from "@/components/BackButton";
+import MultiImageUploader from "@/components/MultiImageUploader";
 
 const tipoLabels: Record<string, string> = {
   tour: "Tour guiado",
@@ -22,28 +24,73 @@ export default function ServicioTuristicoDetalle() {
   const { id } = useParams<{ id: string }>();
   const [item, setItem] = useState<any>(null);
   const [images, setImages] = useState<any[]>([]);
+  const [comments, setComments] = useState<any[]>([]);
   const [loading, setLoading] = useState(true);
   const [lightboxIdx, setLightboxIdx] = useState<number | null>(null);
+
+  // Comment form
+  const [nombre, setNombre] = useState("");
+  const [comentario, setComentario] = useState("");
+  const [calificacion, setCalificacion] = useState(5);
+  const [hoverStar, setHoverStar] = useState(0);
+  const [commentImages, setCommentImages] = useState<string[]>([]);
+  const [sending, setSending] = useState(false);
+  const [sent, setSent] = useState(false);
 
   useEffect(() => {
     if (!id) return;
     const load = async () => {
       setLoading(true);
-      const [srvRes, imgRes] = await Promise.all([
+      const [srvRes, imgRes, comRes] = await Promise.all([
         supabase.from("servicios_turisticos").select("*").eq("id", id).single(),
         supabase.from("servicio_turistico_imagenes").select("*").eq("servicio_id", id).order("orden"),
+        supabase.from("servicio_turistico_comentarios" as any).select("*").eq("servicio_id", id).order("created_at", { ascending: false }),
       ]);
       setItem(srvRes.data);
       setImages(imgRes.data || []);
+      setComments((comRes as any).data || []);
       setLoading(false);
     };
     load();
   }, [id]);
 
+  const submitComment = async () => {
+    if (!nombre.trim() || !comentario.trim()) return;
+    setSending(true);
+    await supabase.from("servicio_turistico_comentarios" as any).insert({
+      servicio_id: id!,
+      nombre_usuario: nombre.trim(),
+      comentario: comentario.trim(),
+      calificacion,
+      imagenes: commentImages,
+    } as any);
+    setSending(false);
+    setSent(true);
+    setNombre("");
+    setComentario("");
+    setCalificacion(5);
+    setCommentImages([]);
+  };
+
+  const communityImages = comments
+    .filter((c) => c.imagenes && c.imagenes.length > 0)
+    .flatMap((c) =>
+      (c.imagenes as string[]).map((url, i) => ({
+        foto_url: url,
+        id: `comment-${c.id}-${i}`,
+        autor: c.nombre_usuario,
+      }))
+    );
+
   const allImages = [
     ...(item?.foto_url ? [{ foto_url: item.foto_url, id: "hero" }] : []),
     ...images,
+    ...communityImages,
   ];
+
+  const avgRating = comments.length > 0
+    ? (comments.reduce((s: number, c: any) => s + c.calificacion, 0) / comments.length).toFixed(1)
+    : null;
 
   if (loading) {
     return (
@@ -90,6 +137,12 @@ export default function ServicioTuristicoDetalle() {
                   {item.precio}
                 </span>
               )}
+              {avgRating && (
+                <span className="text-xs px-3 py-1.5 rounded-full bg-accent/20 text-accent-foreground font-medium">
+                  <Star className="w-3 h-3 inline mr-1 fill-current" />
+                  {avgRating} ({comments.length})
+                </span>
+              )}
             </div>
             <motion.h1
               initial={{ opacity: 0, y: 20 }}
@@ -110,27 +163,15 @@ export default function ServicioTuristicoDetalle() {
       <div className="container-narrow section-padding">
         {/* Description */}
         {item.descripcion && (
-          <motion.section
-            initial={{ opacity: 0, y: 20 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true }}
-            className="mb-12"
-          >
+          <motion.section initial={{ opacity: 0, y: 20 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true }} className="mb-12">
             <h2 className="font-heading text-2xl font-semibold mb-4">Sobre este servicio</h2>
-            <p className="text-muted-foreground leading-relaxed whitespace-pre-line text-base">
-              {item.descripcion}
-            </p>
+            <p className="text-muted-foreground leading-relaxed whitespace-pre-line text-base">{item.descripcion}</p>
           </motion.section>
         )}
 
-        {/* Info chips */}
+        {/* Horario */}
         {item.horario && (
-          <motion.section
-            initial={{ opacity: 0, y: 20 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true }}
-            className="mb-12"
-          >
+          <motion.section initial={{ opacity: 0, y: 20 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true }} className="mb-12">
             <h2 className="font-heading text-2xl font-semibold mb-4">Horario</h2>
             <p className="text-muted-foreground flex items-center gap-2">
               <Clock className="w-4 h-4" /> {item.horario}
@@ -140,39 +181,21 @@ export default function ServicioTuristicoDetalle() {
 
         {/* Contact */}
         {(item.telefono || item.whatsapp || item.sitio_web) && (
-          <motion.section
-            initial={{ opacity: 0, y: 20 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true }}
-            className="mb-12"
-          >
+          <motion.section initial={{ opacity: 0, y: 20 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true }} className="mb-12">
             <h2 className="font-heading text-2xl font-semibold mb-4">Contacto</h2>
             <div className="flex flex-wrap gap-3">
               {item.telefono && (
-                <a
-                  href={`tel:${item.telefono}`}
-                  className="flex items-center gap-2 bg-primary text-primary-foreground px-5 py-3 rounded-lg hover:opacity-90 transition-opacity text-sm font-medium"
-                >
+                <a href={`tel:${item.telefono}`} className="flex items-center gap-2 bg-primary text-primary-foreground px-5 py-3 rounded-lg hover:opacity-90 transition-opacity text-sm font-medium">
                   <Phone className="w-4 h-4" /> {item.telefono}
                 </a>
               )}
               {item.whatsapp && (
-                <a
-                  href={`https://wa.me/${encodeURIComponent(item.whatsapp)}`}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="flex items-center gap-2 bg-forest text-primary-foreground px-5 py-3 rounded-lg hover:opacity-90 transition-opacity text-sm font-medium"
-                >
+                <a href={`https://wa.me/${encodeURIComponent(item.whatsapp)}`} target="_blank" rel="noopener noreferrer" className="flex items-center gap-2 bg-forest text-primary-foreground px-5 py-3 rounded-lg hover:opacity-90 transition-opacity text-sm font-medium">
                   <MessageCircle className="w-4 h-4" /> WhatsApp
                 </a>
               )}
               {item.sitio_web && (
-                <a
-                  href={item.sitio_web}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="flex items-center gap-2 bg-secondary text-secondary-foreground px-5 py-3 rounded-lg hover:opacity-90 transition-opacity text-sm font-medium"
-                >
+                <a href={item.sitio_web} target="_blank" rel="noopener noreferrer" className="flex items-center gap-2 bg-secondary text-secondary-foreground px-5 py-3 rounded-lg hover:opacity-90 transition-opacity text-sm font-medium">
                   <Globe className="w-4 h-4" /> Sitio Web
                 </a>
               )}
@@ -182,29 +205,14 @@ export default function ServicioTuristicoDetalle() {
 
         {/* Gallery */}
         {allImages.length > 1 && (
-          <motion.section
-            initial={{ opacity: 0, y: 20 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true }}
-            className="mb-12"
-          >
+          <motion.section initial={{ opacity: 0, y: 20 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true }} className="mb-12">
             <h2 className="font-heading text-2xl font-semibold mb-4">
-              <Camera className="w-5 h-5 inline mr-2" />
-              Galería
+              <Camera className="w-5 h-5 inline mr-2" />Galería
             </h2>
             <div className="grid grid-cols-2 md:grid-cols-3 gap-3">
-              {allImages.map((img, idx) => (
-                <button
-                  key={img.id}
-                  onClick={() => setLightboxIdx(idx)}
-                  className="aspect-[4/3] rounded-lg overflow-hidden group relative"
-                >
-                  <img
-                    src={img.foto_url}
-                    alt=""
-                    className="w-full h-full object-cover transition-transform duration-300 group-hover:scale-105"
-                    loading="lazy"
-                  />
+              {allImages.filter(img => !img.id.startsWith("comment-")).map((img, idx) => (
+                <button key={img.id} onClick={() => setLightboxIdx(allImages.indexOf(img))} className="aspect-[4/3] rounded-lg overflow-hidden group relative">
+                  <img src={img.foto_url} alt="" className="w-full h-full object-cover transition-transform duration-300 group-hover:scale-105" loading="lazy" />
                   <div className="absolute inset-0 bg-background/0 group-hover:bg-background/20 transition-colors" />
                 </button>
               ))}
@@ -214,59 +222,122 @@ export default function ServicioTuristicoDetalle() {
 
         {/* Map */}
         {item.mapa_iframe && (
-          <motion.section
-            initial={{ opacity: 0, y: 20 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true }}
-            className="mb-12"
-          >
+          <motion.section initial={{ opacity: 0, y: 20 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true }} className="mb-12">
             <h2 className="font-heading text-2xl font-semibold mb-4">
-              <MapPin className="w-5 h-5 inline mr-2" />
-              Ubicación
+              <MapPin className="w-5 h-5 inline mr-2" />Ubicación
             </h2>
-            <div
-              className="rounded-lg overflow-hidden border border-border h-[300px] md:h-[400px] [&>iframe]:w-full [&>iframe]:h-full [&>iframe]:border-0"
-              dangerouslySetInnerHTML={{ __html: item.mapa_iframe }}
-            />
+            <div className="rounded-lg overflow-hidden border border-border h-[300px] md:h-[400px] [&>iframe]:w-full [&>iframe]:h-full [&>iframe]:border-0" dangerouslySetInnerHTML={{ __html: item.mapa_iframe }} />
           </motion.section>
         )}
+
+        {/* Community photo gallery */}
+        {communityImages.length > 0 && (
+          <motion.section initial={{ opacity: 0, y: 20 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true }} className="mb-12">
+            <h2 className="font-heading text-2xl font-semibold mb-2">
+              <Camera className="w-5 h-5 inline mr-2" />Fotos de la comunidad
+            </h2>
+            <p className="text-sm text-muted-foreground mb-4">Fotos compartidas por visitantes</p>
+            <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-3">
+              {communityImages.map((img) => {
+                const globalIdx = allImages.findIndex((a) => a.id === img.id);
+                return (
+                  <button key={img.id} onClick={() => setLightboxIdx(globalIdx)} className="aspect-square rounded-xl overflow-hidden group relative border border-border">
+                    <img src={img.foto_url} alt="" className="w-full h-full object-cover transition-transform duration-300 group-hover:scale-105" loading="lazy" />
+                    <div className="absolute inset-0 bg-gradient-to-t from-background/70 via-transparent to-transparent opacity-0 group-hover:opacity-100 transition-opacity flex items-end p-2">
+                      <span className="text-xs font-medium text-foreground truncate">📷 {img.autor}</span>
+                    </div>
+                  </button>
+                );
+              })}
+            </div>
+          </motion.section>
+        )}
+
+        {/* Comments */}
+        <motion.section initial={{ opacity: 0, y: 20 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true }} className="mb-12">
+          <h2 className="font-heading text-2xl font-semibold mb-6">
+            Comentarios {comments.length > 0 && `(${comments.length})`}
+          </h2>
+
+          {/* Comment form */}
+          <div className="bg-card border border-border rounded-xl p-5 mb-8">
+            <h3 className="font-medium text-sm mb-4">Deja tu opinión</h3>
+            {sent ? (
+              <div className="text-center py-6">
+                <div className="text-2xl mb-2">✨</div>
+                <p className="text-sm text-muted-foreground">¡Gracias por tu comentario! Será visible una vez aprobado por el administrador.</p>
+                <button onClick={() => setSent(false)} className="text-primary text-sm mt-3 underline">Escribir otro</button>
+              </div>
+            ) : (
+              <div className="space-y-4">
+                <div>
+                  <label className="text-xs text-muted-foreground mb-1 block">Calificación</label>
+                  <div className="flex gap-1">
+                    {[1, 2, 3, 4, 5].map((s) => (
+                      <button key={s} type="button" onMouseEnter={() => setHoverStar(s)} onMouseLeave={() => setHoverStar(0)} onClick={() => setCalificacion(s)} className="p-0.5">
+                        <Star className={`w-6 h-6 transition-colors ${s <= (hoverStar || calificacion) ? "text-accent fill-accent" : "text-muted-foreground"}`} />
+                      </button>
+                    ))}
+                  </div>
+                </div>
+                <input type="text" placeholder="Tu nombre" value={nombre} onChange={(e) => setNombre(e.target.value)} maxLength={100} className="w-full px-4 py-2.5 rounded-lg border border-input bg-background text-sm" />
+                <textarea placeholder="Escribe tu comentario..." value={comentario} onChange={(e) => setComentario(e.target.value)} maxLength={1000} rows={3} className="w-full px-4 py-2.5 rounded-lg border border-input bg-background text-sm resize-none" />
+                <MultiImageUploader maxImages={4} folder="comentarios" images={commentImages} onChange={setCommentImages} disabled={sending} />
+                <button onClick={submitComment} disabled={sending || !nombre.trim() || !comentario.trim()} className="flex items-center gap-2 bg-primary text-primary-foreground px-5 py-2.5 rounded-lg text-sm font-medium disabled:opacity-50 hover:opacity-90 transition-opacity">
+                  <Send className="w-4 h-4" />{sending ? "Enviando..." : "Enviar comentario"}
+                </button>
+              </div>
+            )}
+          </div>
+
+          {/* Comments list */}
+          {comments.length === 0 ? (
+            <p className="text-center text-muted-foreground text-sm py-8">Sé el primero en dejar un comentario sobre este servicio.</p>
+          ) : (
+            <div className="space-y-4">
+              {comments.map((c) => (
+                <div key={c.id} className="bg-card border border-border rounded-xl p-5">
+                  <div className="flex items-center justify-between mb-2">
+                    <span className="font-medium text-sm">{c.nombre_usuario}</span>
+                    <span className="text-xs text-muted-foreground">{new Date(c.created_at).toLocaleDateString("es-CL")}</span>
+                  </div>
+                  <div className="flex gap-0.5 mb-2">
+                    {[1, 2, 3, 4, 5].map((s) => (
+                      <Star key={s} className={`w-3.5 h-3.5 ${s <= c.calificacion ? "text-accent fill-accent" : "text-muted"}`} />
+                    ))}
+                  </div>
+                  <p className="text-sm text-muted-foreground">{c.comentario}</p>
+                  {c.imagenes && c.imagenes.length > 0 && (
+                    <div className="flex flex-wrap gap-2 mt-3">
+                      {c.imagenes.map((imgUrl: string, imgIdx: number) => {
+                        const globalIdx = allImages.findIndex((a) => a.id === `comment-${c.id}-${imgIdx}`);
+                        return (
+                          <button key={imgIdx} onClick={() => setLightboxIdx(globalIdx >= 0 ? globalIdx : null)} className="w-20 h-20 rounded-lg overflow-hidden border border-border group">
+                            <img src={imgUrl} alt="" className="w-full h-full object-cover group-hover:scale-105 transition-transform" loading="lazy" />
+                          </button>
+                        );
+                      })}
+                    </div>
+                  )}
+                </div>
+              ))}
+            </div>
+          )}
+        </motion.section>
       </div>
 
       {/* Lightbox */}
       <AnimatePresence>
         {lightboxIdx !== null && (
-          <motion.div
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            exit={{ opacity: 0 }}
-            className="fixed inset-0 z-50 bg-background/95 flex items-center justify-center"
-            onClick={() => setLightboxIdx(null)}
-          >
-            <button onClick={() => setLightboxIdx(null)} className="absolute top-4 right-4 p-2 bg-card rounded-full z-10">
-              <X className="w-5 h-5" />
-            </button>
+          <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} className="fixed inset-0 z-50 bg-background/95 flex items-center justify-center" onClick={() => setLightboxIdx(null)}>
+            <button onClick={() => setLightboxIdx(null)} className="absolute top-4 right-4 p-2 bg-card rounded-full z-10"><X className="w-5 h-5" /></button>
             {lightboxIdx > 0 && (
-              <button
-                onClick={(e) => { e.stopPropagation(); setLightboxIdx(lightboxIdx - 1); }}
-                className="absolute left-4 p-2 bg-card rounded-full z-10"
-              >
-                <ChevronLeft className="w-5 h-5" />
-              </button>
+              <button onClick={(e) => { e.stopPropagation(); setLightboxIdx(lightboxIdx - 1); }} className="absolute left-4 p-2 bg-card rounded-full z-10"><ChevronLeft className="w-5 h-5" /></button>
             )}
             {lightboxIdx < allImages.length - 1 && (
-              <button
-                onClick={(e) => { e.stopPropagation(); setLightboxIdx(lightboxIdx + 1); }}
-                className="absolute right-4 p-2 bg-card rounded-full z-10"
-              >
-                <ChevronRight className="w-5 h-5" />
-              </button>
+              <button onClick={(e) => { e.stopPropagation(); setLightboxIdx(lightboxIdx + 1); }} className="absolute right-4 p-2 bg-card rounded-full z-10"><ChevronRight className="w-5 h-5" /></button>
             )}
-            <img
-              src={allImages[lightboxIdx].foto_url}
-              alt=""
-              className="max-w-[90vw] max-h-[85vh] object-contain rounded-lg"
-              onClick={(e) => e.stopPropagation()}
-            />
+            <img src={allImages[lightboxIdx].foto_url} alt="" className="max-w-[90vw] max-h-[85vh] object-contain rounded-lg" onClick={(e) => e.stopPropagation()} />
           </motion.div>
         )}
       </AnimatePresence>
