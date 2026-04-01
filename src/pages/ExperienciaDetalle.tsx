@@ -73,9 +73,21 @@ export default function ExperienciaDetalle() {
     setCommentImages([]);
   };
 
+  // Collect approved comment images for community gallery
+  const communityImages = comments
+    .filter((c) => c.imagenes && c.imagenes.length > 0)
+    .flatMap((c) =>
+      (c.imagenes as string[]).map((url, i) => ({
+        foto_url: url,
+        id: `comment-${c.id}-${i}`,
+        autor: c.nombre_usuario,
+      }))
+    );
+
   const allImages = [
     ...(item?.foto_url ? [{ foto_url: item.foto_url, id: "hero" }] : []),
     ...images,
+    ...communityImages,
   ];
 
   const avgRating = comments.length > 0
