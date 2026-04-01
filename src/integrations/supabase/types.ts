@@ -327,6 +327,47 @@ export type Database = {
           },
         ]
       }
+      servicio_turistico_comentarios: {
+        Row: {
+          calificacion: number
+          comentario: string
+          created_at: string
+          estado: string
+          id: string
+          imagenes: string[] | null
+          nombre_usuario: string
+          servicio_id: string
+        }
+        Insert: {
+          calificacion: number
+          comentario: string
+          created_at?: string
+          estado?: string
+          id?: string
+          imagenes?: string[] | null
+          nombre_usuario: string
+          servicio_id: string
+        }
+        Update: {
+          calificacion?: number
+          comentario?: string
+          created_at?: string
+          estado?: string
+          id?: string
+          imagenes?: string[] | null
+          nombre_usuario?: string
+          servicio_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "servicio_turistico_comentarios_servicio_id_fkey"
+            columns: ["servicio_id"]
+            isOneToOne: false
+            referencedRelation: "servicios_turisticos"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       servicio_turistico_imagenes: {
         Row: {
           created_at: string
