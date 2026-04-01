@@ -281,7 +281,7 @@ export default function HorizontalHome() {
         <motion.p initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 1, delay: 0.3 }}
           className="text-base md:text-lg text-muted-foreground mb-8 leading-relaxed max-w-2xl mx-auto">
           Donde los fiordos se encuentran con bosques siempreverdes. Un refugio de
-          naturaleza indómita y gente cálida te espera al final de la Carretera Austral.
+          naturaleza indómita y gente cálida te espera a un costado de la Carretera Austral.
           <br />Descubre la magia de la Patagonia Aysén.
         </motion.p>
         <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: 0.8 }} className="flex flex-col items-center gap-2">
