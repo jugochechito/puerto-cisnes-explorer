@@ -73,9 +73,21 @@ export default function ExperienciaDetalle() {
     setCommentImages([]);
   };
 
+  // Collect approved comment images for community gallery
+  const communityImages = comments
+    .filter((c) => c.imagenes && c.imagenes.length > 0)
+    .flatMap((c) =>
+      (c.imagenes as string[]).map((url, i) => ({
+        foto_url: url,
+        id: `comment-${c.id}-${i}`,
+        autor: c.nombre_usuario,
+      }))
+    );
+
   const allImages = [
     ...(item?.foto_url ? [{ foto_url: item.foto_url, id: "hero" }] : []),
     ...images,
+    ...communityImages,
   ];
 
   const avgRating = comments.length > 0
@@ -249,6 +261,48 @@ export default function ExperienciaDetalle() {
           </motion.section>
         )}
 
+        {/* Community photo gallery */}
+        {communityImages.length > 0 && (
+          <motion.section
+            initial={{ opacity: 0, y: 20 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true }}
+            className="mb-12"
+          >
+            <h2 className="font-heading text-2xl font-semibold mb-2">
+              <Camera className="w-5 h-5 inline mr-2" />
+              Fotos de la comunidad
+            </h2>
+            <p className="text-sm text-muted-foreground mb-4">
+              Fotos compartidas por visitantes
+            </p>
+            <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-3">
+              {communityImages.map((img, idx) => {
+                const globalIdx = allImages.findIndex((a) => a.id === img.id);
+                return (
+                  <button
+                    key={img.id}
+                    onClick={() => setLightboxIdx(globalIdx)}
+                    className="aspect-square rounded-xl overflow-hidden group relative border border-border"
+                  >
+                    <img
+                      src={img.foto_url}
+                      alt=""
+                      className="w-full h-full object-cover transition-transform duration-300 group-hover:scale-105"
+                      loading="lazy"
+                    />
+                    <div className="absolute inset-0 bg-gradient-to-t from-background/70 via-transparent to-transparent opacity-0 group-hover:opacity-100 transition-opacity flex items-end p-2">
+                      <span className="text-xs font-medium text-foreground truncate">
+                        📷 {img.autor}
+                      </span>
+                    </div>
+                  </button>
+                );
+              })}
+            </div>
+          </motion.section>
+        )}
+
         {/* Comments */}
         <motion.section
           initial={{ opacity: 0, y: 20 }}
@@ -365,18 +419,20 @@ export default function ExperienciaDetalle() {
                   <p className="text-sm text-muted-foreground">{c.comentario}</p>
                   {c.imagenes && c.imagenes.length > 0 && (
                     <div className="flex flex-wrap gap-2 mt-3">
-                      {c.imagenes.map((imgUrl: string, imgIdx: number) => (
-                        <button
-                          key={imgIdx}
-                          onClick={() => {
-                            setLightboxIdx(null);
-                            window.open(imgUrl, "_blank");
-                          }}
-                          className="w-20 h-20 rounded-lg overflow-hidden border border-border"
-                        >
-                          <img src={imgUrl} alt="" className="w-full h-full object-cover" loading="lazy" />
-                        </button>
-                      ))}
+                      {c.imagenes.map((imgUrl: string, imgIdx: number) => {
+                        const globalIdx = allImages.findIndex(
+                          (a) => a.id === `comment-${c.id}-${imgIdx}`
+                        );
+                        return (
+                          <button
+                            key={imgIdx}
+                            onClick={() => setLightboxIdx(globalIdx >= 0 ? globalIdx : null)}
+                            className="w-20 h-20 rounded-lg overflow-hidden border border-border group"
+                          >
+                            <img src={imgUrl} alt="" className="w-full h-full object-cover group-hover:scale-105 transition-transform" loading="lazy" />
+                          </button>
+                        );
+                      })}
                     </div>
                   )}
                 </div>
