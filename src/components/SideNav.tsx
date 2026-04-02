@@ -53,7 +53,7 @@ export default function SideNav({ activeSection, onNavigate, onLoginClick }: Sid
       <div className="mt-4">
         <button
           onClick={onLoginClick}
-          className="flex items-center justify-center w-10 h-10 md:w-12 md:h-12 rounded-full border border-border text-muted-foreground hover:border-primary hover:text-primary transition-all"
+          className="flex items-center justify-center w-10 h-10 md:w-12 md:h-12 rounded-full border border-border/60 bg-card/70 backdrop-blur-sm text-muted-foreground hover:border-primary hover:text-primary hover:bg-card/90 transition-all"
           title="Admin"
         >
           <LogIn className="w-4 h-4 md:w-5 md:h-5" />
