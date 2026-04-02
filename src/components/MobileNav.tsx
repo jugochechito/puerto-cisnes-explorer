@@ -21,7 +21,7 @@ export default function MobileNav({ onNavigate, onLoginClick }: MobileNavProps) 
   const [open, setOpen] = useState(false);
 
   return (
-    <nav className="fixed top-0 left-0 right-0 z-50 bg-card/90 backdrop-blur-md border-b border-border">
+    <nav className="fixed top-0 left-0 right-0 z-50 bg-card/95 backdrop-blur-md border-b border-border shadow-lg">
       <div className="flex items-center justify-between h-14 px-4">
         <button
           onClick={() => { onNavigate("inicio"); setOpen(false); }}
