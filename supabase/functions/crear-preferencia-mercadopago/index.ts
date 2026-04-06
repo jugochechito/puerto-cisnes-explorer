@@ -16,7 +16,7 @@ Deno.serve(async (req) => {
       throw new Error('MERCADOPAGO_ACCESS_TOKEN no está configurado')
     }
 
-    const { comercio_id, comercio_nombre, monto, user_id } = await req.json()
+    const { comercio_id, comercio_nombre, monto, user_id, user_email } = await req.json()
 
     if (!comercio_id || !monto) {
       return new Response(
