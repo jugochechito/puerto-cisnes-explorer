@@ -17,7 +17,7 @@ export default function Login() {
     if (error) {
       toast.error("Credenciales inválidas");
     } else {
-      navigate("/mi-negocio");
+      navigate("/dashboard");
     }
     setLoading(false);
   };

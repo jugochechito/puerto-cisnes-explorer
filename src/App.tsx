@@ -8,6 +8,7 @@ import Admin from "./pages/Admin";
 import Login from "./pages/Login";
 import Registro from "./pages/Registro";
 import MiNegocio from "./pages/MiNegocio";
+import Dashboard from "./pages/Dashboard";
 
 import GaleriaCategoria from "./pages/GaleriaCategoria";
 import ComerciosList from "./pages/ComerciosList";
@@ -35,6 +36,7 @@ function Layout() {
       <Route path="/membresia/:estado" element={<MembresiaResultado />} />
       <Route path="/login" element={<Login />} />
       <Route path="/registro" element={<Registro />} />
+      <Route path="/dashboard" element={<Dashboard />} />
       <Route path="/mi-negocio" element={<MiNegocio />} />
       <Route path="/admin" element={<Admin />} />
       
