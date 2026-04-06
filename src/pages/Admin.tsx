@@ -45,15 +45,20 @@ export default function Admin() {
   const [editItem, setEditItem] = useState<any | null>(null);
   const navigate = useNavigate();
 
+  const ADMIN_EMAIL = "admin@puertocisnes.cl";
+
   useEffect(() => {
     supabase.auth.getSession().then(({ data: { session: s } }) => {
       setSession(s);
-      if (!s) navigate("/");
+      if (!s || s.user.email !== ADMIN_EMAIL) {
+        navigate("/");
+        return;
+      }
       setLoading(false);
     });
     const { data: { subscription } } = supabase.auth.onAuthStateChange((_e, s) => {
       setSession(s);
-      if (_e === "SIGNED_OUT") navigate("/");
+      if (_e === "SIGNED_OUT" || (s && s.user.email !== ADMIN_EMAIL)) navigate("/");
     });
     return () => subscription.unsubscribe();
   }, [navigate]);
