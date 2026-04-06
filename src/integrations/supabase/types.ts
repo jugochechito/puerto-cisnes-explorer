@@ -342,6 +342,7 @@ export type Database = {
           mercadopago_preference_id: string | null
           monto: number
           updated_at: string
+          user_email: string | null
           user_id: string | null
         }
         Insert: {
@@ -355,6 +356,7 @@ export type Database = {
           mercadopago_preference_id?: string | null
           monto: number
           updated_at?: string
+          user_email?: string | null
           user_id?: string | null
         }
         Update: {
@@ -368,6 +370,7 @@ export type Database = {
           mercadopago_preference_id?: string | null
           monto?: number
           updated_at?: string
+          user_email?: string | null
           user_id?: string | null
         }
         Relationships: [

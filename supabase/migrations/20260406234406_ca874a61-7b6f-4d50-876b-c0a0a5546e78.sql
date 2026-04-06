@@ -1,0 +1,1 @@
+ALTER TABLE public.membresias ADD COLUMN IF NOT EXISTS user_email text;

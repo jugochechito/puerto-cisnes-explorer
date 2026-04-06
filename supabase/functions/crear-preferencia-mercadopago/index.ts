@@ -69,6 +69,7 @@ Deno.serve(async (req) => {
       monto,
       mercadopago_preference_id: preferenceData.id,
       ...(user_id ? { user_id } : {}),
+      ...(user_email ? { user_email } : {}),
     })
 
     return new Response(
