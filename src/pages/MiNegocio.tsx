@@ -86,7 +86,7 @@ function DashboardContent({ session }: { session: Session }) {
       const { data } = await supabase
         .from("comercios")
         .select("*")
-        .eq("user_id", userId)
+        .eq("user_id" as any, userId)
         .maybeSingle();
       return data;
     },
