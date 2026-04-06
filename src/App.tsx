@@ -33,7 +33,7 @@ function Layout() {
       <Route path="/servicio-turistico/:id" element={<ServicioTuristicoDetalle />} />
       <Route path="/transporte/:id" element={<TransporteDetalle />} />
       <Route path="/membresia" element={<Membresia />} />
-      <Route path="/membresia/:estado" element={<MembresiaResultado />} />
+      <Route path="/membresia-resultado" element={<MembresiaResultado />} />
       <Route path="/login" element={<Login />} />
       <Route path="/registro" element={<Registro />} />
       <Route path="/dashboard" element={<Dashboard />} />

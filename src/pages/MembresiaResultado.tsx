@@ -1,24 +1,22 @@
-import { useParams } from "react-router-dom";
-import BackButton from "@/components/BackButton";
+import { useSearchParams, useNavigate } from "react-router-dom";
 import { Card, CardContent } from "@/components/ui/card";
 import { CheckCircle, XCircle, Clock } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { useNavigate } from "react-router-dom";
 
 const config: Record<string, { icon: typeof CheckCircle; title: string; desc: string; color: string }> = {
-  exito: {
+  approved: {
     icon: CheckCircle,
     title: "¡Pago exitoso!",
-    desc: "Tu membresía ha sido activada. Tu comercio ahora está visible en el directorio.",
+    desc: "Tu membresía ha sido activada. Ya puedes configurar tu negocio desde el panel.",
     color: "text-green-500",
   },
-  error: {
+  failure: {
     icon: XCircle,
     title: "Error en el pago",
-    desc: "No se pudo procesar tu pago. Intenta nuevamente o contacta soporte.",
+    desc: "No se pudo procesar tu pago. Intenta nuevamente desde tu panel.",
     color: "text-red-500",
   },
-  pendiente: {
+  pending: {
     icon: Clock,
     title: "Pago pendiente",
     desc: "Tu pago está siendo procesado. Te notificaremos cuando se confirme.",
@@ -27,9 +25,10 @@ const config: Record<string, { icon: typeof CheckCircle; title: string; desc: st
 };
 
 export default function MembresiaResultado() {
-  const { estado } = useParams<{ estado: string }>();
+  const [searchParams] = useSearchParams();
   const navigate = useNavigate();
-  const info = config[estado || ""] || config.error;
+  const status = searchParams.get("status") || "failure";
+  const info = config[status] || config.failure;
   const Icon = info.icon;
 
   return (
@@ -39,8 +38,8 @@ export default function MembresiaResultado() {
           <Icon className={`w-16 h-16 mx-auto ${info.color}`} />
           <h1 className="text-2xl font-bold text-foreground">{info.title}</h1>
           <p className="text-muted-foreground">{info.desc}</p>
-          <Button onClick={() => navigate("/")} className="mt-4">
-            Volver al inicio
+          <Button onClick={() => navigate("/dashboard")} className="mt-4">
+            Ir a mi panel
           </Button>
         </CardContent>
       </Card>
