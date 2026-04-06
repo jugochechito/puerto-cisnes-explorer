@@ -59,7 +59,7 @@ function DashboardView({ session }: { session: Session }) {
   const handlePagar = async () => {
     try {
       const { data, error } = await supabase.functions.invoke("crear-preferencia-mercadopago", {
-        body: { comercio_id: null, comercio_nombre: session.user.email, monto: MONTO_MEMBRESIA, user_id: userId },
+        body: { comercio_id: null, comercio_nombre: session.user.email, monto: MONTO_MEMBRESIA, user_id: userId, user_email: session.user.email },
       });
       if (error) throw error;
       if (data?.init_point) window.location.href = data.init_point;
