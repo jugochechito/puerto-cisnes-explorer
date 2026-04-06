@@ -502,6 +502,15 @@ export default function HorizontalHome() {
           </motion.button>
         ))}
       </div>
+      <motion.div initial={{ opacity: 0, y: 20 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true }} transition={{ delay: 0.5 }} className="mt-8">
+        <button
+          onClick={() => navigate("/registro")}
+          className="flex items-center gap-2 bg-primary text-primary-foreground px-6 py-3 rounded-lg font-semibold hover:opacity-90 transition-opacity text-sm md:text-base"
+        >
+          <Rocket className="w-5 h-5" />
+          Quiero ser parte de este proyecto
+        </button>
+      </motion.div>
       <p className="text-xs text-muted-foreground mt-10">© 2026 Puerto Cisnes Turismo. Todos los derechos reservados.</p>
     </section>
   );
