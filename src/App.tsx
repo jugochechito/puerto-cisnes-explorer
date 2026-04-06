@@ -8,6 +8,7 @@ import Admin from "./pages/Admin";
 import Login from "./pages/Login";
 import Registro from "./pages/Registro";
 import MiNegocio from "./pages/MiNegocio";
+import Dashboard from "./pages/Dashboard";
 
 import GaleriaCategoria from "./pages/GaleriaCategoria";
 import ComerciosList from "./pages/ComerciosList";
