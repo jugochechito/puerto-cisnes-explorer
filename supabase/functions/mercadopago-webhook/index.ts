@@ -51,7 +51,7 @@ Deno.serve(async (req) => {
     const supabaseKey = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!
     const supabase = createClient(supabaseUrl, supabaseKey)
 
-    const comercioId = payment.external_reference
+    const externalRef = payment.external_reference
     const preferenceId = payment.preference_id
 
     if (payment.status === 'approved') {
@@ -67,16 +67,14 @@ Deno.serve(async (req) => {
           fecha_inicio: now.toISOString(),
           fecha_fin: fechaFin.toISOString(),
         })
-        .eq('comercio_id', comercioId)
         .eq('mercadopago_preference_id', preferenceId)
 
       if (error) console.error('Error updating membresia:', error)
-      else console.log('Membresia activated for comercio:', comercioId)
+      else console.log('Membresia activated for ref:', externalRef)
     } else if (payment.status === 'rejected' || payment.status === 'cancelled') {
       await supabase
         .from('membresias')
         .update({ estado: 'rechazada', mercadopago_payment_id: String(paymentId) })
-        .eq('comercio_id', comercioId)
         .eq('mercadopago_preference_id', preferenceId)
     }
 
