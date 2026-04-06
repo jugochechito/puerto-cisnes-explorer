@@ -12,6 +12,8 @@ import ComercioDetalle from "./pages/ComercioDetalle";
 import ExperienciaDetalle from "./pages/ExperienciaDetalle";
 import ServicioTuristicoDetalle from "./pages/ServicioTuristicoDetalle";
 import TransporteDetalle from "./pages/TransporteDetalle";
+import Membresia from "./pages/Membresia";
+import MembresiaResultado from "./pages/MembresiaResultado";
 import NotFound from "./pages/NotFound";
 
 const queryClient = new QueryClient();
@@ -26,6 +28,8 @@ function Layout() {
       <Route path="/experiencia/:id" element={<ExperienciaDetalle />} />
       <Route path="/servicio-turistico/:id" element={<ServicioTuristicoDetalle />} />
       <Route path="/transporte/:id" element={<TransporteDetalle />} />
+      <Route path="/membresia" element={<Membresia />} />
+      <Route path="/membresia/:estado" element={<MembresiaResultado />} />
       <Route path="/admin" element={<Admin />} />
       
       <Route path="*" element={<NotFound />} />
