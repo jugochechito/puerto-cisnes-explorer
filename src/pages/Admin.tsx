@@ -153,7 +153,7 @@ export default function Admin() {
         {tab === "comentarios" && <CommentModerator />}
         {tab === "pagos" && <PaymentsManager />}
 
-        {tab !== "galeria" && tab !== "comentarios" && (
+        {tab !== "galeria" && tab !== "comentarios" && tab !== "pagos" && (
           <div className="space-y-3 mt-4">
             {filteredItems.map((item) => (
               <div key={item.id} className="bg-card border border-border rounded-lg p-4">
