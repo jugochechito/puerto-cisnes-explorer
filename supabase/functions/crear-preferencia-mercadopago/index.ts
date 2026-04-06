@@ -43,9 +43,9 @@ Deno.serve(async (req) => {
           },
         ],
         back_urls: {
-          success: 'https://puertocisnes.cl/dashboard',
-          failure: 'https://puertocisnes.cl/dashboard',
-          pending: 'https://puertocisnes.cl/dashboard',
+          success: 'https://puertocisnes.cl/membresia-resultado?status=approved',
+          failure: 'https://puertocisnes.cl/membresia-resultado?status=failure',
+          pending: 'https://puertocisnes.cl/membresia-resultado?status=pending',
         },
         auto_return: 'approved',
         external_reference: user_id || comercio_id,
