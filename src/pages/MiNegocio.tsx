@@ -137,7 +137,7 @@ function DashboardContent({ session }: { session: Session }) {
             <div className="flex items-center justify-between">
               <div className="flex items-center gap-3">
                 {hasActiveMembership ? (
-                  <CheckCircle className="w-6 h-6 text-green-500" />
+                  <CheckCircle className="w-6 h-6 text-accent" />
                 ) : (
                   <XCircle className="w-6 h-6 text-destructive" />
                 )}
