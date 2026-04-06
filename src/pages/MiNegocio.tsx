@@ -69,7 +69,7 @@ function DashboardContent({ session }: { session: Session }) {
       const { data } = await supabase
         .from("membresias")
         .select("*")
-        .eq("user_id", userId)
+        .eq("user_id" as any, userId)
         .eq("estado", "activa")
         .gte("fecha_fin", new Date().toISOString())
         .order("fecha_fin", { ascending: false })
