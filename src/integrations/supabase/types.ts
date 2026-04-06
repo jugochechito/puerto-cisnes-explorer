@@ -469,6 +469,7 @@ export type Database = {
           sitio_web: string | null
           telefono: string | null
           tipo_servicio: string
+          user_id: string | null
           whatsapp: string | null
         }
         Insert: {
@@ -486,6 +487,7 @@ export type Database = {
           sitio_web?: string | null
           telefono?: string | null
           tipo_servicio?: string
+          user_id?: string | null
           whatsapp?: string | null
         }
         Update: {
@@ -503,6 +505,7 @@ export type Database = {
           sitio_web?: string | null
           telefono?: string | null
           tipo_servicio?: string
+          user_id?: string | null
           whatsapp?: string | null
         }
         Relationships: []
@@ -517,6 +520,7 @@ export type Database = {
           nombre: string
           sitio_web: string | null
           telefono: string | null
+          user_id: string | null
           whatsapp: string | null
         }
         Insert: {
@@ -528,6 +532,7 @@ export type Database = {
           nombre: string
           sitio_web?: string | null
           telefono?: string | null
+          user_id?: string | null
           whatsapp?: string | null
         }
         Update: {
@@ -539,6 +544,7 @@ export type Database = {
           nombre?: string
           sitio_web?: string | null
           telefono?: string | null
+          user_id?: string | null
           whatsapp?: string | null
         }
         Relationships: []
