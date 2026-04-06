@@ -5,6 +5,9 @@ import { Toaster } from "@/components/ui/toaster";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import HorizontalHome from "./pages/HorizontalHome";
 import Admin from "./pages/Admin";
+import Login from "./pages/Login";
+import Registro from "./pages/Registro";
+import MiNegocio from "./pages/MiNegocio";
 
 import GaleriaCategoria from "./pages/GaleriaCategoria";
 import ComerciosList from "./pages/ComerciosList";
@@ -30,6 +33,9 @@ function Layout() {
       <Route path="/transporte/:id" element={<TransporteDetalle />} />
       <Route path="/membresia" element={<Membresia />} />
       <Route path="/membresia/:estado" element={<MembresiaResultado />} />
+      <Route path="/login" element={<Login />} />
+      <Route path="/registro" element={<Registro />} />
+      <Route path="/mi-negocio" element={<MiNegocio />} />
       <Route path="/admin" element={<Admin />} />
       
       <Route path="*" element={<NotFound />} />
