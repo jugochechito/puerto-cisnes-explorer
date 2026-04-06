@@ -327,6 +327,53 @@ export type Database = {
           },
         ]
       }
+      membresias: {
+        Row: {
+          comercio_id: string
+          created_at: string
+          estado: string
+          fecha_fin: string | null
+          fecha_inicio: string | null
+          id: string
+          mercadopago_payment_id: string | null
+          mercadopago_preference_id: string | null
+          monto: number
+          updated_at: string
+        }
+        Insert: {
+          comercio_id: string
+          created_at?: string
+          estado?: string
+          fecha_fin?: string | null
+          fecha_inicio?: string | null
+          id?: string
+          mercadopago_payment_id?: string | null
+          mercadopago_preference_id?: string | null
+          monto: number
+          updated_at?: string
+        }
+        Update: {
+          comercio_id?: string
+          created_at?: string
+          estado?: string
+          fecha_fin?: string | null
+          fecha_inicio?: string | null
+          id?: string
+          mercadopago_payment_id?: string | null
+          mercadopago_preference_id?: string | null
+          monto?: number
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "membresias_comercio_id_fkey"
+            columns: ["comercio_id"]
+            isOneToOne: false
+            referencedRelation: "comercios"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       servicio_turistico_comentarios: {
         Row: {
           calificacion: number
