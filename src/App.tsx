@@ -28,6 +28,8 @@ function Layout() {
       <Route path="/experiencia/:id" element={<ExperienciaDetalle />} />
       <Route path="/servicio-turistico/:id" element={<ServicioTuristicoDetalle />} />
       <Route path="/transporte/:id" element={<TransporteDetalle />} />
+      <Route path="/membresia" element={<Membresia />} />
+      <Route path="/membresia/:estado" element={<MembresiaResultado />} />
       <Route path="/admin" element={<Admin />} />
       
       <Route path="*" element={<NotFound />} />
