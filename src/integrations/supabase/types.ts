@@ -332,7 +332,7 @@ export type Database = {
       }
       membresias: {
         Row: {
-          comercio_id: string
+          comercio_id: string | null
           created_at: string
           estado: string
           fecha_fin: string | null
@@ -345,7 +345,7 @@ export type Database = {
           user_id: string | null
         }
         Insert: {
-          comercio_id: string
+          comercio_id?: string | null
           created_at?: string
           estado?: string
           fecha_fin?: string | null
@@ -358,7 +358,7 @@ export type Database = {
           user_id?: string | null
         }
         Update: {
-          comercio_id?: string
+          comercio_id?: string | null
           created_at?: string
           estado?: string
           fecha_fin?: string | null
