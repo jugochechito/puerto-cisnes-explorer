@@ -104,6 +104,7 @@ export type Database = {
           nombre: string
           slogan: string | null
           telefono: string | null
+          user_id: string | null
           whatsapp: string | null
         }
         Insert: {
@@ -119,6 +120,7 @@ export type Database = {
           nombre: string
           slogan?: string | null
           telefono?: string | null
+          user_id?: string | null
           whatsapp?: string | null
         }
         Update: {
@@ -134,6 +136,7 @@ export type Database = {
           nombre?: string
           slogan?: string | null
           telefono?: string | null
+          user_id?: string | null
           whatsapp?: string | null
         }
         Relationships: []
@@ -339,6 +342,7 @@ export type Database = {
           mercadopago_preference_id: string | null
           monto: number
           updated_at: string
+          user_id: string | null
         }
         Insert: {
           comercio_id: string
@@ -351,6 +355,7 @@ export type Database = {
           mercadopago_preference_id?: string | null
           monto: number
           updated_at?: string
+          user_id?: string | null
         }
         Update: {
           comercio_id?: string
@@ -363,6 +368,7 @@ export type Database = {
           mercadopago_preference_id?: string | null
           monto?: number
           updated_at?: string
+          user_id?: string | null
         }
         Relationships: [
           {
