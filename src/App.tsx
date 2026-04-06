@@ -9,6 +9,8 @@ import Login from "./pages/Login";
 import Registro from "./pages/Registro";
 import MiNegocio from "./pages/MiNegocio";
 import Dashboard from "./pages/Dashboard";
+import MiTransporte from "./pages/MiTransporte";
+import MiServicioTuristico from "./pages/MiServicioTuristico";
 
 import GaleriaCategoria from "./pages/GaleriaCategoria";
 import ComerciosList from "./pages/ComerciosList";
@@ -38,7 +40,10 @@ function Layout() {
       <Route path="/registro" element={<Registro />} />
       <Route path="/dashboard" element={<Dashboard />} />
       <Route path="/mi-negocio" element={<MiNegocio />} />
+      <Route path="/mi-transporte" element={<MiTransporte />} />
+      <Route path="/mi-servicio-turistico" element={<MiServicioTuristico />} />
       <Route path="/admin" element={<Admin />} />
+
       
       <Route path="*" element={<NotFound />} />
     </Routes>
