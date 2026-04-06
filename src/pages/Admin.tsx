@@ -471,3 +471,81 @@ function CommentModerator() {
     </div>
   );
 }
+
+function PaymentsManager() {
+  const [pagos, setPagos] = useState<any[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [filter, setFilter] = useState<"todos" | "activa" | "pendiente" | "rechazada">("todos");
+
+  const fetchPagos = async () => {
+    setLoading(true);
+    let query = (supabase.from("membresias").select("*") as any)
+      .order("created_at", { ascending: false });
+    if (filter !== "todos") {
+      query = query.eq("estado", filter);
+    }
+    const { data } = await query;
+    setPagos(data || []);
+    setLoading(false);
+  };
+
+  useEffect(() => { fetchPagos(); }, [filter]);
+
+  const estadoColor: Record<string, string> = {
+    activa: "bg-green-100 text-green-800",
+    pendiente: "bg-yellow-100 text-yellow-800",
+    rechazada: "bg-red-100 text-red-800",
+  };
+
+  return (
+    <div>
+      <div className="flex gap-2 mb-6">
+        {(["todos", "activa", "pendiente", "rechazada"] as const).map((f) => (
+          <button
+            key={f}
+            onClick={() => setFilter(f)}
+            className={`px-3 py-1.5 rounded-lg text-xs font-medium transition-colors border ${
+              filter === f ? "border-primary bg-primary/10 text-primary" : "border-border bg-muted/30 text-muted-foreground"
+            }`}
+          >
+            {f === "todos" ? "Todos" : f.charAt(0).toUpperCase() + f.slice(1)}
+          </button>
+        ))}
+      </div>
+      {loading ? (
+        <p className="text-muted-foreground text-center py-8">Cargando...</p>
+      ) : pagos.length === 0 ? (
+        <p className="text-muted-foreground text-center py-8">Sin pagos registrados</p>
+      ) : (
+        <div className="space-y-3">
+          {pagos.map((p: any) => (
+            <div key={p.id} className="bg-card border border-border rounded-lg p-4">
+              <div className="flex items-start justify-between gap-3">
+                <div className="flex-1 min-w-0">
+                  <p className="font-medium text-sm">{p.user_id || "Sin usuario"}</p>
+                  <p className="text-xs text-muted-foreground mt-0.5">
+                    Monto: <span className="font-semibold">${p.monto?.toLocaleString("es-CL")}</span>
+                  </p>
+                  {p.fecha_inicio && (
+                    <p className="text-xs text-muted-foreground">
+                      Vigencia: {new Date(p.fecha_inicio).toLocaleDateString("es-CL")} — {new Date(p.fecha_fin).toLocaleDateString("es-CL")}
+                    </p>
+                  )}
+                  <p className="text-xs text-muted-foreground">
+                    Creado: {new Date(p.created_at).toLocaleString("es-CL")}
+                  </p>
+                  {p.mercadopago_payment_id && (
+                    <p className="text-xs text-muted-foreground">MP ID: {p.mercadopago_payment_id}</p>
+                  )}
+                </div>
+                <span className={`px-2 py-1 rounded-full text-xs font-medium ${estadoColor[p.estado] || "bg-muted text-muted-foreground"}`}>
+                  {p.estado}
+                </span>
+              </div>
+            </div>
+          ))}
+        </div>
+      )}
+    </div>
+  );
+}
