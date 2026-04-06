@@ -139,7 +139,7 @@ export default function Admin() {
           </button>
         )}
 
-        {showForm && tab !== "galeria" && tab !== "comentarios" && (
+        {showForm && tab !== "galeria" && tab !== "comentarios" && tab !== "pagos" && (
           <AddForm
             tab={tab}
             editItem={editItem}
