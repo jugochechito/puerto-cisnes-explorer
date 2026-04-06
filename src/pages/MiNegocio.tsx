@@ -66,10 +66,10 @@ function DashboardContent({ session }: { session: Session }) {
   const { data: membresia, isLoading: loadingMembresia } = useQuery({
     queryKey: ["mi-membresia", userId],
     queryFn: async () => {
-      const { data } = await supabase
+      const { data } = await (supabase
         .from("membresias")
-        .select("*")
-        .eq("user_id" as any, userId)
+        .select("*") as any)
+        .eq("user_id", userId)
         .eq("estado", "activa")
         .gte("fecha_fin", new Date().toISOString())
         .order("fecha_fin", { ascending: false })
