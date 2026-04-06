@@ -40,7 +40,10 @@ function Layout() {
       <Route path="/registro" element={<Registro />} />
       <Route path="/dashboard" element={<Dashboard />} />
       <Route path="/mi-negocio" element={<MiNegocio />} />
+      <Route path="/mi-transporte" element={<MiTransporte />} />
+      <Route path="/mi-servicio-turistico" element={<MiServicioTuristico />} />
       <Route path="/admin" element={<Admin />} />
+
       
       <Route path="*" element={<NotFound />} />
     </Routes>
