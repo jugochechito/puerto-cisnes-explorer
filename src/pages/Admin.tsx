@@ -522,7 +522,7 @@ function PaymentsManager() {
             <div key={p.id} className="bg-card border border-border rounded-lg p-4">
               <div className="flex items-start justify-between gap-3">
                 <div className="flex-1 min-w-0">
-                  <p className="font-medium text-sm">{p.user_id || "Sin usuario"}</p>
+                  <p className="font-medium text-sm">{p.user_email || p.user_id || "Sin usuario"}</p>
                   <p className="text-xs text-muted-foreground mt-0.5">
                     Monto: <span className="font-semibold">${p.monto?.toLocaleString("es-CL")}</span>
                   </p>
