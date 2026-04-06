@@ -12,6 +12,8 @@ import ComercioDetalle from "./pages/ComercioDetalle";
 import ExperienciaDetalle from "./pages/ExperienciaDetalle";
 import ServicioTuristicoDetalle from "./pages/ServicioTuristicoDetalle";
 import TransporteDetalle from "./pages/TransporteDetalle";
+import Membresia from "./pages/Membresia";
+import MembresiaResultado from "./pages/MembresiaResultado";
 import NotFound from "./pages/NotFound";
 
 const queryClient = new QueryClient();
