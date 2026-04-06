@@ -68,6 +68,7 @@ Deno.serve(async (req) => {
       estado: 'pendiente',
       monto,
       mercadopago_preference_id: preferenceData.id,
+      ...(user_id ? { user_id } : {}),
     })
 
     return new Response(
