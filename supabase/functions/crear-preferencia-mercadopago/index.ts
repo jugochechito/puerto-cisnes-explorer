@@ -18,9 +18,9 @@ Deno.serve(async (req) => {
 
     const { comercio_id, comercio_nombre, monto, user_id, user_email } = await req.json()
 
-    if (!comercio_id || !monto) {
+    if (!monto) {
       return new Response(
-        JSON.stringify({ error: 'comercio_id y monto son requeridos' }),
+        JSON.stringify({ error: 'monto es requerido' }),
         { status: 400, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
       )
     }
