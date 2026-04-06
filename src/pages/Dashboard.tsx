@@ -5,10 +5,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
-import {
-  ArrowLeft, Store, CreditCard, LogOut, CheckCircle, XCircle,
-  Bus, MapPin, ChevronRight, Rocket
-} from "lucide-react";
+import { ArrowLeft, CreditCard, LogOut, CheckCircle, XCircle, Rocket } from "lucide-react";
 import type { Session } from "@supabase/supabase-js";
 
 const MONTO_MEMBRESIA = 5000;
@@ -54,34 +51,6 @@ function DashboardView({ session }: { session: Session }) {
     },
   });
 
-  // Check if user already has a service created
-  const { data: comercio, isLoading: l1 } = useQuery({
-    queryKey: ["mi-comercio", userId],
-    queryFn: async () => {
-      const { data } = await (supabase.from("comercios").select("id, nombre, foto_url") as any)
-        .eq("user_id", userId).maybeSingle();
-      return data;
-    },
-  });
-
-  const { data: transporte, isLoading: l2 } = useQuery({
-    queryKey: ["mi-transporte", userId],
-    queryFn: async () => {
-      const { data } = await (supabase.from("transporte").select("id, nombre, foto_url") as any)
-        .eq("user_id", userId).maybeSingle();
-      return data;
-    },
-  });
-
-  const { data: servicioTuristico, isLoading: l3 } = useQuery({
-    queryKey: ["mi-servicio-turistico", userId],
-    queryFn: async () => {
-      const { data } = await (supabase.from("servicios_turisticos").select("id, nombre, foto_url") as any)
-        .eq("user_id", userId).maybeSingle();
-      return data;
-    },
-  });
-
   const handleLogout = async () => {
     await supabase.auth.signOut();
     navigate("/");
@@ -90,7 +59,7 @@ function DashboardView({ session }: { session: Session }) {
   const handlePagar = async () => {
     try {
       const { data, error } = await supabase.functions.invoke("crear-preferencia-mercadopago", {
-        body: { comercio_id: comercio?.id || null, comercio_nombre: comercio?.nombre || "Nuevo comercio", monto: MONTO_MEMBRESIA, user_id: userId },
+        body: { comercio_id: null, comercio_nombre: session.user.email, monto: MONTO_MEMBRESIA, user_id: userId },
       });
       if (error) throw error;
       if (data?.init_point) window.location.href = data.init_point;
@@ -99,12 +68,11 @@ function DashboardView({ session }: { session: Session }) {
     }
   };
 
-  if (loadingMembresia || l1 || l2 || l3) {
+  if (loadingMembresia) {
     return <div className="min-h-screen bg-background flex items-center justify-center text-muted-foreground">Cargando...</div>;
   }
 
   const hasActiveMembership = !!membresia;
-  const existingService = comercio ? "comercio" : transporte ? "transporte" : servicioTuristico ? "servicio_turistico" : null;
 
   return (
     <div className="min-h-screen bg-background">
@@ -121,7 +89,7 @@ function DashboardView({ session }: { session: Session }) {
 
         {/* Welcome */}
         <div className="mb-8">
-          <h1 className="text-3xl font-bold text-foreground mb-1">¡Bienvenido a tu panel!</h1>
+          <h1 className="text-3xl font-bold text-foreground mb-1">¡Bienvenido!</h1>
           <p className="text-muted-foreground">{session.user.email}</p>
         </div>
 
@@ -145,7 +113,7 @@ function DashboardView({ session }: { session: Session }) {
                 <CardDescription>
                   {hasActiveMembership
                     ? `Vigente hasta ${new Date(membresia.fecha_fin).toLocaleDateString("es-CL")}`
-                    : "Para tener tu espacio en el directorio necesitas una membresía mensual"
+                    : "Para aparecer en el directorio necesitas una membresía mensual"
                   }
                 </CardDescription>
               </div>
@@ -168,24 +136,23 @@ function DashboardView({ session }: { session: Session }) {
           )}
         </Card>
 
-        {/* Service selection / management - only if membership active */}
+        {/* Info for active members */}
         {hasActiveMembership && (
-          existingService ? (
-            <ExistingServiceCard
-              type={existingService}
-              name={comercio?.nombre || transporte?.nombre || servicioTuristico?.nombre || ""}
-              onNavigate={() => {
-                if (existingService === "comercio") navigate("/mi-negocio");
-                else if (existingService === "transporte") navigate("/mi-transporte");
-                else navigate("/mi-servicio-turistico");
-              }}
-            />
-          ) : (
-            <ServiceTypeSelector />
-          )
+          <Card>
+            <CardContent className="pt-6">
+              <div className="text-center py-4">
+                <CheckCircle className="w-12 h-12 text-accent mx-auto mb-3" />
+                <h2 className="text-xl font-semibold text-foreground mb-2">¡Tu membresía está activa!</h2>
+                <p className="text-muted-foreground">
+                  Nuestro equipo se encargará de crear y gestionar tu espacio en el directorio. 
+                  Si necesitas hacer cambios, contáctanos por WhatsApp.
+                </p>
+              </div>
+            </CardContent>
+          </Card>
         )}
 
-        {/* CTA again if no membership */}
+        {/* CTA if no membership */}
         {!hasActiveMembership && (
           <div className="text-center mt-8">
             <Button onClick={handlePagar} size="lg">
@@ -195,74 +162,6 @@ function DashboardView({ session }: { session: Session }) {
             <p className="text-xs text-muted-foreground mt-2">Pago procesado de forma segura por MercadoPago</p>
           </div>
         )}
-      </div>
-    </div>
-  );
-}
-
-function ExistingServiceCard({ type, name, onNavigate }: { type: string; name: string; onNavigate: () => void }) {
-  const labels: Record<string, { icon: any; label: string }> = {
-    comercio: { icon: Store, label: "Comercio" },
-    transporte: { icon: Bus, label: "Transporte" },
-    servicio_turistico: { icon: MapPin, label: "Servicio Turístico" },
-  };
-  const info = labels[type] || labels.comercio;
-  const Icon = info.icon;
-
-  return (
-    <Card className="cursor-pointer hover:shadow-md transition-shadow" onClick={onNavigate}>
-      <CardContent className="pt-6">
-        <div className="flex items-center justify-between">
-          <div className="flex items-center gap-3">
-            <div className="bg-primary/10 p-2 rounded-full">
-              <Icon className="w-6 h-6 text-primary" />
-            </div>
-            <div>
-              <p className="font-semibold text-foreground">{name}</p>
-              <p className="text-sm text-muted-foreground">Editar mi {info.label}</p>
-            </div>
-          </div>
-          <ChevronRight className="w-5 h-5 text-muted-foreground" />
-        </div>
-      </CardContent>
-    </Card>
-  );
-}
-
-function ServiceTypeSelector() {
-  const navigate = useNavigate();
-
-  const options = [
-    { key: "comercio", icon: Store, title: "Comercio", desc: "Restaurante, hospedaje, supermercado u otro comercio", path: "/mi-negocio" },
-    { key: "transporte", icon: Bus, title: "Transporte", desc: "Servicio de transporte terrestre, marítimo o aéreo", path: "/mi-transporte" },
-    { key: "servicio", icon: MapPin, title: "Servicio Turístico", desc: "Tour, kayak, cabalgata, pesca u otro servicio turístico", path: "/mi-servicio-turistico" },
-  ];
-
-  return (
-    <div>
-      <h2 className="text-xl font-semibold text-foreground mb-1">¿Qué servicio ofreces?</h2>
-      <p className="text-sm text-muted-foreground mb-4">Elige el tipo de servicio que deseas publicar en el directorio</p>
-      <div className="grid gap-4">
-        {options.map((opt) => (
-          <Card
-            key={opt.key}
-            className="cursor-pointer hover:shadow-md hover:border-primary/50 transition-all"
-            onClick={() => navigate(opt.path)}
-          >
-            <CardContent className="pt-5 pb-4">
-              <div className="flex items-center gap-4">
-                <div className="bg-primary/10 p-3 rounded-full shrink-0">
-                  <opt.icon className="w-6 h-6 text-primary" />
-                </div>
-                <div className="flex-1">
-                  <p className="font-semibold text-foreground">{opt.title}</p>
-                  <p className="text-sm text-muted-foreground">{opt.desc}</p>
-                </div>
-                <ChevronRight className="w-5 h-5 text-muted-foreground" />
-              </div>
-            </CardContent>
-          </Card>
-        ))}
       </div>
     </div>
   );
