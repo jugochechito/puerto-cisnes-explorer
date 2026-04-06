@@ -83,10 +83,10 @@ function DashboardContent({ session }: { session: Session }) {
   const { data: comercio, isLoading: loadingComercio } = useQuery({
     queryKey: ["mi-comercio", userId],
     queryFn: async () => {
-      const { data } = await supabase
+      const { data } = await (supabase
         .from("comercios")
-        .select("*")
-        .eq("user_id" as any, userId)
+        .select("*") as any)
+        .eq("user_id", userId)
         .maybeSingle();
       return data;
     },
