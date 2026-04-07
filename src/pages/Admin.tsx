@@ -284,6 +284,7 @@ function AddForm({ tab, editItem, defaultCategoria, onDone, onCancel }: { tab: s
   };
 
   const save = async () => {
+    const { data: { user } } = await supabase.auth.getUser();
     if (!form.nombre) return toast.error("Nombre requerido");
     setSaving(true);
     let foto_url: string | null = null;
