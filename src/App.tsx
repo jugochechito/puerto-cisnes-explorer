@@ -46,8 +46,7 @@ function Layout() {
       <Route path="/mi-transporte" element={<MiTransporte />} />
       <Route path="/mi-servicio-turistico" element={<MiServicioTuristico />} />
       <Route path="/admin" element={<Admin />} />
-
-      
+      <Route path="/unsubscribe" element={<Unsubscribe />} />
       <Route path="*" element={<NotFound />} />
     </Routes>
   );
