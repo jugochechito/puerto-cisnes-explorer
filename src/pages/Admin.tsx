@@ -158,6 +158,7 @@ export default function Admin() {
         {tab === "galeria" && <GalleryCategoryManager />}
         {tab === "comentarios" && <CommentModerator />}
         {tab === "pagos" && <PaymentsManager />}
+        {tab === "notificaciones" && <NotificationsManager />}
 
         {tab !== "galeria" && tab !== "comentarios" && tab !== "pagos" && (
           <div className="space-y-3 mt-4">
