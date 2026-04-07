@@ -22,6 +22,7 @@ import TransporteDetalle from "./pages/TransporteDetalle";
 import Membresia from "./pages/Membresia";
 import MembresiaResultado from "./pages/MembresiaResultado";
 import NotFound from "./pages/NotFound";
+import Unsubscribe from "./pages/Unsubscribe";
 
 const queryClient = new QueryClient();
 
@@ -45,8 +46,7 @@ function Layout() {
       <Route path="/mi-transporte" element={<MiTransporte />} />
       <Route path="/mi-servicio-turistico" element={<MiServicioTuristico />} />
       <Route path="/admin" element={<Admin />} />
-
-      
+      <Route path="/unsubscribe" element={<Unsubscribe />} />
       <Route path="*" element={<NotFound />} />
     </Routes>
   );
