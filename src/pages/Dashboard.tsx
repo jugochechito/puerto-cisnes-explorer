@@ -8,7 +8,7 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/com
 import { ArrowLeft, CreditCard, LogOut, CheckCircle, XCircle, Rocket, MapPin, Camera, Phone, Star, Users } from "lucide-react";
 import type { Session } from "@supabase/supabase-js";
 
-const MONTO_MEMBRESIA = 5000;
+const MONTO_MEMBRESIA = 7500;
 
 const BENEFICIOS = [
   { icon: MapPin, text: "Tu negocio visible en el mapa y directorio de Puerto Cisnes" },
