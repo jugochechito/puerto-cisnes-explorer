@@ -72,13 +72,55 @@ Deno.serve(async (req) => {
       if (error) console.error('Error updating membresia:', error)
       else {
         console.log('Membresia activated for ref:', externalRef)
-        // Create admin notification
+
+        // Fetch membresia to get user_id and email
+        const { data: membresia } = await supabase
+          .from('membresias')
+          .select('user_id, user_email')
+          .eq('mercadopago_preference_id', preferenceId)
+          .maybeSingle()
+
+        // Fetch user profile for admin notification details
+        let perfilInfo = ''
+        let nombreUsuario = ''
+        if (membresia?.user_id) {
+          const { data: perfil } = await supabase
+            .from('perfiles')
+            .select('nombre, apellido, telefono, descripcion_servicio, email')
+            .eq('user_id', membresia.user_id)
+            .maybeSingle()
+
+          if (perfil) {
+            nombreUsuario = perfil.nombre
+            perfilInfo = `\n👤 ${perfil.nombre} ${perfil.apellido}\n📧 ${perfil.email}\n📱 ${perfil.telefono}\n📝 ${perfil.descripcion_servicio}`
+          }
+        }
+
+        // Create admin notification with profile info
         await supabase.from('notificaciones_admin').insert({
           titulo: '💳 Nueva suscripción aprobada',
-          mensaje: `Se ha aprobado un pago de membresía. Referencia: ${externalRef}. Monto: $${payment.transaction_amount || 'N/A'} CLP.`,
+          mensaje: `Se ha aprobado un pago de membresía. Referencia: ${externalRef}. Monto: $${payment.transaction_amount || 'N/A'} CLP.${perfilInfo}`,
           tipo: 'pago',
           referencia_id: String(paymentId),
         })
+
+        // Send welcome email to subscriber
+        const recipientEmail = membresia?.user_email
+        if (recipientEmail) {
+          try {
+            await supabase.functions.invoke('send-transactional-email', {
+              body: {
+                templateName: 'welcome-subscriber',
+                recipientEmail,
+                idempotencyKey: `welcome-${paymentId}`,
+                templateData: { nombre: nombreUsuario || undefined },
+              },
+            })
+            console.log('Welcome email sent to:', recipientEmail)
+          } catch (emailErr) {
+            console.error('Failed to send welcome email:', emailErr)
+          }
+        }
       }
     } else if (payment.status === 'rejected' || payment.status === 'cancelled') {
       await supabase
