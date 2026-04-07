@@ -276,6 +276,29 @@ export default function ComercioDetalle() {
           </motion.div>
         )}
       </AnimatePresence>
+
+      {/* Carta Lightbox */}
+      <AnimatePresence>
+        {cartaLightbox && cartaUrl && (
+          <motion.div
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            className="fixed inset-0 z-[100] bg-background/95 flex items-center justify-center p-4"
+            onClick={() => setCartaLightbox(false)}
+          >
+            <button onClick={() => setCartaLightbox(false)} className="absolute top-6 right-6 p-2 text-muted-foreground hover:text-foreground">
+              <X className="w-6 h-6" />
+            </button>
+            <img
+              src={cartaUrl}
+              alt="Carta / Menú"
+              className="max-h-[90vh] max-w-[90vw] object-contain rounded-lg"
+              onClick={(e) => e.stopPropagation()}
+            />
+          </motion.div>
+        )}
+      </AnimatePresence>
     </div>
   );
 }
