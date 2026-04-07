@@ -332,6 +332,7 @@ export type Database = {
       }
       membresias: {
         Row: {
+          auto_recurrente: boolean
           comercio_id: string | null
           created_at: string
           estado: string
@@ -339,6 +340,7 @@ export type Database = {
           fecha_inicio: string | null
           id: string
           mercadopago_payment_id: string | null
+          mercadopago_preapproval_id: string | null
           mercadopago_preference_id: string | null
           monto: number
           updated_at: string
@@ -346,6 +348,7 @@ export type Database = {
           user_id: string | null
         }
         Insert: {
+          auto_recurrente?: boolean
           comercio_id?: string | null
           created_at?: string
           estado?: string
@@ -353,6 +356,7 @@ export type Database = {
           fecha_inicio?: string | null
           id?: string
           mercadopago_payment_id?: string | null
+          mercadopago_preapproval_id?: string | null
           mercadopago_preference_id?: string | null
           monto: number
           updated_at?: string
@@ -360,6 +364,7 @@ export type Database = {
           user_id?: string | null
         }
         Update: {
+          auto_recurrente?: boolean
           comercio_id?: string | null
           created_at?: string
           estado?: string
@@ -367,6 +372,7 @@ export type Database = {
           fecha_inicio?: string | null
           id?: string
           mercadopago_payment_id?: string | null
+          mercadopago_preapproval_id?: string | null
           mercadopago_preference_id?: string | null
           monto?: number
           updated_at?: string

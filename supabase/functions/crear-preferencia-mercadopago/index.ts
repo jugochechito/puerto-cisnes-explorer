@@ -25,38 +25,36 @@ Deno.serve(async (req) => {
       )
     }
 
-    // Create MercadoPago preference
-    const preferenceRes = await fetch('https://api.mercadopago.com/checkout/preferences', {
+    // Create MercadoPago preapproval (recurring subscription)
+    const preapprovalRes = await fetch('https://api.mercadopago.com/preapproval', {
       method: 'POST',
       headers: {
         'Authorization': `Bearer ${MERCADOPAGO_ACCESS_TOKEN}`,
         'Content-Type': 'application/json',
       },
       body: JSON.stringify({
-        items: [
-          {
-            title: `Membresía Mensual - ${comercio_nombre || 'Comercio'}`,
-            description: 'Membresía mensual para mantener tu comercio visible en puertocisnes.cl',
-            quantity: 1,
-            currency_id: 'CLP',
-            unit_price: monto,
-          },
-        ],
-        back_urls: {
-          success: 'https://puertocisnes.cl/membresia-resultado?status=approved',
-          failure: 'https://puertocisnes.cl/membresia-resultado?status=failure',
-          pending: 'https://puertocisnes.cl/membresia-resultado?status=pending',
+        reason: `Membresía Mensual - ${comercio_nombre || 'PuertoCisnes.cl'}`,
+        auto_recurring: {
+          frequency: 1,
+          frequency_type: 'months',
+          transaction_amount: monto,
+          currency_id: 'CLP',
         },
-        auto_return: 'approved',
+        payer_email: user_email || '',
+        back_url: 'https://puertocisnes.cl/membresia-resultado?status=approved',
         external_reference: user_id || comercio_id,
+        status: 'pending',
       }),
     })
 
-    const preferenceData = await preferenceRes.json()
+    const preapprovalData = await preapprovalRes.json()
 
-    if (!preferenceRes.ok) {
-      throw new Error(`MercadoPago API error [${preferenceRes.status}]: ${JSON.stringify(preferenceData)}`)
+    if (!preapprovalRes.ok) {
+      console.error('MercadoPago preapproval error:', JSON.stringify(preapprovalData))
+      throw new Error(`MercadoPago API error [${preapprovalRes.status}]: ${JSON.stringify(preapprovalData)}`)
     }
+
+    console.log('Preapproval created:', preapprovalData.id, 'status:', preapprovalData.status)
 
     // Save membership record in DB
     const supabaseUrl = Deno.env.get('SUPABASE_URL')!
@@ -67,15 +65,16 @@ Deno.serve(async (req) => {
       ...(comercio_id ? { comercio_id } : {}),
       estado: 'pendiente',
       monto,
-      mercadopago_preference_id: preferenceData.id,
+      mercadopago_preapproval_id: preapprovalData.id,
+      auto_recurrente: true,
       ...(user_id ? { user_id } : {}),
       ...(user_email ? { user_email } : {}),
     })
 
     return new Response(
       JSON.stringify({
-        init_point: preferenceData.init_point,
-        preference_id: preferenceData.id,
+        init_point: preapprovalData.init_point,
+        preapproval_id: preapprovalData.id,
       }),
       { status: 200, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
     )
