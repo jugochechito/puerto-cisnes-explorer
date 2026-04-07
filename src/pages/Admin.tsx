@@ -284,6 +284,7 @@ function AddForm({ tab, editItem, defaultCategoria, onDone, onCancel }: { tab: s
   };
 
   const save = async () => {
+    const { data: { user } } = await supabase.auth.getUser();
     if (!form.nombre) return toast.error("Nombre requerido");
     setSaving(true);
     let foto_url: string | null = null;
@@ -305,6 +306,10 @@ function AddForm({ tab, editItem, defaultCategoria, onDone, onCancel }: { tab: s
       if (error) toast.error("Error al actualizar");
       else { toast.success("Actualizado"); onDone(); }
     } else {
+      // Include user_id for tables with RLS requiring auth.uid() = user_id
+      if (["comercios", "transporte", "servicios_turisticos"].includes(tab) && user?.id) {
+        payload.user_id = user.id;
+      }
       const { error } = await supabase.from(tab as any).insert(payload);
       if (error) toast.error("Error al guardar");
       else { toast.success("Guardado"); onDone(); }
