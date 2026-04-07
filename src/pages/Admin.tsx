@@ -307,8 +307,8 @@ function AddForm({ tab, editItem, defaultCategoria, onDone, onCancel }: { tab: s
       else { toast.success("Actualizado"); onDone(); }
     } else {
       // Include user_id for tables with RLS requiring auth.uid() = user_id
-      if (["comercios", "transporte", "servicios_turisticos"].includes(tab) && session?.user?.id) {
-        payload.user_id = session.user.id;
+      if (["comercios", "transporte", "servicios_turisticos"].includes(tab) && user?.id) {
+        payload.user_id = user.id;
       }
       const { error } = await supabase.from(tab as any).insert(payload);
       if (error) toast.error("Error al guardar");
