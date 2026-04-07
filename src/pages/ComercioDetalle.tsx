@@ -15,21 +15,22 @@ export default function ComercioDetalle() {
   const navigate = useNavigate();
   const [comercio, setComercio] = useState<any>(null);
   const [images, setImages] = useState<any[]>([]);
-  const [menuItems, setMenuItems] = useState<any[]>([]);
+  const [cartaUrl, setCartaUrl] = useState<string | null>(null);
   const [loading, setLoading] = useState(true);
   const [lightbox, setLightbox] = useState<number | null>(null);
-  const [menuFilter, setMenuFilter] = useState("todos");
+  const [cartaLightbox, setCartaLightbox] = useState(false);
 
   useEffect(() => {
     if (!id) return;
     Promise.all([
       supabase.from("comercios").select("*").eq("id", id).single(),
       supabase.from("comercio_imagenes").select("*").eq("comercio_id", id).order("orden"),
-      supabase.from("comercio_menu_items").select("*").eq("comercio_id", id).order("orden"),
-    ]).then(([{ data: c }, { data: imgs }, { data: menu }]) => {
+    ]).then(([{ data: c }, { data: imgs }]) => {
       setComercio(c);
-      setImages(imgs || []);
-      setMenuItems(menu || []);
+      const allImgs = imgs || [];
+      const carta = allImgs.find((img: any) => img.orden === -1);
+      setCartaUrl(carta?.foto_url || null);
+      setImages(allImgs.filter((img: any) => img.orden !== -1));
       setLoading(false);
     });
   }, [id]);
@@ -38,8 +39,6 @@ export default function ComercioDetalle() {
   if (!comercio) return <div className="min-h-screen bg-background flex items-center justify-center text-muted-foreground">No encontrado</div>;
 
   const heroImage = comercio.foto_url || images[0]?.foto_url;
-  const menuCategories = ["todos", ...Array.from(new Set(menuItems.map((m: any) => m.categoria_menu || "principal")))];
-  const filteredMenu = menuFilter === "todos" ? menuItems : menuItems.filter((m: any) => (m.categoria_menu || "principal") === menuFilter);
 
   const allImages = [
     ...(comercio.foto_url ? [{ foto_url: comercio.foto_url }] : []),
@@ -178,7 +177,7 @@ export default function ComercioDetalle() {
         )}
 
         {/* Menu Section */}
-        {menuItems.length > 0 && (
+        {cartaUrl && (
           <motion.div
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
@@ -187,52 +186,12 @@ export default function ComercioDetalle() {
           >
             <h2 className="font-heading text-2xl font-bold text-foreground mb-2">Nuestra Carta</h2>
             <p className="text-sm text-muted-foreground mb-6">Descubre lo que tenemos para ti</p>
-
-            {/* Menu category filters */}
-            {menuCategories.length > 2 && (
-              <div className="flex flex-wrap gap-2 mb-6">
-                {menuCategories.map((cat) => (
-                  <button
-                    key={cat}
-                    onClick={() => setMenuFilter(cat)}
-                    className={`px-4 py-1.5 rounded-full text-xs font-medium transition-colors capitalize ${
-                      menuFilter === cat
-                        ? "bg-primary text-primary-foreground"
-                        : "bg-secondary text-secondary-foreground hover:bg-secondary/80"
-                    }`}
-                  >
-                    {cat}
-                  </button>
-                ))}
-              </div>
-            )}
-
-            <div className="grid sm:grid-cols-2 gap-4">
-              {filteredMenu.map((item: any, i: number) => (
-                <motion.div
-                  key={item.id}
-                  initial={{ opacity: 0, y: 10 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  transition={{ delay: i * 0.03 }}
-                  className="flex gap-4 p-4 rounded-xl border border-border bg-card/30 hover:bg-card/50 transition-colors"
-                >
-                  {item.foto_url && (
-                    <img src={item.foto_url} alt={item.nombre} className="w-20 h-20 rounded-lg object-cover flex-shrink-0" />
-                  )}
-                  <div className="flex-1 min-w-0">
-                    <div className="flex items-start justify-between gap-2">
-                      <h4 className="font-heading font-semibold text-foreground">{item.nombre}</h4>
-                      {item.precio && (
-                        <span className="text-accent font-bold text-sm whitespace-nowrap">${item.precio}</span>
-                      )}
-                    </div>
-                    {item.descripcion && (
-                      <p className="text-xs text-muted-foreground mt-1 line-clamp-2">{item.descripcion}</p>
-                    )}
-                  </div>
-                </motion.div>
-              ))}
-            </div>
+            <img
+              src={cartaUrl}
+              alt="Carta / Menú"
+              className="w-full max-w-2xl rounded-xl border border-border cursor-pointer hover:opacity-90 transition-opacity"
+              onClick={() => setCartaLightbox(true)}
+            />
           </motion.div>
         )}
 
@@ -314,6 +273,29 @@ export default function ComercioDetalle() {
                 <ChevronRight className="w-8 h-8" />
               </button>
             )}
+          </motion.div>
+        )}
+      </AnimatePresence>
+
+      {/* Carta Lightbox */}
+      <AnimatePresence>
+        {cartaLightbox && cartaUrl && (
+          <motion.div
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            className="fixed inset-0 z-[100] bg-background/95 flex items-center justify-center p-4"
+            onClick={() => setCartaLightbox(false)}
+          >
+            <button onClick={() => setCartaLightbox(false)} className="absolute top-6 right-6 p-2 text-muted-foreground hover:text-foreground">
+              <X className="w-6 h-6" />
+            </button>
+            <img
+              src={cartaUrl}
+              alt="Carta / Menú"
+              className="max-h-[90vh] max-w-[90vw] object-contain rounded-lg"
+              onClick={(e) => e.stopPropagation()}
+            />
           </motion.div>
         )}
       </AnimatePresence>
