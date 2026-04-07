@@ -70,7 +70,16 @@ Deno.serve(async (req) => {
         .eq('mercadopago_preference_id', preferenceId)
 
       if (error) console.error('Error updating membresia:', error)
-      else console.log('Membresia activated for ref:', externalRef)
+      else {
+        console.log('Membresia activated for ref:', externalRef)
+        // Create admin notification
+        await supabase.from('notificaciones_admin').insert({
+          titulo: '💳 Nueva suscripción aprobada',
+          mensaje: `Se ha aprobado un pago de membresía. Referencia: ${externalRef}. Monto: $${payment.transaction_amount || 'N/A'} CLP.`,
+          tipo: 'pago',
+          referencia_id: String(paymentId),
+        })
+      }
     } else if (payment.status === 'rejected' || payment.status === 'cancelled') {
       await supabase
         .from('membresias')
