@@ -481,6 +481,7 @@ function CommentModerator() {
 
 function PaymentsManager() {
   const [pagos, setPagos] = useState<any[]>([]);
+  const [perfiles, setPerfiles] = useState<Record<string, any>>({});
   const [loading, setLoading] = useState(true);
   const [filter, setFilter] = useState<"todos" | "activa" | "pendiente" | "rechazada">("todos");
 
@@ -493,6 +494,16 @@ function PaymentsManager() {
     }
     const { data } = await query;
     setPagos(data || []);
+
+    // Fetch profiles for all user_ids
+    const userIds = [...new Set((data || []).map((p: any) => p.user_id).filter(Boolean))];
+    if (userIds.length > 0) {
+      const { data: perfilesData } = await (supabase.from("perfiles" as any).select("*") as any)
+        .in("user_id", userIds);
+      const map: Record<string, any> = {};
+      (perfilesData || []).forEach((p: any) => { map[p.user_id] = p; });
+      setPerfiles(map);
+    }
     setLoading(false);
   };
 
@@ -525,32 +536,46 @@ function PaymentsManager() {
         <p className="text-muted-foreground text-center py-8">Sin pagos registrados</p>
       ) : (
         <div className="space-y-3">
-          {pagos.map((p: any) => (
-            <div key={p.id} className="bg-card border border-border rounded-lg p-4">
-              <div className="flex items-start justify-between gap-3">
-                <div className="flex-1 min-w-0">
-                  <p className="font-medium text-sm">{p.user_email || p.user_id || "Sin usuario"}</p>
-                  <p className="text-xs text-muted-foreground mt-0.5">
-                    Monto: <span className="font-semibold">${p.monto?.toLocaleString("es-CL")}</span>
-                  </p>
-                  {p.fecha_inicio && (
+          {pagos.map((p: any) => {
+            const perfil = p.user_id ? perfiles[p.user_id] : null;
+            return (
+              <div key={p.id} className="bg-card border border-border rounded-lg p-4">
+                <div className="flex items-start justify-between gap-3">
+                  <div className="flex-1 min-w-0">
+                    {perfil ? (
+                      <div className="mb-2">
+                        <p className="font-semibold text-sm text-foreground">
+                          {perfil.nombre} {perfil.apellido}
+                        </p>
+                        <p className="text-xs text-muted-foreground">📞 {perfil.telefono}</p>
+                        <p className="text-xs text-muted-foreground">✉️ {perfil.email}</p>
+                        <p className="text-xs text-muted-foreground">🏷️ {perfil.descripcion_servicio}</p>
+                      </div>
+                    ) : (
+                      <p className="font-medium text-sm mb-1">{p.user_email || p.user_id || "Sin usuario"}</p>
+                    )}
                     <p className="text-xs text-muted-foreground">
-                      Vigencia: {new Date(p.fecha_inicio).toLocaleDateString("es-CL")} — {new Date(p.fecha_fin).toLocaleDateString("es-CL")}
+                      Monto: <span className="font-semibold">${p.monto?.toLocaleString("es-CL")}</span>
                     </p>
-                  )}
-                  <p className="text-xs text-muted-foreground">
-                    Creado: {new Date(p.created_at).toLocaleString("es-CL")}
-                  </p>
-                  {p.mercadopago_payment_id && (
-                    <p className="text-xs text-muted-foreground">MP ID: {p.mercadopago_payment_id}</p>
-                  )}
+                    {p.fecha_inicio && (
+                      <p className="text-xs text-muted-foreground">
+                        Vigencia: {new Date(p.fecha_inicio).toLocaleDateString("es-CL")} — {new Date(p.fecha_fin).toLocaleDateString("es-CL")}
+                      </p>
+                    )}
+                    <p className="text-xs text-muted-foreground">
+                      Creado: {new Date(p.created_at).toLocaleString("es-CL")}
+                    </p>
+                    {p.mercadopago_payment_id && (
+                      <p className="text-xs text-muted-foreground">MP ID: {p.mercadopago_payment_id}</p>
+                    )}
+                  </div>
+                  <span className={`px-2 py-1 rounded-full text-xs font-medium ${estadoColor[p.estado] || "bg-muted text-muted-foreground"}`}>
+                    {p.estado}
+                  </span>
                 </div>
-                <span className={`px-2 py-1 rounded-full text-xs font-medium ${estadoColor[p.estado] || "bg-muted text-muted-foreground"}`}>
-                  {p.estado}
-                </span>
               </div>
-            </div>
-          ))}
+            );
+          })}
         </div>
       )}
     </div>
