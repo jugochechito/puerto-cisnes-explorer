@@ -383,6 +383,72 @@ export type Database = {
           },
         ]
       }
+      notificaciones_admin: {
+        Row: {
+          created_at: string
+          id: string
+          leida: boolean
+          mensaje: string
+          referencia_id: string | null
+          tipo: string
+          titulo: string
+        }
+        Insert: {
+          created_at?: string
+          id?: string
+          leida?: boolean
+          mensaje: string
+          referencia_id?: string | null
+          tipo?: string
+          titulo: string
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          leida?: boolean
+          mensaje?: string
+          referencia_id?: string | null
+          tipo?: string
+          titulo?: string
+        }
+        Relationships: []
+      }
+      perfiles: {
+        Row: {
+          apellido: string
+          created_at: string
+          descripcion_servicio: string
+          email: string
+          id: string
+          nombre: string
+          telefono: string
+          updated_at: string
+          user_id: string
+        }
+        Insert: {
+          apellido: string
+          created_at?: string
+          descripcion_servicio: string
+          email: string
+          id?: string
+          nombre: string
+          telefono: string
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          apellido?: string
+          created_at?: string
+          descripcion_servicio?: string
+          email?: string
+          id?: string
+          nombre?: string
+          telefono?: string
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
       servicio_turistico_comentarios: {
         Row: {
           calificacion: number
