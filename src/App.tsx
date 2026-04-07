@@ -7,6 +7,7 @@ import HorizontalHome from "./pages/HorizontalHome";
 import Admin from "./pages/Admin";
 import Login from "./pages/Login";
 import Registro from "./pages/Registro";
+import CompletarPerfil from "./pages/CompletarPerfil";
 import MiNegocio from "./pages/MiNegocio";
 import Dashboard from "./pages/Dashboard";
 import MiTransporte from "./pages/MiTransporte";
