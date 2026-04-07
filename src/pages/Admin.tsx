@@ -70,7 +70,7 @@ export default function Admin() {
   }, [tab, catFilter, session]);
 
   const fetchItems = async () => {
-    if (tab === "galeria" || tab === "comentarios" || tab === "pagos") return;
+    if (tab === "galeria" || tab === "comentarios" || tab === "pagos" || tab === "notificaciones") return;
     let query = supabase.from(tab as any).select("*").order("created_at", { ascending: false });
     if (tab === "comercios" && catFilter !== "todos") {
       query = query.eq("categoria", catFilter);
