@@ -15,21 +15,22 @@ export default function ComercioDetalle() {
   const navigate = useNavigate();
   const [comercio, setComercio] = useState<any>(null);
   const [images, setImages] = useState<any[]>([]);
-  const [menuItems, setMenuItems] = useState<any[]>([]);
+  const [cartaUrl, setCartaUrl] = useState<string | null>(null);
   const [loading, setLoading] = useState(true);
   const [lightbox, setLightbox] = useState<number | null>(null);
-  const [menuFilter, setMenuFilter] = useState("todos");
+  const [cartaLightbox, setCartaLightbox] = useState(false);
 
   useEffect(() => {
     if (!id) return;
     Promise.all([
       supabase.from("comercios").select("*").eq("id", id).single(),
       supabase.from("comercio_imagenes").select("*").eq("comercio_id", id).order("orden"),
-      supabase.from("comercio_menu_items").select("*").eq("comercio_id", id).order("orden"),
-    ]).then(([{ data: c }, { data: imgs }, { data: menu }]) => {
+    ]).then(([{ data: c }, { data: imgs }]) => {
       setComercio(c);
-      setImages(imgs || []);
-      setMenuItems(menu || []);
+      const allImgs = imgs || [];
+      const carta = allImgs.find((img: any) => img.orden === -1);
+      setCartaUrl(carta?.foto_url || null);
+      setImages(allImgs.filter((img: any) => img.orden !== -1));
       setLoading(false);
     });
   }, [id]);
@@ -38,8 +39,6 @@ export default function ComercioDetalle() {
   if (!comercio) return <div className="min-h-screen bg-background flex items-center justify-center text-muted-foreground">No encontrado</div>;
 
   const heroImage = comercio.foto_url || images[0]?.foto_url;
-  const menuCategories = ["todos", ...Array.from(new Set(menuItems.map((m: any) => m.categoria_menu || "principal")))];
-  const filteredMenu = menuFilter === "todos" ? menuItems : menuItems.filter((m: any) => (m.categoria_menu || "principal") === menuFilter);
 
   const allImages = [
     ...(comercio.foto_url ? [{ foto_url: comercio.foto_url }] : []),
