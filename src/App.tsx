@@ -22,6 +22,7 @@ import TransporteDetalle from "./pages/TransporteDetalle";
 import Membresia from "./pages/Membresia";
 import MembresiaResultado from "./pages/MembresiaResultado";
 import NotFound from "./pages/NotFound";
+import Unsubscribe from "./pages/Unsubscribe";
 
 const queryClient = new QueryClient();
 
