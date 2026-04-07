@@ -177,7 +177,7 @@ export default function ComercioDetalle() {
         )}
 
         {/* Menu Section */}
-        {menuItems.length > 0 && (
+        {cartaUrl && (
           <motion.div
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
@@ -186,52 +186,12 @@ export default function ComercioDetalle() {
           >
             <h2 className="font-heading text-2xl font-bold text-foreground mb-2">Nuestra Carta</h2>
             <p className="text-sm text-muted-foreground mb-6">Descubre lo que tenemos para ti</p>
-
-            {/* Menu category filters */}
-            {menuCategories.length > 2 && (
-              <div className="flex flex-wrap gap-2 mb-6">
-                {menuCategories.map((cat) => (
-                  <button
-                    key={cat}
-                    onClick={() => setMenuFilter(cat)}
-                    className={`px-4 py-1.5 rounded-full text-xs font-medium transition-colors capitalize ${
-                      menuFilter === cat
-                        ? "bg-primary text-primary-foreground"
-                        : "bg-secondary text-secondary-foreground hover:bg-secondary/80"
-                    }`}
-                  >
-                    {cat}
-                  </button>
-                ))}
-              </div>
-            )}
-
-            <div className="grid sm:grid-cols-2 gap-4">
-              {filteredMenu.map((item: any, i: number) => (
-                <motion.div
-                  key={item.id}
-                  initial={{ opacity: 0, y: 10 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  transition={{ delay: i * 0.03 }}
-                  className="flex gap-4 p-4 rounded-xl border border-border bg-card/30 hover:bg-card/50 transition-colors"
-                >
-                  {item.foto_url && (
-                    <img src={item.foto_url} alt={item.nombre} className="w-20 h-20 rounded-lg object-cover flex-shrink-0" />
-                  )}
-                  <div className="flex-1 min-w-0">
-                    <div className="flex items-start justify-between gap-2">
-                      <h4 className="font-heading font-semibold text-foreground">{item.nombre}</h4>
-                      {item.precio && (
-                        <span className="text-accent font-bold text-sm whitespace-nowrap">${item.precio}</span>
-                      )}
-                    </div>
-                    {item.descripcion && (
-                      <p className="text-xs text-muted-foreground mt-1 line-clamp-2">{item.descripcion}</p>
-                    )}
-                  </div>
-                </motion.div>
-              ))}
-            </div>
+            <img
+              src={cartaUrl}
+              alt="Carta / Menú"
+              className="w-full max-w-2xl rounded-xl border border-border cursor-pointer hover:opacity-90 transition-opacity"
+              onClick={() => setCartaLightbox(true)}
+            />
           </motion.div>
         )}
 
