@@ -9,7 +9,7 @@ import GalleryCategoryManager from "@/components/admin/GalleryCategoryManager";
 import RestaurantDetailManager from "@/components/admin/RestaurantDetailManager";
 import BackgroundLayout from "@/components/BackgroundLayout";
 
-type Tab = "comercios" | "transporte" | "experiencias" | "servicios_turisticos" | "galeria" | "comentarios" | "pagos";
+type Tab = "comercios" | "transporte" | "experiencias" | "servicios_turisticos" | "galeria" | "comentarios" | "pagos" | "notificaciones";
 
 const tabs: { key: Tab; label: string }[] = [
   { key: "comercios", label: "Comercio" },
@@ -19,6 +19,7 @@ const tabs: { key: Tab; label: string }[] = [
   { key: "galeria", label: "Galería" },
   { key: "comentarios", label: "Comentarios" },
   { key: "pagos", label: "💳 Pagos" },
+  { key: "notificaciones", label: "🔔 Notificaciones" },
 ];
 
 const comercioCategorias = [
