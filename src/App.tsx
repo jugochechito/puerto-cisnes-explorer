@@ -7,6 +7,7 @@ import HorizontalHome from "./pages/HorizontalHome";
 import Admin from "./pages/Admin";
 import Login from "./pages/Login";
 import Registro from "./pages/Registro";
+import CompletarPerfil from "./pages/CompletarPerfil";
 import MiNegocio from "./pages/MiNegocio";
 import Dashboard from "./pages/Dashboard";
 import MiTransporte from "./pages/MiTransporte";
@@ -38,6 +39,7 @@ function Layout() {
       <Route path="/membresia-resultado" element={<MembresiaResultado />} />
       <Route path="/login" element={<Login />} />
       <Route path="/registro" element={<Registro />} />
+      <Route path="/completar-perfil" element={<CompletarPerfil />} />
       <Route path="/dashboard" element={<Dashboard />} />
       <Route path="/mi-negocio" element={<MiNegocio />} />
       <Route path="/mi-transporte" element={<MiTransporte />} />

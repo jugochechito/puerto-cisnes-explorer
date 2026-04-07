@@ -5,10 +5,18 @@ import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
-import { ArrowLeft, CreditCard, LogOut, CheckCircle, XCircle, Rocket } from "lucide-react";
+import { ArrowLeft, CreditCard, LogOut, CheckCircle, XCircle, Rocket, MapPin, Camera, Phone, Star, Users } from "lucide-react";
 import type { Session } from "@supabase/supabase-js";
 
 const MONTO_MEMBRESIA = 5000;
+
+const BENEFICIOS = [
+  { icon: MapPin, text: "Tu negocio visible en el mapa y directorio de Puerto Cisnes" },
+  { icon: Camera, text: "Perfil completo con fotos, descripción y contacto directo" },
+  { icon: Phone, text: "Turistas pueden contactarte directamente por WhatsApp" },
+  { icon: Star, text: "Recibe reseñas y calificaciones de visitantes" },
+  { icon: Users, text: "Forma parte de la comunidad turística más importante de la zona" },
+];
 
 export default function Dashboard() {
   const navigate = useNavigate();
@@ -26,6 +34,16 @@ export default function Dashboard() {
     });
     return () => subscription.unsubscribe();
   }, []);
+
+  useEffect(() => {
+    if (!loading && session) {
+      // Check if profile is completed
+      supabase.from("perfiles" as any).select("id").eq("user_id", session.user.id).maybeSingle()
+        .then(({ data }) => {
+          if (!data) navigate("/completar-perfil");
+        });
+    }
+  }, [loading, session, navigate]);
 
   if (loading) return <div className="min-h-screen bg-background flex items-center justify-center text-muted-foreground">Cargando...</div>;
   if (!session) { navigate("/login"); return null; }
@@ -51,6 +69,16 @@ function DashboardView({ session }: { session: Session }) {
     },
   });
 
+  const { data: perfil } = useQuery({
+    queryKey: ["mi-perfil", userId],
+    queryFn: async () => {
+      const { data } = await (supabase.from("perfiles" as any).select("*") as any)
+        .eq("user_id", userId)
+        .maybeSingle();
+      return data;
+    },
+  });
+
   const handleLogout = async () => {
     await supabase.auth.signOut();
     navigate("/");
@@ -59,7 +87,7 @@ function DashboardView({ session }: { session: Session }) {
   const handlePagar = async () => {
     try {
       const { data, error } = await supabase.functions.invoke("crear-preferencia-mercadopago", {
-        body: { comercio_id: null, comercio_nombre: session.user.email, monto: MONTO_MEMBRESIA, user_id: userId, user_email: session.user.email },
+        body: { comercio_id: null, comercio_nombre: perfil?.nombre ? `${perfil.nombre} ${perfil.apellido}` : session.user.email, monto: MONTO_MEMBRESIA, user_id: userId, user_email: session.user.email },
       });
       if (error) throw error;
       if (data?.init_point) window.location.href = data.init_point;
@@ -89,7 +117,9 @@ function DashboardView({ session }: { session: Session }) {
 
         {/* Welcome */}
         <div className="mb-8">
-          <h1 className="text-3xl font-bold text-foreground mb-1">¡Bienvenido!</h1>
+          <h1 className="text-3xl font-bold text-foreground mb-1">
+            ¡Bienvenido{perfil?.nombre ? `, ${perfil.nombre}` : ""}!
+          </h1>
           <p className="text-muted-foreground">{session.user.email}</p>
         </div>
 
@@ -135,6 +165,59 @@ function DashboardView({ session }: { session: Session }) {
             </CardContent>
           )}
         </Card>
+
+        {/* What does it mean to be part of this? */}
+        {!hasActiveMembership && (
+          <Card className="mb-8">
+            <CardHeader>
+              <CardTitle className="text-xl flex items-center gap-2">
+                <Rocket className="w-5 h-5 text-primary" />
+                ¿Qué significa ser parte de Puerto Cisnes?
+              </CardTitle>
+            </CardHeader>
+            <CardContent>
+              <p className="text-muted-foreground mb-6">
+                Al unirte a nuestra plataforma, tu negocio o servicio tendrá presencia digital en el portal turístico más importante de Puerto Cisnes. 
+                Miles de turistas visitan nuestra página cada mes buscando dónde comer, dormir y qué actividades realizar.
+              </p>
+              <div className="space-y-4">
+                {BENEFICIOS.map((b, i) => (
+                  <div key={i} className="flex items-start gap-3">
+                    <div className="bg-primary/10 p-2 rounded-lg shrink-0">
+                      <b.icon className="w-5 h-5 text-primary" />
+                    </div>
+                    <p className="text-foreground text-sm pt-1">{b.text}</p>
+                  </div>
+                ))}
+              </div>
+            </CardContent>
+          </Card>
+        )}
+
+        {/* Beneficios turísticos */}
+        {!hasActiveMembership && (
+          <Card className="mb-8 border-primary/20 bg-primary/5">
+            <CardHeader>
+              <CardTitle className="text-lg">🏔️ Beneficios Turísticos</CardTitle>
+            </CardHeader>
+            <CardContent>
+              <ul className="space-y-2">
+                {[
+                  "Puerto Cisnes es la puerta de entrada al Parque Nacional Queulat y la famosa Carretera Austral",
+                  "Miles de turistas nacionales e internacionales visitan la zona cada temporada",
+                  "Nuestra plataforma conecta directamente a los viajeros con los servicios locales",
+                  "Aumenta tus reservas y ventas con presencia digital profesional",
+                  "Forma parte de la red de emprendedores turísticos de la Patagonia chilena",
+                ].map((item, i) => (
+                  <li key={i} className="flex items-start gap-2 text-sm text-foreground">
+                    <CheckCircle className="w-4 h-4 text-primary shrink-0 mt-0.5" />
+                    {item}
+                  </li>
+                ))}
+              </ul>
+            </CardContent>
+          </Card>
+        )}
 
         {/* Info for active members */}
         {hasActiveMembership && (

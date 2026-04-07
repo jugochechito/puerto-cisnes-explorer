@@ -2,14 +2,14 @@ import { useEffect, useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { useNavigate } from "react-router-dom";
 import { toast } from "sonner";
-import { LogOut, Plus, Trash2, ArrowLeft, Pencil, X } from "lucide-react";
+import { LogOut, Plus, Trash2, ArrowLeft, Pencil, X, Bell, Check } from "lucide-react";
 import { Link } from "react-router-dom";
 import type { Session } from "@supabase/supabase-js";
 import GalleryCategoryManager from "@/components/admin/GalleryCategoryManager";
 import RestaurantDetailManager from "@/components/admin/RestaurantDetailManager";
 import BackgroundLayout from "@/components/BackgroundLayout";
 
-type Tab = "comercios" | "transporte" | "experiencias" | "servicios_turisticos" | "galeria" | "comentarios" | "pagos";
+type Tab = "comercios" | "transporte" | "experiencias" | "servicios_turisticos" | "galeria" | "comentarios" | "pagos" | "notificaciones";
 
 const tabs: { key: Tab; label: string }[] = [
   { key: "comercios", label: "Comercio" },
@@ -19,6 +19,7 @@ const tabs: { key: Tab; label: string }[] = [
   { key: "galeria", label: "Galería" },
   { key: "comentarios", label: "Comentarios" },
   { key: "pagos", label: "💳 Pagos" },
+  { key: "notificaciones", label: "🔔 Notificaciones" },
 ];
 
 const comercioCategorias = [
@@ -69,7 +70,7 @@ export default function Admin() {
   }, [tab, catFilter, session]);
 
   const fetchItems = async () => {
-    if (tab === "galeria" || tab === "comentarios" || tab === "pagos") return;
+    if (tab === "galeria" || tab === "comentarios" || tab === "pagos" || tab === "notificaciones") return;
     let query = supabase.from(tab as any).select("*").order("created_at", { ascending: false });
     if (tab === "comercios" && catFilter !== "todos") {
       query = query.eq("categoria", catFilter);
@@ -138,13 +139,13 @@ export default function Admin() {
           </div>
         )}
 
-        {tab !== "galeria" && tab !== "comentarios" && tab !== "pagos" && (
+        {tab !== "galeria" && tab !== "comentarios" && tab !== "pagos" && tab !== "notificaciones" && (
           <button onClick={() => { setEditItem(null); setShowForm(!showForm); }} className="flex items-center gap-2 bg-primary text-primary-foreground px-4 py-2 rounded-lg text-sm font-medium mb-6 hover:opacity-90">
             <Plus className="w-4 h-4" /> Agregar
           </button>
         )}
 
-        {showForm && tab !== "galeria" && tab !== "comentarios" && tab !== "pagos" && (
+        {showForm && tab !== "galeria" && tab !== "comentarios" && tab !== "pagos" && tab !== "notificaciones" && (
           <AddForm
             tab={tab}
             editItem={editItem}
@@ -157,8 +158,9 @@ export default function Admin() {
         {tab === "galeria" && <GalleryCategoryManager />}
         {tab === "comentarios" && <CommentModerator />}
         {tab === "pagos" && <PaymentsManager />}
+        {tab === "notificaciones" && <NotificationsManager />}
 
-        {tab !== "galeria" && tab !== "comentarios" && tab !== "pagos" && (
+        {tab !== "galeria" && tab !== "comentarios" && tab !== "pagos" && tab !== "notificaciones" && (
           <div className="space-y-3 mt-4">
             {filteredItems.map((item) => (
               <div key={item.id} className="bg-card border border-border rounded-lg p-4">
@@ -546,6 +548,77 @@ function PaymentsManager() {
                 <span className={`px-2 py-1 rounded-full text-xs font-medium ${estadoColor[p.estado] || "bg-muted text-muted-foreground"}`}>
                   {p.estado}
                 </span>
+              </div>
+            </div>
+          ))}
+        </div>
+      )}
+    </div>
+  );
+}
+
+function NotificationsManager() {
+  const [notifs, setNotifs] = useState<any[]>([]);
+  const [loading, setLoading] = useState(true);
+
+  const fetchNotifs = async () => {
+    setLoading(true);
+    const { data } = await (supabase.from("notificaciones_admin" as any).select("*") as any)
+      .order("created_at", { ascending: false });
+    setNotifs(data || []);
+    setLoading(false);
+  };
+
+  useEffect(() => { fetchNotifs(); }, []);
+
+  const markRead = async (id: string) => {
+    await (supabase.from("notificaciones_admin" as any).update({ leida: true }) as any).eq("id", id);
+    fetchNotifs();
+  };
+
+  const markAllRead = async () => {
+    await (supabase.from("notificaciones_admin" as any).update({ leida: true }) as any).eq("leida", false);
+    fetchNotifs();
+  };
+
+  const unreadCount = notifs.filter((n: any) => !n.leida).length;
+
+  return (
+    <div>
+      <div className="flex items-center justify-between mb-4">
+        <p className="text-sm text-muted-foreground">
+          {unreadCount > 0 ? `${unreadCount} sin leer` : "Todo al día"}
+        </p>
+        {unreadCount > 0 && (
+          <button onClick={markAllRead} className="text-xs text-primary hover:underline">
+            Marcar todas como leídas
+          </button>
+        )}
+      </div>
+      {loading ? (
+        <p className="text-muted-foreground text-center py-8">Cargando...</p>
+      ) : notifs.length === 0 ? (
+        <p className="text-muted-foreground text-center py-8">Sin notificaciones</p>
+      ) : (
+        <div className="space-y-3">
+          {notifs.map((n: any) => (
+            <div key={n.id} className={`bg-card border rounded-lg p-4 ${!n.leida ? 'border-primary/50 bg-primary/5' : 'border-border'}`}>
+              <div className="flex items-start justify-between gap-3">
+                <div className="flex-1 min-w-0">
+                  <div className="flex items-center gap-2 mb-1">
+                    <Bell className={`w-4 h-4 ${!n.leida ? 'text-primary' : 'text-muted-foreground'}`} />
+                    <p className="font-medium text-sm">{n.titulo}</p>
+                  </div>
+                  <p className="text-sm text-muted-foreground">{n.mensaje}</p>
+                  <p className="text-xs text-muted-foreground mt-1">
+                    {new Date(n.created_at).toLocaleString("es-CL")}
+                  </p>
+                </div>
+                {!n.leida && (
+                  <button onClick={() => markRead(n.id)} className="p-1.5 bg-primary/10 rounded-md hover:bg-primary/20" title="Marcar como leída">
+                    <Check className="w-4 h-4 text-primary" />
+                  </button>
+                )}
               </div>
             </div>
           ))}
