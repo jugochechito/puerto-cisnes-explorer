@@ -139,7 +139,7 @@ export default function Admin() {
           </div>
         )}
 
-        {tab !== "galeria" && tab !== "comentarios" && tab !== "pagos" && (
+        {tab !== "galeria" && tab !== "comentarios" && tab !== "pagos" && tab !== "notificaciones" && (
           <button onClick={() => { setEditItem(null); setShowForm(!showForm); }} className="flex items-center gap-2 bg-primary text-primary-foreground px-4 py-2 rounded-lg text-sm font-medium mb-6 hover:opacity-90">
             <Plus className="w-4 h-4" /> Agregar
           </button>
