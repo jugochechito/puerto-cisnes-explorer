@@ -556,3 +556,74 @@ function PaymentsManager() {
     </div>
   );
 }
+
+function NotificationsManager() {
+  const [notifs, setNotifs] = useState<any[]>([]);
+  const [loading, setLoading] = useState(true);
+
+  const fetchNotifs = async () => {
+    setLoading(true);
+    const { data } = await (supabase.from("notificaciones_admin" as any).select("*") as any)
+      .order("created_at", { ascending: false });
+    setNotifs(data || []);
+    setLoading(false);
+  };
+
+  useEffect(() => { fetchNotifs(); }, []);
+
+  const markRead = async (id: string) => {
+    await (supabase.from("notificaciones_admin" as any).update({ leida: true }) as any).eq("id", id);
+    fetchNotifs();
+  };
+
+  const markAllRead = async () => {
+    await (supabase.from("notificaciones_admin" as any).update({ leida: true }) as any).eq("leida", false);
+    fetchNotifs();
+  };
+
+  const unreadCount = notifs.filter((n: any) => !n.leida).length;
+
+  return (
+    <div>
+      <div className="flex items-center justify-between mb-4">
+        <p className="text-sm text-muted-foreground">
+          {unreadCount > 0 ? `${unreadCount} sin leer` : "Todo al día"}
+        </p>
+        {unreadCount > 0 && (
+          <button onClick={markAllRead} className="text-xs text-primary hover:underline">
+            Marcar todas como leídas
+          </button>
+        )}
+      </div>
+      {loading ? (
+        <p className="text-muted-foreground text-center py-8">Cargando...</p>
+      ) : notifs.length === 0 ? (
+        <p className="text-muted-foreground text-center py-8">Sin notificaciones</p>
+      ) : (
+        <div className="space-y-3">
+          {notifs.map((n: any) => (
+            <div key={n.id} className={`bg-card border rounded-lg p-4 ${!n.leida ? 'border-primary/50 bg-primary/5' : 'border-border'}`}>
+              <div className="flex items-start justify-between gap-3">
+                <div className="flex-1 min-w-0">
+                  <div className="flex items-center gap-2 mb-1">
+                    <Bell className={`w-4 h-4 ${!n.leida ? 'text-primary' : 'text-muted-foreground'}`} />
+                    <p className="font-medium text-sm">{n.titulo}</p>
+                  </div>
+                  <p className="text-sm text-muted-foreground">{n.mensaje}</p>
+                  <p className="text-xs text-muted-foreground mt-1">
+                    {new Date(n.created_at).toLocaleString("es-CL")}
+                  </p>
+                </div>
+                {!n.leida && (
+                  <button onClick={() => markRead(n.id)} className="p-1.5 bg-primary/10 rounded-md hover:bg-primary/20" title="Marcar como leída">
+                    <Check className="w-4 h-4 text-primary" />
+                  </button>
+                )}
+              </div>
+            </div>
+          ))}
+        </div>
+      )}
+    </div>
+  );
+}
