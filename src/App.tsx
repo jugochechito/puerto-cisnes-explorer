@@ -39,6 +39,7 @@ function Layout() {
       <Route path="/membresia-resultado" element={<MembresiaResultado />} />
       <Route path="/login" element={<Login />} />
       <Route path="/registro" element={<Registro />} />
+      <Route path="/completar-perfil" element={<CompletarPerfil />} />
       <Route path="/dashboard" element={<Dashboard />} />
       <Route path="/mi-negocio" element={<MiNegocio />} />
       <Route path="/mi-transporte" element={<MiTransporte />} />
