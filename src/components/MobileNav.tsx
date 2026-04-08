@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Menu, X, Mountain, LogIn } from "lucide-react";
+import { Menu, X, Mountain } from "lucide-react";
 import { motion, AnimatePresence } from "framer-motion";
 
 const links = [
@@ -14,10 +14,9 @@ const links = [
 
 interface MobileNavProps {
   onNavigate: (id: string) => void;
-  onLoginClick: () => void;
 }
 
-export default function MobileNav({ onNavigate, onLoginClick }: MobileNavProps) {
+export default function MobileNav({ onNavigate }: MobileNavProps) {
   const [open, setOpen] = useState(false);
 
   return (
@@ -31,18 +30,9 @@ export default function MobileNav({ onNavigate, onLoginClick }: MobileNavProps) 
           Puerto Cisnes
         </button>
 
-        <div className="flex items-center gap-2">
-          <button
-            onClick={onLoginClick}
-            className="p-2 text-muted-foreground hover:text-primary transition-colors"
-            title="Admin"
-          >
-            <LogIn className="w-5 h-5" />
-          </button>
-          <button className="text-foreground p-1" onClick={() => setOpen(!open)}>
-            {open ? <X className="w-6 h-6" /> : <Menu className="w-6 h-6" />}
-          </button>
-        </div>
+        <button className="text-foreground p-1" onClick={() => setOpen(!open)}>
+          {open ? <X className="w-6 h-6" /> : <Menu className="w-6 h-6" />}
+        </button>
       </div>
 
       <AnimatePresence>
