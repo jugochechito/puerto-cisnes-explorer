@@ -171,7 +171,7 @@ export default function HorizontalHome() {
     const el = containerRef.current;
     if (!el) return;
     const onWheel = (e: WheelEvent) => {
-      if (detailOpen || showUpload || showLogin) return;
+      if (detailOpen || showUpload) return;
       e.preventDefault();
       if (isScrolling.current) return;
       const delta = Math.abs(e.deltaY) > Math.abs(e.deltaX) ? e.deltaY : e.deltaX;
@@ -187,18 +187,18 @@ export default function HorizontalHome() {
     };
     el.addEventListener("wheel", onWheel, { passive: false });
     return () => el.removeEventListener("wheel", onWheel);
-  }, [scrollToSection, detailOpen, showUpload, showLogin, isMobile]);
+  }, [scrollToSection, detailOpen, showUpload, isMobile]);
 
   useEffect(() => {
     if (isMobile) return;
     const onKey = (e: KeyboardEvent) => {
-      if (detailOpen || showUpload || showLogin) return;
+      if (detailOpen || showUpload) return;
       if (e.key === "ArrowRight" && activeIdx < SECTIONS.length - 1) scrollToSection(SECTIONS[activeIdx + 1]);
       if (e.key === "ArrowLeft" && activeIdx > 0) scrollToSection(SECTIONS[activeIdx - 1]);
     };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
-  }, [activeIdx, scrollToSection, detailOpen, showUpload, showLogin, isMobile]);
+  }, [activeIdx, scrollToSection, detailOpen, showUpload, isMobile]);
 
   const openServiceCategory = async (filter: string, title: string) => {
     setDetailTitle(title);
@@ -474,13 +474,19 @@ export default function HorizontalHome() {
           </motion.button>
         ))}
       </div>
-      <motion.div initial={{ opacity: 0, y: 20 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true }} transition={{ delay: 0.5 }} className="mt-8">
+      <motion.div initial={{ opacity: 0, y: 20 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true }} transition={{ delay: 0.5 }} className="mt-8 flex flex-col sm:flex-row items-center gap-3">
         <button
           onClick={() => navigate("/registro")}
           className="flex items-center gap-2 bg-primary text-primary-foreground px-6 py-3 rounded-lg font-semibold hover:opacity-90 transition-opacity text-sm md:text-base"
         >
           <Rocket className="w-5 h-5" />
           Quiero ser parte de este proyecto
+        </button>
+        <button
+          onClick={() => navigate("/login")}
+          className="flex items-center gap-2 border border-border bg-card/50 text-foreground px-6 py-3 rounded-lg font-semibold hover:border-primary/50 transition-colors text-sm md:text-base"
+        >
+          Iniciar sesión
         </button>
       </motion.div>
       <p className="text-xs text-muted-foreground mt-10">© 2026 Puerto Cisnes Turismo. Todos los derechos reservados.</p>
@@ -497,9 +503,9 @@ export default function HorizontalHome() {
 
       {/* Navigation */}
       {isMobile ? (
-      <MobileNav onNavigate={scrollToSection} onLoginClick={handleAdminClick} />
+      <MobileNav onNavigate={scrollToSection} />
       ) : (
-        <SideNav activeSection={SECTIONS[activeIdx]} onNavigate={scrollToSection} onLoginClick={handleAdminClick} />
+        <SideNav activeSection={SECTIONS[activeIdx]} onNavigate={scrollToSection} />
       )}
 
       {/* Content */}
@@ -557,43 +563,6 @@ export default function HorizontalHome() {
         </div>
       )}
 
-      {/* Login Modal */}
-      <AnimatePresence>
-        {showLogin && (
-          <motion.div
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            exit={{ opacity: 0 }}
-            className="fixed inset-0 z-[60] bg-background/80 backdrop-blur-sm flex items-center justify-center p-4"
-            onClick={() => setShowLogin(false)}
-          >
-            <motion.div
-              initial={{ scale: 0.95, opacity: 0 }}
-              animate={{ scale: 1, opacity: 1 }}
-              exit={{ scale: 0.95, opacity: 0 }}
-              className="bg-card border border-border rounded-xl p-8 w-full max-w-sm"
-              onClick={(e) => e.stopPropagation()}
-            >
-              <div className="flex items-center justify-center mb-6">
-                <div className="bg-primary/10 p-3 rounded-full">
-                  <Lock className="w-6 h-6 text-primary" />
-                </div>
-              </div>
-              <h3 className="font-heading text-2xl font-bold text-center mb-6 text-foreground">Administración</h3>
-              <form onSubmit={handleLogin} className="space-y-4">
-                <input type="email" placeholder="Email" value={loginEmail} onChange={(e) => setLoginEmail(e.target.value)}
-                  className="w-full px-3 py-2 rounded-md border border-input bg-background text-foreground text-sm" required />
-                <input type="password" placeholder="Contraseña" value={loginPassword} onChange={(e) => setLoginPassword(e.target.value)}
-                  className="w-full px-3 py-2 rounded-md border border-input bg-background text-foreground text-sm" required />
-                <button type="submit" disabled={loginLoading}
-                  className="w-full bg-primary text-primary-foreground py-2 rounded-md font-medium text-sm hover:opacity-90 disabled:opacity-50">
-                  {loginLoading ? "Ingresando..." : "Ingresar"}
-                </button>
-              </form>
-            </motion.div>
-          </motion.div>
-        )}
-      </AnimatePresence>
     </div>
   );
 }
