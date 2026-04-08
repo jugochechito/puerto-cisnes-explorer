@@ -13,11 +13,12 @@ export default function Login() {
   const handleLogin = async (e: React.FormEvent) => {
     e.preventDefault();
     setLoading(true);
-    const { error } = await supabase.auth.signInWithPassword({ email, password });
+    const { data, error } = await supabase.auth.signInWithPassword({ email, password });
     if (error) {
       toast.error("Credenciales inválidas");
     } else {
-      navigate("/dashboard");
+      const isAdmin = data.user?.email === "admin@puertocisnes.cl";
+      navigate(isAdmin ? "/admin" : "/dashboard");
     }
     setLoading(false);
   };
