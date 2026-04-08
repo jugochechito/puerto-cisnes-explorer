@@ -132,35 +132,7 @@ export default function HorizontalHome() {
   const [detailItems, setDetailItems] = useState<any[]>([]);
   const [detailLoading, setDetailLoading] = useState(false);
 
-  // Login modal state
-  const [showLogin, setShowLogin] = useState(false);
-  const [loginEmail, setLoginEmail] = useState("");
-  const [loginPassword, setLoginPassword] = useState("");
-  const [loginLoading, setLoginLoading] = useState(false);
-
-  const handleAdminClick = useCallback(async () => {
-    const { data: { session: s } } = await supabase.auth.getSession();
-    if (s) {
-      navigate("/admin");
-    } else {
-      setShowLogin(true);
-    }
-  }, [navigate]);
-
-  const handleLogin = async (e: React.FormEvent) => {
-    e.preventDefault();
-    setLoginLoading(true);
-    const { error } = await supabase.auth.signInWithPassword({ email: loginEmail, password: loginPassword });
-    if (error) toast.error("Credenciales inválidas");
-    else {
-      toast.success("Sesión iniciada");
-      setShowLogin(false);
-      setLoginEmail("");
-      setLoginPassword("");
-      navigate("/admin");
-    }
-    setLoginLoading(false);
-  };
+  
 
   useEffect(() => {
     supabase.from("galeria_categorias").select("*").order("orden", { ascending: true })
