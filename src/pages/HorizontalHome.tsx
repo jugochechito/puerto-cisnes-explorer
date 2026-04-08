@@ -3,9 +3,9 @@ import { useNavigate } from "react-router-dom";
 import { motion, AnimatePresence } from "framer-motion";
 import {
   UtensilsCrossed, Home as HomeIcon, ShoppingCart,
-  Truck, Anchor, TreePine, Fish, Ship,
+  Truck, Anchor,
   Instagram, Facebook, Youtube, Users, Send, Shield, Globe,
-  ChevronLeft, ChevronRight, Upload, X, Camera, Phone, MessageCircle, ArrowLeft, Lock, Rocket,
+  ChevronLeft, ChevronRight, Upload, X, Phone, MessageCircle, Rocket,
 } from "lucide-react";
 import SideNav from "@/components/SideNav";
 import MobileNav from "@/components/MobileNav";
