@@ -5,7 +5,8 @@ import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { ArrowLeft, LogOut, Save, Plus, Edit, Bus } from "lucide-react";
+import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle, AlertDialogTrigger } from "@/components/ui/alert-dialog";
+import { ArrowLeft, LogOut, Save, Plus, Edit, Bus, Trash2 } from "lucide-react";
 import type { Session } from "@supabase/supabase-js";
 
 export default function MiTransporte() {
@@ -71,7 +72,7 @@ function TransporteContent({ session }: { session: Session }) {
         {!transporte ? (
           <CreateTransporteForm userId={userId} onCreated={() => queryClient.invalidateQueries({ queryKey: ["mi-transporte"] })} />
         ) : (
-          <EditTransporteForm transporte={transporte} onUpdated={() => queryClient.invalidateQueries({ queryKey: ["mi-transporte"] })} />
+          <EditTransporteForm transporte={transporte} onUpdated={() => queryClient.invalidateQueries({ queryKey: ["mi-transporte"] })} onDeleted={() => { queryClient.invalidateQueries({ queryKey: ["mi-transporte"] }); navigate("/dashboard"); }} />
         )}
       </div>
     </div>
@@ -126,7 +127,7 @@ function CreateTransporteForm({ userId, onCreated }: { userId: string; onCreated
   );
 }
 
-function EditTransporteForm({ transporte, onUpdated }: { transporte: any; onUpdated: () => void }) {
+function EditTransporteForm({ transporte, onUpdated, onDeleted }: { transporte: any; onUpdated: () => void; onDeleted: () => void }) {
   const [form, setForm] = useState({
     nombre: transporte.nombre || "",
     descripcion: transporte.descripcion || "",
@@ -187,6 +188,25 @@ function EditTransporteForm({ transporte, onUpdated }: { transporte: any; onUpda
         <Button onClick={handleSave} disabled={saving} className="w-full">
           <Save className="w-4 h-4 mr-2" /> {saving ? "Guardando..." : "Guardar Cambios"}
         </Button>
+        <AlertDialog>
+          <AlertDialogTrigger asChild>
+            <Button variant="destructive" className="w-full"><Trash2 className="w-4 h-4 mr-2" /> Eliminar mi servicio</Button>
+          </AlertDialogTrigger>
+          <AlertDialogContent>
+            <AlertDialogHeader>
+              <AlertDialogTitle>¿Eliminar tu servicio de transporte?</AlertDialogTitle>
+              <AlertDialogDescription>Esta acción no se puede deshacer. Se eliminará "{transporte.nombre}" permanentemente.</AlertDialogDescription>
+            </AlertDialogHeader>
+            <AlertDialogFooter>
+              <AlertDialogCancel>Cancelar</AlertDialogCancel>
+              <AlertDialogAction onClick={async () => {
+                const { error } = await supabase.from("transporte").delete().eq("id", transporte.id);
+                if (error) toast.error("Error: " + error.message);
+                else { toast.success("Servicio eliminado"); onDeleted(); }
+              }}>Eliminar</AlertDialogAction>
+            </AlertDialogFooter>
+          </AlertDialogContent>
+        </AlertDialog>
       </CardContent>
     </Card>
   );

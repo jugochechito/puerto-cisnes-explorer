@@ -1,11 +1,12 @@
 import { useState, useEffect } from "react";
 import { useNavigate, Link } from "react-router-dom";
-import { useQuery } from "@tanstack/react-query";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
-import { ArrowLeft, CreditCard, LogOut, CheckCircle, XCircle, Rocket, MapPin, Camera, Phone, Star, Users } from "lucide-react";
+import { ArrowLeft, CreditCard, LogOut, CheckCircle, XCircle, Rocket, MapPin, Camera, Phone, Star, Users, Store, Bus, Compass, Edit, Trash2 } from "lucide-react";
+import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle, AlertDialogTrigger } from "@/components/ui/alert-dialog";
 import type { Session } from "@supabase/supabase-js";
 
 const MONTO_MEMBRESIA = 7500;
@@ -49,6 +50,108 @@ export default function Dashboard() {
   if (!session) { navigate("/login"); return null; }
 
   return <DashboardView session={session} />;
+}
+
+function ActiveMemberServicePanel({ userId }: { userId: string }) {
+  const navigate = useNavigate();
+  const queryClient = useQueryClient();
+
+  const { data: existingService, isLoading } = useQuery({
+    queryKey: ["user-existing-service", userId],
+    queryFn: async () => {
+      const [{ data: comercio }, { data: transporte }, { data: servicio }] = await Promise.all([
+        (supabase.from("comercios").select("id, nombre, categoria") as any).eq("user_id", userId).maybeSingle(),
+        (supabase.from("transporte").select("id, nombre") as any).eq("user_id", userId).maybeSingle(),
+        (supabase.from("servicios_turisticos").select("id, nombre, tipo_servicio") as any).eq("user_id", userId).maybeSingle(),
+      ]);
+      if (comercio) return { type: "comercio" as const, ...comercio };
+      if (transporte) return { type: "transporte" as const, ...transporte };
+      if (servicio) return { type: "servicio" as const, ...servicio };
+      return null;
+    },
+  });
+
+  const handleDelete = async () => {
+    if (!existingService) return;
+    const table = existingService.type === "comercio" ? "comercios" : existingService.type === "transporte" ? "transporte" : "servicios_turisticos";
+    const { error } = await supabase.from(table).delete().eq("id", existingService.id);
+    if (error) toast.error("Error al eliminar: " + error.message);
+    else {
+      toast.success("Servicio eliminado");
+      queryClient.invalidateQueries({ queryKey: ["user-existing-service"] });
+    }
+  };
+
+  if (isLoading) return <Card><CardContent className="pt-6 text-center text-muted-foreground">Cargando...</CardContent></Card>;
+
+  if (!existingService) {
+    const options = [
+      { type: "comercio", label: "Comercio", desc: "Restaurante, hospedaje, tienda...", icon: Store, path: "/mi-negocio" },
+      { type: "transporte", label: "Transporte", desc: "Servicio de transporte terrestre o marítimo", icon: Bus, path: "/mi-transporte" },
+      { type: "servicio", label: "Servicio Turístico", desc: "Tours, kayak, cabalgatas...", icon: Compass, path: "/mi-servicio-turistico" },
+    ];
+    return (
+      <Card>
+        <CardHeader>
+          <CardTitle>Crea tu servicio</CardTitle>
+          <CardDescription>Elige el tipo de servicio que deseas ofrecer. Solo puedes tener uno activo.</CardDescription>
+        </CardHeader>
+        <CardContent className="grid gap-3">
+          {options.map((o) => (
+            <button key={o.type} onClick={() => navigate(o.path)}
+              className="flex items-center gap-4 p-4 rounded-lg border border-border hover:border-primary hover:bg-primary/5 transition-colors text-left">
+              <div className="bg-primary/10 p-3 rounded-lg"><o.icon className="w-6 h-6 text-primary" /></div>
+              <div>
+                <p className="font-medium text-foreground">{o.label}</p>
+                <p className="text-sm text-muted-foreground">{o.desc}</p>
+              </div>
+            </button>
+          ))}
+        </CardContent>
+      </Card>
+    );
+  }
+
+  const editPath = existingService.type === "comercio" ? "/mi-negocio" : existingService.type === "transporte" ? "/mi-transporte" : "/mi-servicio-turistico";
+  const typeLabel = existingService.type === "comercio" ? "Comercio" : existingService.type === "transporte" ? "Transporte" : "Servicio Turístico";
+
+  return (
+    <Card>
+      <CardHeader>
+        <CardTitle className="flex items-center gap-2">
+          <CheckCircle className="w-5 h-5 text-accent" /> Tu Servicio
+        </CardTitle>
+      </CardHeader>
+      <CardContent>
+        <div className="flex items-center justify-between">
+          <div>
+            <p className="font-semibold text-foreground text-lg">{existingService.nombre}</p>
+            <p className="text-sm text-muted-foreground">{typeLabel}</p>
+          </div>
+          <div className="flex gap-2">
+            <Button variant="outline" size="sm" onClick={() => navigate(editPath)}>
+              <Edit className="w-4 h-4 mr-1" /> Editar
+            </Button>
+            <AlertDialog>
+              <AlertDialogTrigger asChild>
+                <Button variant="destructive" size="sm"><Trash2 className="w-4 h-4" /></Button>
+              </AlertDialogTrigger>
+              <AlertDialogContent>
+                <AlertDialogHeader>
+                  <AlertDialogTitle>¿Eliminar tu servicio?</AlertDialogTitle>
+                  <AlertDialogDescription>Esta acción no se puede deshacer. Se eliminará "{existingService.nombre}" permanentemente.</AlertDialogDescription>
+                </AlertDialogHeader>
+                <AlertDialogFooter>
+                  <AlertDialogCancel>Cancelar</AlertDialogCancel>
+                  <AlertDialogAction onClick={handleDelete}>Eliminar</AlertDialogAction>
+                </AlertDialogFooter>
+              </AlertDialogContent>
+            </AlertDialog>
+          </div>
+        </div>
+      </CardContent>
+    </Card>
+  );
 }
 
 function DashboardView({ session }: { session: Session }) {
@@ -219,20 +322,9 @@ function DashboardView({ session }: { session: Session }) {
           </Card>
         )}
 
-        {/* Info for active members */}
+        {/* Service management for active members */}
         {hasActiveMembership && (
-          <Card>
-            <CardContent className="pt-6">
-              <div className="text-center py-4">
-                <CheckCircle className="w-12 h-12 text-accent mx-auto mb-3" />
-                <h2 className="text-xl font-semibold text-foreground mb-2">¡Tu membresía está activa!</h2>
-                <p className="text-muted-foreground">
-                  Nuestro equipo se encargará de crear y gestionar tu espacio en el directorio. 
-                  Si necesitas hacer cambios, contáctanos por WhatsApp.
-                </p>
-              </div>
-            </CardContent>
-          </Card>
+          <ActiveMemberServicePanel userId={userId} />
         )}
 
         {/* CTA if no membership */}
