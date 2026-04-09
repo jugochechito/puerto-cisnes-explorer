@@ -6,7 +6,8 @@ import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { ArrowLeft, LogOut, Save, Plus, Edit, MapPin } from "lucide-react";
+import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle, AlertDialogTrigger } from "@/components/ui/alert-dialog";
+import { ArrowLeft, LogOut, Save, Plus, Edit, MapPin, Trash2 } from "lucide-react";
 import type { Session } from "@supabase/supabase-js";
 
 const TIPOS_SERVICIO = [
@@ -82,7 +83,7 @@ function ServicioContent({ session }: { session: Session }) {
         {!servicio ? (
           <CreateServicioForm userId={userId} onCreated={() => queryClient.invalidateQueries({ queryKey: ["mi-servicio-turistico"] })} />
         ) : (
-          <EditServicioForm servicio={servicio} onUpdated={() => queryClient.invalidateQueries({ queryKey: ["mi-servicio-turistico"] })} />
+          <EditServicioForm servicio={servicio} onUpdated={() => queryClient.invalidateQueries({ queryKey: ["mi-servicio-turistico"] })} onDeleted={() => { queryClient.invalidateQueries({ queryKey: ["mi-servicio-turistico"] }); navigate("/dashboard"); }} />
         )}
       </div>
     </div>
@@ -156,7 +157,7 @@ function CreateServicioForm({ userId, onCreated }: { userId: string; onCreated: 
   );
 }
 
-function EditServicioForm({ servicio, onUpdated }: { servicio: any; onUpdated: () => void }) {
+function EditServicioForm({ servicio, onUpdated, onDeleted }: { servicio: any; onUpdated: () => void; onDeleted: () => void }) {
   const [form, setForm] = useState({
     nombre: servicio.nombre || "",
     descripcion: servicio.descripcion || "",
@@ -239,6 +240,25 @@ function EditServicioForm({ servicio, onUpdated }: { servicio: any; onUpdated: (
         <Button onClick={handleSave} disabled={saving} className="w-full">
           <Save className="w-4 h-4 mr-2" /> {saving ? "Guardando..." : "Guardar Cambios"}
         </Button>
+        <AlertDialog>
+          <AlertDialogTrigger asChild>
+            <Button variant="destructive" className="w-full"><Trash2 className="w-4 h-4 mr-2" /> Eliminar mi servicio</Button>
+          </AlertDialogTrigger>
+          <AlertDialogContent>
+            <AlertDialogHeader>
+              <AlertDialogTitle>¿Eliminar tu servicio turístico?</AlertDialogTitle>
+              <AlertDialogDescription>Esta acción no se puede deshacer. Se eliminará "{servicio.nombre}" permanentemente.</AlertDialogDescription>
+            </AlertDialogHeader>
+            <AlertDialogFooter>
+              <AlertDialogCancel>Cancelar</AlertDialogCancel>
+              <AlertDialogAction onClick={async () => {
+                const { error } = await supabase.from("servicios_turisticos").delete().eq("id", servicio.id);
+                if (error) toast.error("Error: " + error.message);
+                else { toast.success("Servicio eliminado"); onDeleted(); }
+              }}>Eliminar</AlertDialogAction>
+            </AlertDialogFooter>
+          </AlertDialogContent>
+        </AlertDialog>
       </CardContent>
     </Card>
   );

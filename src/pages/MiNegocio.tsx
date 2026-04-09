@@ -7,6 +7,7 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import MultiImageUploader from "@/components/MultiImageUploader";
+import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle, AlertDialogTrigger } from "@/components/ui/alert-dialog";
 import {
   ArrowLeft, Store, CreditCard, LogOut, Save, Plus, Trash2, ImagePlus,
   CheckCircle, XCircle, Clock, Edit
@@ -178,7 +179,7 @@ function DashboardContent({ session }: { session: Session }) {
         ) : !comercio ? (
           <CreateComercioForm userId={userId} onCreated={() => queryClient.invalidateQueries({ queryKey: ["mi-comercio"] })} />
         ) : (
-          <EditComercioForm comercio={comercio} onUpdated={() => queryClient.invalidateQueries({ queryKey: ["mi-comercio"] })} />
+          <EditComercioForm comercio={comercio} onUpdated={() => queryClient.invalidateQueries({ queryKey: ["mi-comercio"] })} onDeleted={() => { queryClient.invalidateQueries({ queryKey: ["mi-comercio"] }); navigate("/dashboard"); }} />
         )}
       </div>
     </div>
@@ -283,7 +284,7 @@ function CreateComercioForm({ userId, onCreated }: { userId: string; onCreated: 
   );
 }
 
-function EditComercioForm({ comercio, onUpdated }: { comercio: any; onUpdated: () => void }) {
+function EditComercioForm({ comercio, onUpdated, onDeleted }: { comercio: any; onUpdated: () => void; onDeleted: () => void }) {
   const [form, setForm] = useState({
     nombre: comercio.nombre || "",
     categoria: comercio.categoria || "",
@@ -464,6 +465,25 @@ function EditComercioForm({ comercio, onUpdated }: { comercio: any; onUpdated: (
           <Button onClick={handleSave} disabled={saving} className="w-full">
             <Save className="w-4 h-4 mr-2" /> {saving ? "Guardando..." : "Guardar Cambios"}
           </Button>
+          <AlertDialog>
+            <AlertDialogTrigger asChild>
+              <Button variant="destructive" className="w-full"><Trash2 className="w-4 h-4 mr-2" /> Eliminar mi servicio</Button>
+            </AlertDialogTrigger>
+            <AlertDialogContent>
+              <AlertDialogHeader>
+                <AlertDialogTitle>¿Eliminar tu establecimiento?</AlertDialogTitle>
+                <AlertDialogDescription>Esta acción no se puede deshacer. Se eliminará "{comercio.nombre}" y todo su contenido asociado.</AlertDialogDescription>
+              </AlertDialogHeader>
+              <AlertDialogFooter>
+                <AlertDialogCancel>Cancelar</AlertDialogCancel>
+                <AlertDialogAction onClick={async () => {
+                  const { error } = await supabase.from("comercios").delete().eq("id", comercio.id);
+                  if (error) toast.error("Error: " + error.message);
+                  else { toast.success("Establecimiento eliminado"); onDeleted(); }
+                }}>Eliminar</AlertDialogAction>
+              </AlertDialogFooter>
+            </AlertDialogContent>
+          </AlertDialog>
         </CardContent>
       </Card>
 
