@@ -14,7 +14,7 @@ import {
 } from "lucide-react";
 import type { Session } from "@supabase/supabase-js";
 
-const MONTO_MEMBRESIA = 5000;
+const MONTO_MEMBRESIA = 50;
 const CATEGORIAS = [
   { value: "restaurante", label: "Restaurante" },
   { value: "hospedaje", label: "Hospedaje" },
