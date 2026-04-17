@@ -7,9 +7,10 @@ import { Link } from "react-router-dom";
 import type { Session } from "@supabase/supabase-js";
 import GalleryCategoryManager from "@/components/admin/GalleryCategoryManager";
 import RestaurantDetailManager from "@/components/admin/RestaurantDetailManager";
+import UsersManager from "@/components/admin/UsersManager";
 import BackgroundLayout from "@/components/BackgroundLayout";
 
-type Tab = "comercios" | "transporte" | "experiencias" | "servicios_turisticos" | "galeria" | "comentarios" | "pagos" | "notificaciones";
+type Tab = "comercios" | "transporte" | "experiencias" | "servicios_turisticos" | "galeria" | "comentarios" | "pagos" | "notificaciones" | "usuarios";
 
 const tabs: { key: Tab; label: string }[] = [
   { key: "comercios", label: "Comercio" },
