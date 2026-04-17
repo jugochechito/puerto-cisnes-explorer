@@ -21,6 +21,7 @@ const tabs: { key: Tab; label: string }[] = [
   { key: "comentarios", label: "Comentarios" },
   { key: "pagos", label: "💳 Pagos" },
   { key: "notificaciones", label: "🔔 Notificaciones" },
+  { key: "usuarios", label: "👥 Usuarios" },
 ];
 
 const comercioCategorias = [
