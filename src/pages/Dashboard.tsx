@@ -269,7 +269,8 @@ function DashboardView({ session }: { session: Session }) {
           )}
         </Card>
 
-        {/* What does it mean to be part of this? */}
+        {/* Payment details for active members */}
+        {hasActiveMembership && <PaymentDetailsCard membresia={membresia} />}
         {!hasActiveMembership && (
           <Card className="mb-8">
             <CardHeader>
