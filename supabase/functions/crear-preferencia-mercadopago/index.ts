@@ -25,6 +25,9 @@ Deno.serve(async (req) => {
       )
     }
 
+    const supabaseUrl = Deno.env.get('SUPABASE_URL')!
+    const supabaseKey = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!
+
     // Create MercadoPago preapproval (recurring subscription)
     const preapprovalRes = await fetch('https://api.mercadopago.com/preapproval', {
       method: 'POST',
@@ -42,6 +45,7 @@ Deno.serve(async (req) => {
         },
         payer_email: user_email || '',
         back_url: 'https://puertocisnes.cl/membresia-resultado?status=approved',
+        notification_url: `${supabaseUrl}/functions/v1/mercadopago-webhook`,
         external_reference: user_id || comercio_id,
         status: 'pending',
       }),
@@ -57,8 +61,6 @@ Deno.serve(async (req) => {
     console.log('Preapproval created:', preapprovalData.id, 'status:', preapprovalData.status)
 
     // Save membership record in DB
-    const supabaseUrl = Deno.env.get('SUPABASE_URL')!
-    const supabaseKey = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!
     const supabase = createClient(supabaseUrl, supabaseKey)
 
     await supabase.from('membresias').insert({
