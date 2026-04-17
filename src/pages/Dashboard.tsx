@@ -154,6 +154,69 @@ function ActiveMemberServicePanel({ userId }: { userId: string }) {
   );
 }
 
+function PaymentDetailsCard({ membresia }: { membresia: any }) {
+  const fechaInicio = membresia.fecha_inicio ? new Date(membresia.fecha_inicio) : null;
+  const fechaFin = membresia.fecha_fin ? new Date(membresia.fecha_fin) : null;
+  const hoy = new Date();
+  const diasRestantes = fechaFin ? Math.ceil((fechaFin.getTime() - hoy.getTime()) / (1000 * 60 * 60 * 24)) : 0;
+  const fmt = (d: Date | null) => d ? d.toLocaleDateString("es-CL", { day: "numeric", month: "long", year: "numeric" }) : "—";
+  const labelProximo = membresia.auto_recurrente ? "Próximo cobro automático" : "Vence el";
+
+  return (
+    <Card className="mb-8">
+      <CardHeader>
+        <CardTitle className="flex items-center gap-2 text-lg">
+          <CreditCard className="w-5 h-5 text-primary" /> Detalles de tu pago
+        </CardTitle>
+        <CardDescription>Información sobre tu membresía actual</CardDescription>
+      </CardHeader>
+      <CardContent className="grid sm:grid-cols-2 gap-4">
+        <div className="flex items-start gap-3 p-3 rounded-lg bg-muted/40">
+          <DollarSign className="w-5 h-5 text-accent shrink-0 mt-0.5" />
+          <div>
+            <p className="text-xs text-muted-foreground">Monto</p>
+            <p className="font-semibold text-foreground">${Number(membresia.monto).toLocaleString("es-CL")} CLP / mes</p>
+          </div>
+        </div>
+        <div className="flex items-start gap-3 p-3 rounded-lg bg-muted/40">
+          <RefreshCw className="w-5 h-5 text-accent shrink-0 mt-0.5" />
+          <div>
+            <p className="text-xs text-muted-foreground">Modalidad</p>
+            <p className="font-semibold text-foreground">{membresia.auto_recurrente ? "Suscripción recurrente" : "Pago único mensual"}</p>
+          </div>
+        </div>
+        <div className="flex items-start gap-3 p-3 rounded-lg bg-muted/40">
+          <Calendar className="w-5 h-5 text-accent shrink-0 mt-0.5" />
+          <div>
+            <p className="text-xs text-muted-foreground">Inicio del período</p>
+            <p className="font-semibold text-foreground">{fmt(fechaInicio)}</p>
+          </div>
+        </div>
+        <div className="flex items-start gap-3 p-3 rounded-lg bg-primary/5 border border-primary/20">
+          <Calendar className="w-5 h-5 text-primary shrink-0 mt-0.5" />
+          <div>
+            <p className="text-xs text-muted-foreground">{labelProximo}</p>
+            <p className="font-semibold text-foreground">{fmt(fechaFin)}</p>
+            {diasRestantes > 0 && (
+              <p className="text-xs text-muted-foreground mt-0.5">En {diasRestantes} {diasRestantes === 1 ? "día" : "días"}</p>
+            )}
+          </div>
+        </div>
+        <div className="sm:col-span-2 flex items-center gap-2 text-sm">
+          <CheckCircle className="w-4 h-4 text-accent" />
+          <span className="text-muted-foreground">Estado:</span>
+          <span className="font-semibold text-accent capitalize">{membresia.estado}</span>
+        </div>
+        {!membresia.auto_recurrente && diasRestantes <= 7 && diasRestantes > 0 && (
+          <div className="sm:col-span-2 p-3 rounded-lg bg-primary/10 border border-primary/30 text-sm text-foreground">
+            ⚠️ Tu membresía vence pronto. Renueva para seguir apareciendo en el directorio.
+          </div>
+        )}
+      </CardContent>
+    </Card>
+  );
+}
+
 function DashboardView({ session }: { session: Session }) {
   const navigate = useNavigate();
   const userId = session.user.id;
