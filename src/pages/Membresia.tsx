@@ -8,7 +8,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { toast } from "sonner";
 import { CreditCard, CheckCircle, Store } from "lucide-react";
 
-const MONTO_MEMBRESIA = 7500; // CLP
+const MONTO_MEMBRESIA = 50; // CLP
 
 export default function Membresia() {
   const [comercioId, setComercioId] = useState("");
