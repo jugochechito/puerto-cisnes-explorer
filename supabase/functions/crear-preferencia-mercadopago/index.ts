@@ -42,6 +42,7 @@ Deno.serve(async (req) => {
         },
         payer_email: user_email || '',
         back_url: 'https://puertocisnes.cl/membresia-resultado?status=approved',
+        notification_url: `${supabaseUrl}/functions/v1/mercadopago-webhook`,
         external_reference: user_id || comercio_id,
         status: 'pending',
       }),
