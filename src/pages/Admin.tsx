@@ -7,9 +7,10 @@ import { Link } from "react-router-dom";
 import type { Session } from "@supabase/supabase-js";
 import GalleryCategoryManager from "@/components/admin/GalleryCategoryManager";
 import RestaurantDetailManager from "@/components/admin/RestaurantDetailManager";
+import UsersManager from "@/components/admin/UsersManager";
 import BackgroundLayout from "@/components/BackgroundLayout";
 
-type Tab = "comercios" | "transporte" | "experiencias" | "servicios_turisticos" | "galeria" | "comentarios" | "pagos" | "notificaciones";
+type Tab = "comercios" | "transporte" | "experiencias" | "servicios_turisticos" | "galeria" | "comentarios" | "pagos" | "notificaciones" | "usuarios";
 
 const tabs: { key: Tab; label: string }[] = [
   { key: "comercios", label: "Comercio" },
@@ -20,6 +21,7 @@ const tabs: { key: Tab; label: string }[] = [
   { key: "comentarios", label: "Comentarios" },
   { key: "pagos", label: "💳 Pagos" },
   { key: "notificaciones", label: "🔔 Notificaciones" },
+  { key: "usuarios", label: "👥 Usuarios" },
 ];
 
 const comercioCategorias = [
@@ -70,7 +72,7 @@ export default function Admin() {
   }, [tab, catFilter, session]);
 
   const fetchItems = async () => {
-    if (tab === "galeria" || tab === "comentarios" || tab === "pagos" || tab === "notificaciones") return;
+    if (tab === "galeria" || tab === "comentarios" || tab === "pagos" || tab === "notificaciones" || tab === "usuarios") return;
     let query = supabase.from(tab as any).select("*").order("created_at", { ascending: false });
     if (tab === "comercios" && catFilter !== "todos") {
       query = query.eq("categoria", catFilter);
@@ -159,8 +161,9 @@ export default function Admin() {
         {tab === "comentarios" && <CommentModerator />}
         {tab === "pagos" && <PaymentsManager />}
         {tab === "notificaciones" && <NotificationsManager />}
+        {tab === "usuarios" && <UsersManager />}
 
-        {tab !== "galeria" && tab !== "comentarios" && tab !== "pagos" && tab !== "notificaciones" && (
+        {tab !== "galeria" && tab !== "comentarios" && tab !== "pagos" && tab !== "notificaciones" && tab !== "usuarios" && (
           <div className="space-y-3 mt-4">
             {filteredItems.map((item) => (
               <div key={item.id} className="bg-card border border-border rounded-lg p-4">
