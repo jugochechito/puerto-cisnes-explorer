@@ -9,7 +9,7 @@ import { ArrowLeft, CreditCard, LogOut, CheckCircle, XCircle, Rocket, MapPin, Ca
 import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle, AlertDialogTrigger } from "@/components/ui/alert-dialog";
 import type { Session } from "@supabase/supabase-js";
 
-const MONTO_MEMBRESIA = 50;
+const MONTO_MEMBRESIA = 1000;
 
 const BENEFICIOS = [
   { icon: MapPin, text: "Tu negocio visible en el mapa y directorio de Puerto Cisnes" },
