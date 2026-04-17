@@ -5,7 +5,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
-import { ArrowLeft, CreditCard, LogOut, CheckCircle, XCircle, Rocket, MapPin, Camera, Phone, Star, Users, Store, Bus, Compass, Edit, Trash2 } from "lucide-react";
+import { ArrowLeft, CreditCard, LogOut, CheckCircle, XCircle, Rocket, MapPin, Camera, Phone, Star, Users, Store, Bus, Compass, Edit, Trash2, Calendar, RefreshCw, DollarSign } from "lucide-react";
 import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle, AlertDialogTrigger } from "@/components/ui/alert-dialog";
 import type { Session } from "@supabase/supabase-js";
 
