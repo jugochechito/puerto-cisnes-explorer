@@ -61,8 +61,6 @@ Deno.serve(async (req) => {
     console.log('Preapproval created:', preapprovalData.id, 'status:', preapprovalData.status)
 
     // Save membership record in DB
-    const supabaseUrl = Deno.env.get('SUPABASE_URL')!
-    const supabaseKey = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!
     const supabase = createClient(supabaseUrl, supabaseKey)
 
     await supabase.from('membresias').insert({
