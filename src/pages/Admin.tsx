@@ -161,8 +161,9 @@ export default function Admin() {
         {tab === "comentarios" && <CommentModerator />}
         {tab === "pagos" && <PaymentsManager />}
         {tab === "notificaciones" && <NotificationsManager />}
+        {tab === "usuarios" && <UsersManager />}
 
-        {tab !== "galeria" && tab !== "comentarios" && tab !== "pagos" && tab !== "notificaciones" && (
+        {tab !== "galeria" && tab !== "comentarios" && tab !== "pagos" && tab !== "notificaciones" && tab !== "usuarios" && (
           <div className="space-y-3 mt-4">
             {filteredItems.map((item) => (
               <div key={item.id} className="bg-card border border-border rounded-lg p-4">
