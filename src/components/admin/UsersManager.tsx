@@ -1,8 +1,11 @@
-import { useQuery } from "@tanstack/react-query";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
-import { Mail, Phone, Calendar, CreditCard, Store, Bus, Compass, CheckCircle, XCircle } from "lucide-react";
+import { Button } from "@/components/ui/button";
+import { Mail, Phone, Calendar, CreditCard, Store, Bus, Compass, CheckCircle, XCircle, Zap, Loader2 } from "lucide-react";
+import { toast } from "@/hooks/use-toast";
+import { useState } from "react";
 
 export default function UsersManager() {
   const { data, isLoading } = useQuery({
