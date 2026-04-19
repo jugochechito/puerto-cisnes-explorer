@@ -627,50 +627,39 @@ function EditComercioForm({ comercio, onUpdated, onDeleted }: { comercio: any; o
         </CardContent>
       </Card>
 
-      {/* Menu for restaurants */}
+      {/* Menu / Carta as images for restaurants */}
       {isRestaurante && (
         <Card>
           <CardHeader>
-            <CardTitle className="flex items-center justify-between">
-              <span>Menú / Carta</span>
-              <button onClick={() => setShowMenuForm(!showMenuForm)} className="text-sm text-primary hover:underline flex items-center gap-1">
-                <Plus className="w-4 h-4" /> Agregar plato
-              </button>
-            </CardTitle>
+            <CardTitle>Menú / Carta</CardTitle>
           </CardHeader>
           <CardContent>
-            {showMenuForm && (
-              <div className="grid grid-cols-2 gap-2 mb-4 bg-muted/30 p-3 rounded-lg">
-                <input placeholder="Nombre *" value={menuForm.nombre} onChange={(e) => setMenuForm({ ...menuForm, nombre: e.target.value })}
-                  className="col-span-2 px-3 py-2 rounded-md border border-input bg-background text-foreground text-sm" />
-                <input placeholder="Descripción" value={menuForm.descripcion} onChange={(e) => setMenuForm({ ...menuForm, descripcion: e.target.value })}
-                  className="px-3 py-2 rounded-md border border-input bg-background text-foreground text-sm" />
-                <input placeholder="Precio" value={menuForm.precio} onChange={(e) => setMenuForm({ ...menuForm, precio: e.target.value })}
-                  className="px-3 py-2 rounded-md border border-input bg-background text-foreground text-sm" />
-                <Select value={menuForm.categoria_menu} onValueChange={(v) => setMenuForm({ ...menuForm, categoria_menu: v })}>
-                  <SelectTrigger><SelectValue /></SelectTrigger>
-                  <SelectContent>
-                    {CATEGORIAS_MENU.map((c) => <SelectItem key={c.value} value={c.value}>{c.label}</SelectItem>)}
-                  </SelectContent>
-                </Select>
-                <Button onClick={handleAddMenu} size="sm">Guardar plato</Button>
-              </div>
-            )}
-            {menuItems.length > 0 ? (
-              <div className="space-y-2">
-                {menuItems.map((m: any) => (
-                  <div key={m.id} className="flex items-center gap-3 text-sm py-2 px-2 rounded hover:bg-muted/30">
-                    <span className="flex-1 text-foreground">{m.nombre}</span>
-                    {m.precio && <span className="text-accent text-xs">${m.precio}</span>}
-                    <span className="text-xs text-muted-foreground capitalize">{m.categoria_menu}</span>
-                    <button onClick={() => handleDeleteMenu(m.id)} className="p-1 hover:bg-destructive/10 rounded">
-                      <Trash2 className="w-3 h-3 text-destructive" />
+            <p className="text-sm text-muted-foreground mb-3">
+              Sube hasta 4 imágenes de tu carta (por ejemplo, fotos o capturas del menú impreso). Estas imágenes se mostrarán como tu carta en la página de tu establecimiento.
+            </p>
+            {menuImages.length > 0 && (
+              <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 mb-4">
+                {menuImages.map((img: any) => (
+                  <div key={img.id} className="relative group">
+                    <img src={img.foto_url} alt="Imagen de carta" className="w-full h-32 object-cover rounded border border-border" />
+                    <button onClick={() => handleDeleteImage(img.id)}
+                      className="absolute -top-1 -right-1 bg-destructive text-destructive-foreground rounded-full p-1 opacity-0 group-hover:opacity-100 transition-opacity">
+                      <Trash2 className="w-3 h-3" />
                     </button>
                   </div>
                 ))}
               </div>
+            )}
+            {menuImages.length < 4 ? (
+              <label className="flex items-center gap-2 text-sm text-primary cursor-pointer hover:underline">
+                <ImagePlus className="w-4 h-4" /> Agregar imagen de carta ({menuImages.length}/4)
+                <input type="file" accept="image/*" className="hidden" onChange={(e) => {
+                  if (e.target.files?.[0]) handleAddMenuImage(e.target.files[0]);
+                  e.target.value = "";
+                }} />
+              </label>
             ) : (
-              <p className="text-sm text-muted-foreground">Aún no has agregado platos a tu menú.</p>
+              <p className="text-xs text-muted-foreground">Has alcanzado el máximo de 4 imágenes. Elimina una para subir otra.</p>
             )}
           </CardContent>
         </Card>
