@@ -393,26 +393,16 @@ function EditComercioForm({ comercio, onUpdated, onDeleted }: { comercio: any; o
   const [saving, setSaving] = useState(false);
   const [fotoFile, setFotoFile] = useState<File | null>(null);
 
-  // Images gallery
-  const { data: images = [], refetch: refetchImages } = useQuery({
+  // Images: galería (orden >= 0) y menú (orden -1..-4)
+  const { data: allImages = [], refetch: refetchImages } = useQuery({
     queryKey: ["mi-comercio-images", comercio.id],
     queryFn: async () => {
       const { data } = await supabase.from("comercio_imagenes").select("*").eq("comercio_id", comercio.id).order("orden");
       return data || [];
     },
   });
-
-  // Menu items
-  const { data: menuItems = [], refetch: refetchMenu } = useQuery({
-    queryKey: ["mi-comercio-menu", comercio.id],
-    queryFn: async () => {
-      const { data } = await supabase.from("comercio_menu_items").select("*").eq("comercio_id", comercio.id).order("orden");
-      return data || [];
-    },
-  });
-
-  const [menuForm, setMenuForm] = useState({ nombre: "", descripcion: "", precio: "", categoria_menu: "principal" });
-  const [showMenuForm, setShowMenuForm] = useState(false);
+  const images = allImages.filter((i: any) => (i.orden ?? 0) >= 0);
+  const menuImages = allImages.filter((i: any) => (i.orden ?? 0) < 0).sort((a: any, b: any) => a.orden - b.orden);
 
   const handleSave = async () => {
     if (!form.nombre || !form.categoria) {
