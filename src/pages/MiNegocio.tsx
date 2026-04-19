@@ -10,8 +10,26 @@ import MultiImageUploader from "@/components/MultiImageUploader";
 import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle, AlertDialogTrigger } from "@/components/ui/alert-dialog";
 import {
   ArrowLeft, Store, CreditCard, LogOut, Save, Plus, Trash2, ImagePlus,
-  CheckCircle, XCircle, Clock, Edit
+  CheckCircle, XCircle, Clock, Edit, MapPin, Info
 } from "lucide-react";
+
+// Componente reutilizable: instrucciones para obtener el iframe de Google Maps
+function IframeMapaInstrucciones() {
+  return (
+    <details className="text-xs text-muted-foreground bg-muted/30 rounded-md p-3 border border-border">
+      <summary className="cursor-pointer text-foreground font-medium flex items-center gap-1.5">
+        <Info className="w-3.5 h-3.5" /> ¿Cómo obtengo el código iframe de Google Maps?
+      </summary>
+      <ol className="mt-2 space-y-1 list-decimal list-inside leading-relaxed">
+        <li>Abre <a href="https://www.google.com/maps" target="_blank" rel="noopener noreferrer" className="text-primary underline">Google Maps</a> y busca tu ubicación.</li>
+        <li>Haz clic en <strong>"Compartir"</strong> (o el ícono de los tres puntos → Compartir).</li>
+        <li>Selecciona la pestaña <strong>"Insertar un mapa"</strong>.</li>
+        <li>Haz clic en <strong>"COPIAR HTML"</strong>.</li>
+        <li>Pega aquí el código completo (empieza con <code className="bg-background px-1 rounded">&lt;iframe ...&gt;</code>).</li>
+      </ol>
+    </details>
+  );
+}
 import type { Session } from "@supabase/supabase-js";
 
 const MONTO_MEMBRESIA = 1000;
@@ -190,6 +208,8 @@ function CreateComercioForm({ userId, onCreated }: { userId: string; onCreated: 
   const [form, setForm] = useState({
     nombre: "", categoria: "", descripcion: "", direccion: "", telefono: "", whatsapp: "", horario: "", slogan: "", mapa_iframe: "",
   });
+  const [fotoFile, setFotoFile] = useState<File | null>(null);
+  const [galeriaFiles, setGaleriaFiles] = useState<File[]>([]);
   const [saving, setSaving] = useState(false);
 
   const handleSubmit = async (e: React.FormEvent) => {
@@ -199,7 +219,8 @@ function CreateComercioForm({ userId, onCreated }: { userId: string; onCreated: 
       return;
     }
     setSaving(true);
-    const { error } = await supabase.from("comercios").insert({
+
+    const { data: nuevoComercio, error } = await (supabase.from("comercios").insert({
       ...form,
       user_id: userId,
       descripcion: form.descripcion || null,
@@ -209,9 +230,36 @@ function CreateComercioForm({ userId, onCreated }: { userId: string; onCreated: 
       horario: form.horario || null,
       slogan: form.slogan || null,
       mapa_iframe: form.mapa_iframe || null,
-    } as any);
-    if (error) toast.error("Error al crear: " + error.message);
-    else { toast.success("¡Establecimiento creado!"); onCreated(); }
+    } as any).select().single() as any);
+
+    if (error || !nuevoComercio) {
+      toast.error("Error al crear: " + (error?.message || ""));
+      setSaving(false);
+      return;
+    }
+
+    if (fotoFile) {
+      const ext = fotoFile.name.split(".").pop();
+      const path = `comercios/${nuevoComercio.id}/principal_${Date.now()}.${ext}`;
+      const { error: upErr } = await supabase.storage.from("fotos").upload(path, fotoFile);
+      if (!upErr) {
+        const url = supabase.storage.from("fotos").getPublicUrl(path).data.publicUrl;
+        await supabase.from("comercios").update({ foto_url: url }).eq("id", nuevoComercio.id);
+      }
+    }
+
+    for (const file of galeriaFiles) {
+      const ext = file.name.split(".").pop();
+      const path = `comercios/${nuevoComercio.id}/${Date.now()}_${Math.random().toString(36).slice(2, 7)}.${ext}`;
+      const { error: upErr } = await supabase.storage.from("fotos").upload(path, file);
+      if (!upErr) {
+        const url = supabase.storage.from("fotos").getPublicUrl(path).data.publicUrl;
+        await supabase.from("comercio_imagenes").insert({ comercio_id: nuevoComercio.id, foto_url: url } as any);
+      }
+    }
+
+    toast.success("¡Establecimiento creado!");
+    onCreated();
     setSaving(false);
   };
 
@@ -270,11 +318,56 @@ function CreateComercioForm({ userId, onCreated }: { userId: string; onCreated: 
             <input value={form.horario} onChange={(e) => setForm({ ...form, horario: e.target.value })}
               className="w-full px-3 py-2 rounded-md border border-input bg-background text-foreground text-sm" placeholder="Ej: Lun-Vie 9:00-18:00" />
           </div>
-          <div>
-            <label className="text-sm font-medium text-foreground block mb-1">Mapa (código iframe)</label>
-            <textarea value={form.mapa_iframe} onChange={(e) => setForm({ ...form, mapa_iframe: e.target.value })}
-              className="w-full px-3 py-2 rounded-md border border-input bg-background text-foreground text-sm" rows={2} placeholder="Pega aquí el iframe de Google Maps" />
+
+          {/* Foto principal */}
+          <div className="space-y-2">
+            <label className="text-sm font-medium text-foreground block">
+              Foto principal (portada / hero){" "}
+              <span className="text-xs text-muted-foreground font-normal">— Imagen grande que aparece arriba en tu página</span>
+            </label>
+            {fotoFile && (
+              <img src={URL.createObjectURL(fotoFile)} alt="Vista previa" className="w-40 h-28 object-cover rounded border border-border" />
+            )}
+            <input type="file" accept="image/*" onChange={(e) => setFotoFile(e.target.files?.[0] || null)}
+              className="text-sm text-muted-foreground" />
           </div>
+
+          {/* Galería */}
+          <div className="space-y-2">
+            <label className="text-sm font-medium text-foreground block">
+              Galería de fotos{" "}
+              <span className="text-xs text-muted-foreground font-normal">— Imágenes adicionales para tu galería</span>
+            </label>
+            {galeriaFiles.length > 0 && (
+              <div className="flex flex-wrap gap-2">
+                {galeriaFiles.map((f, i) => (
+                  <div key={i} className="relative">
+                    <img src={URL.createObjectURL(f)} alt="" className="w-20 h-20 object-cover rounded border border-border" />
+                    <button type="button"
+                      onClick={() => setGaleriaFiles(galeriaFiles.filter((_, idx) => idx !== i))}
+                      className="absolute -top-1 -right-1 bg-destructive text-destructive-foreground rounded-full p-0.5">
+                      <Trash2 className="w-3 h-3" />
+                    </button>
+                  </div>
+                ))}
+              </div>
+            )}
+            <input type="file" accept="image/*" multiple
+              onChange={(e) => setGaleriaFiles([...galeriaFiles, ...Array.from(e.target.files || [])])}
+              className="text-sm text-muted-foreground" />
+          </div>
+
+          <div className="space-y-2">
+            <label className="text-sm font-medium text-foreground block">
+              <MapPin className="w-4 h-4 inline mr-1" /> Mapa (código iframe de Google Maps)
+            </label>
+            <textarea value={form.mapa_iframe} onChange={(e) => setForm({ ...form, mapa_iframe: e.target.value })}
+              className="w-full px-3 py-2 rounded-md border border-input bg-background text-foreground text-sm font-mono"
+              rows={3}
+              placeholder='<iframe src="https://www.google.com/maps/embed?..." ...></iframe>' />
+            <IframeMapaInstrucciones />
+          </div>
+
           <Button type="submit" disabled={saving} className="w-full">
             {saving ? "Creando..." : "Crear Establecimiento"}
           </Button>
@@ -449,16 +542,29 @@ function EditComercioForm({ comercio, onUpdated, onDeleted }: { comercio: any; o
             <input value={form.horario} onChange={(e) => setForm({ ...form, horario: e.target.value })}
               className="w-full px-3 py-2 rounded-md border border-input bg-background text-foreground text-sm" />
           </div>
-          <div>
-            <label className="text-sm font-medium text-foreground block mb-1">Mapa (iframe)</label>
+          <div className="space-y-2">
+            <label className="text-sm font-medium text-foreground block">
+              <MapPin className="w-4 h-4 inline mr-1" /> Mapa (código iframe de Google Maps)
+            </label>
             <textarea value={form.mapa_iframe} onChange={(e) => setForm({ ...form, mapa_iframe: e.target.value })}
-              className="w-full px-3 py-2 rounded-md border border-input bg-background text-foreground text-sm" rows={2} />
+              className="w-full px-3 py-2 rounded-md border border-input bg-background text-foreground text-sm font-mono"
+              rows={3}
+              placeholder='<iframe src="https://www.google.com/maps/embed?..." ...></iframe>' />
+            <IframeMapaInstrucciones />
           </div>
 
-          {/* Foto principal */}
+          {/* Foto principal (portada / hero) */}
           <div>
-            <label className="text-sm font-medium text-foreground block mb-1">Foto Principal</label>
-            {comercio.foto_url && <img src={comercio.foto_url} alt="" className="w-32 h-24 object-cover rounded mb-2" />}
+            <label className="text-sm font-medium text-foreground block mb-1">
+              Foto principal (portada / hero){" "}
+              <span className="text-xs text-muted-foreground font-normal">— Imagen grande que aparece arriba en tu página</span>
+            </label>
+            {comercio.foto_url && !fotoFile && (
+              <img src={comercio.foto_url} alt="" className="w-40 h-28 object-cover rounded border border-border mb-2" />
+            )}
+            {fotoFile && (
+              <img src={URL.createObjectURL(fotoFile)} alt="Vista previa" className="w-40 h-28 object-cover rounded border border-primary mb-2" />
+            )}
             <input type="file" accept="image/*" onChange={(e) => setFotoFile(e.target.files?.[0] || null)} className="text-sm text-muted-foreground" />
           </div>
 
