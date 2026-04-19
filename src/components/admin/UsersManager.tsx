@@ -37,6 +37,34 @@ export default function UsersManager() {
   const fmt = (d: string | null) => d ? new Date(d).toLocaleDateString("es-CL", { day: "numeric", month: "short", year: "numeric" }) : "—";
   const now = new Date();
 
+  const activarMembresia = async (userId: string, email: string) => {
+    setActivatingUserId(userId);
+    try {
+      const fechaInicio = new Date();
+      const fechaFin = new Date();
+      fechaFin.setMonth(fechaFin.getMonth() + 1);
+
+      const { error } = await supabase.from("membresias").insert({
+        user_id: userId,
+        user_email: email,
+        monto: 7500,
+        estado: "activa",
+        auto_recurrente: false,
+        fecha_inicio: fechaInicio.toISOString(),
+        fecha_fin: fechaFin.toISOString(),
+      });
+
+      if (error) throw error;
+
+      toast({ title: "Membresía activada", description: `Activada manualmente por 1 mes para ${email}` });
+      queryClient.invalidateQueries({ queryKey: ["admin-usuarios"] });
+    } catch (err: any) {
+      toast({ title: "Error", description: err.message, variant: "destructive" });
+    } finally {
+      setActivatingUserId(null);
+    }
+  };
+
   return (
     <div className="space-y-4">
       <div className="flex items-center justify-between">
