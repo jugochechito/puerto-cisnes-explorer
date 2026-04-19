@@ -95,7 +95,22 @@ export default function UsersManager() {
                   {activa ? (
                     <Badge className="bg-accent text-accent-foreground"><CheckCircle className="w-3 h-3 mr-1" />Membresía activa</Badge>
                   ) : (
-                    <Badge variant="destructive"><XCircle className="w-3 h-3 mr-1" />Sin membresía</Badge>
+                    <div className="flex items-center gap-2 flex-wrap">
+                      <Badge variant="destructive"><XCircle className="w-3 h-3 mr-1" />Sin membresía</Badge>
+                      <Button
+                        size="sm"
+                        variant="outline"
+                        onClick={() => activarMembresia(p.user_id, p.email)}
+                        disabled={activatingUserId === p.user_id}
+                      >
+                        {activatingUserId === p.user_id ? (
+                          <Loader2 className="w-3 h-3 mr-1 animate-spin" />
+                        ) : (
+                          <Zap className="w-3 h-3 mr-1" />
+                        )}
+                        Activar manual
+                      </Button>
+                    </div>
                   )}
                 </div>
               </CardHeader>
