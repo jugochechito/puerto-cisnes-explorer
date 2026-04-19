@@ -10,8 +10,26 @@ import MultiImageUploader from "@/components/MultiImageUploader";
 import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle, AlertDialogTrigger } from "@/components/ui/alert-dialog";
 import {
   ArrowLeft, Store, CreditCard, LogOut, Save, Plus, Trash2, ImagePlus,
-  CheckCircle, XCircle, Clock, Edit
+  CheckCircle, XCircle, Clock, Edit, MapPin, Info
 } from "lucide-react";
+
+// Componente reutilizable: instrucciones para obtener el iframe de Google Maps
+function IframeMapaInstrucciones() {
+  return (
+    <details className="text-xs text-muted-foreground bg-muted/30 rounded-md p-3 border border-border">
+      <summary className="cursor-pointer text-foreground font-medium flex items-center gap-1.5">
+        <Info className="w-3.5 h-3.5" /> ¿Cómo obtengo el código iframe de Google Maps?
+      </summary>
+      <ol className="mt-2 space-y-1 list-decimal list-inside leading-relaxed">
+        <li>Abre <a href="https://www.google.com/maps" target="_blank" rel="noopener noreferrer" className="text-primary underline">Google Maps</a> y busca tu ubicación.</li>
+        <li>Haz clic en <strong>"Compartir"</strong> (o el ícono de los tres puntos → Compartir).</li>
+        <li>Selecciona la pestaña <strong>"Insertar un mapa"</strong>.</li>
+        <li>Haz clic en <strong>"COPIAR HTML"</strong>.</li>
+        <li>Pega aquí el código completo (empieza con <code className="bg-background px-1 rounded">&lt;iframe ...&gt;</code>).</li>
+      </ol>
+    </details>
+  );
+}
 import type { Session } from "@supabase/supabase-js";
 
 const MONTO_MEMBRESIA = 1000;
