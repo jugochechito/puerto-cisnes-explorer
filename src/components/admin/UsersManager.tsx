@@ -1,10 +1,16 @@
-import { useQuery } from "@tanstack/react-query";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
-import { Mail, Phone, Calendar, CreditCard, Store, Bus, Compass, CheckCircle, XCircle } from "lucide-react";
+import { Button } from "@/components/ui/button";
+import { Mail, Phone, Calendar, CreditCard, Store, Bus, Compass, CheckCircle, XCircle, Zap, Loader2 } from "lucide-react";
+import { toast } from "@/hooks/use-toast";
+import { useState } from "react";
 
 export default function UsersManager() {
+  const queryClient = useQueryClient();
+  const [activatingUserId, setActivatingUserId] = useState<string | null>(null);
+
   const { data, isLoading } = useQuery({
     queryKey: ["admin-usuarios"],
     queryFn: async () => {
@@ -30,6 +36,34 @@ export default function UsersManager() {
 
   const fmt = (d: string | null) => d ? new Date(d).toLocaleDateString("es-CL", { day: "numeric", month: "short", year: "numeric" }) : "—";
   const now = new Date();
+
+  const activarMembresia = async (userId: string, email: string) => {
+    setActivatingUserId(userId);
+    try {
+      const fechaInicio = new Date();
+      const fechaFin = new Date();
+      fechaFin.setMonth(fechaFin.getMonth() + 1);
+
+      const { error } = await supabase.from("membresias").insert({
+        user_id: userId,
+        user_email: email,
+        monto: 7500,
+        estado: "activa",
+        auto_recurrente: false,
+        fecha_inicio: fechaInicio.toISOString(),
+        fecha_fin: fechaFin.toISOString(),
+      });
+
+      if (error) throw error;
+
+      toast({ title: "Membresía activada", description: `Activada manualmente por 1 mes para ${email}` });
+      queryClient.invalidateQueries({ queryKey: ["admin-usuarios"] });
+    } catch (err: any) {
+      toast({ title: "Error", description: err.message, variant: "destructive" });
+    } finally {
+      setActivatingUserId(null);
+    }
+  };
 
   return (
     <div className="space-y-4">
@@ -61,7 +95,22 @@ export default function UsersManager() {
                   {activa ? (
                     <Badge className="bg-accent text-accent-foreground"><CheckCircle className="w-3 h-3 mr-1" />Membresía activa</Badge>
                   ) : (
-                    <Badge variant="destructive"><XCircle className="w-3 h-3 mr-1" />Sin membresía</Badge>
+                    <div className="flex items-center gap-2 flex-wrap">
+                      <Badge variant="destructive"><XCircle className="w-3 h-3 mr-1" />Sin membresía</Badge>
+                      <Button
+                        size="sm"
+                        variant="outline"
+                        onClick={() => activarMembresia(p.user_id, p.email)}
+                        disabled={activatingUserId === p.user_id}
+                      >
+                        {activatingUserId === p.user_id ? (
+                          <Loader2 className="w-3 h-3 mr-1 animate-spin" />
+                        ) : (
+                          <Zap className="w-3 h-3 mr-1" />
+                        )}
+                        Activar manual
+                      </Button>
+                    </div>
                   )}
                 </div>
               </CardHeader>
