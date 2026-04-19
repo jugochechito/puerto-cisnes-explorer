@@ -443,7 +443,7 @@ function EditComercioForm({ comercio, onUpdated, onDeleted }: { comercio: any; o
     const { error } = await supabase.storage.from("fotos").upload(path, file);
     if (error) { toast.error("Error al subir imagen"); return; }
     const url = supabase.storage.from("fotos").getPublicUrl(path).data.publicUrl;
-    await supabase.from("comercio_imagenes").insert({ comercio_id: comercio.id, foto_url: url } as any);
+    await supabase.from("comercio_imagenes").insert({ comercio_id: comercio.id, foto_url: url, orden: 0 } as any);
     toast.success("Imagen agregada");
     refetchImages();
   };
@@ -453,24 +453,18 @@ function EditComercioForm({ comercio, onUpdated, onDeleted }: { comercio: any; o
     refetchImages();
   };
 
-  const handleAddMenu = async () => {
-    if (!menuForm.nombre) { toast.error("Nombre requerido"); return; }
-    await supabase.from("comercio_menu_items").insert({
-      comercio_id: comercio.id,
-      nombre: menuForm.nombre,
-      descripcion: menuForm.descripcion || null,
-      precio: menuForm.precio || null,
-      categoria_menu: menuForm.categoria_menu,
-    } as any);
-    toast.success("Plato agregado");
-    setMenuForm({ nombre: "", descripcion: "", precio: "", categoria_menu: "principal" });
-    setShowMenuForm(false);
-    refetchMenu();
-  };
-
-  const handleDeleteMenu = async (id: string) => {
-    await supabase.from("comercio_menu_items").delete().eq("id", id);
-    refetchMenu();
+  const handleAddMenuImage = async (file: File) => {
+    if (menuImages.length >= 4) { toast.error("Máximo 4 imágenes en la carta"); return; }
+    const usedOrdenes = menuImages.map((m: any) => m.orden);
+    const orden = [-1, -2, -3, -4].find((o) => !usedOrdenes.includes(o)) ?? -1;
+    const ext = file.name.split(".").pop();
+    const path = `comercios/${comercio.id}/menu_${Date.now()}.${ext}`;
+    const { error } = await supabase.storage.from("fotos").upload(path, file);
+    if (error) { toast.error("Error al subir imagen"); return; }
+    const url = supabase.storage.from("fotos").getPublicUrl(path).data.publicUrl;
+    await supabase.from("comercio_imagenes").insert({ comercio_id: comercio.id, foto_url: url, orden } as any);
+    toast.success("Imagen de carta agregada");
+    refetchImages();
   };
 
   const isRestaurante = form.categoria === "restaurantes";
