@@ -8,6 +8,9 @@ import { toast } from "@/hooks/use-toast";
 import { useState } from "react";
 
 export default function UsersManager() {
+  const queryClient = useQueryClient();
+  const [activatingUserId, setActivatingUserId] = useState<string | null>(null);
+
   const { data, isLoading } = useQuery({
     queryKey: ["admin-usuarios"],
     queryFn: async () => {
