@@ -483,7 +483,7 @@ function EditComercioForm({ comercio, onUpdated, onDeleted }: { comercio: any; o
     refetchMenu();
   };
 
-  const isRestaurante = form.categoria === "restaurante";
+  const isRestaurante = form.categoria === "restaurantes";
   const isHospedaje = form.categoria === "hospedaje";
 
   return (
