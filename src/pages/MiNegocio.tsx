@@ -34,10 +34,10 @@ import type { Session } from "@supabase/supabase-js";
 
 const MONTO_MEMBRESIA = 1000;
 const CATEGORIAS = [
-  { value: "restaurante", label: "Restaurante" },
+  { value: "restaurantes", label: "Restaurante" },
   { value: "hospedaje", label: "Hospedaje" },
-  { value: "supermercado", label: "Supermercado" },
-  { value: "otro", label: "Otro" },
+  { value: "supermercados", label: "Supermercado" },
+  { value: "otros", label: "Otro" },
 ];
 
 const AMENIDADES_OPTIONS = ["WiFi", "Estacionamiento", "Tinaja", "TV", "Cocina", "Calefacción", "Quincho", "Piscina"];
@@ -483,7 +483,7 @@ function EditComercioForm({ comercio, onUpdated, onDeleted }: { comercio: any; o
     refetchMenu();
   };
 
-  const isRestaurante = form.categoria === "restaurante";
+  const isRestaurante = form.categoria === "restaurantes";
   const isHospedaje = form.categoria === "hospedaje";
 
   return (
