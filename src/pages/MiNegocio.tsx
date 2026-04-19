@@ -542,16 +542,29 @@ function EditComercioForm({ comercio, onUpdated, onDeleted }: { comercio: any; o
             <input value={form.horario} onChange={(e) => setForm({ ...form, horario: e.target.value })}
               className="w-full px-3 py-2 rounded-md border border-input bg-background text-foreground text-sm" />
           </div>
-          <div>
-            <label className="text-sm font-medium text-foreground block mb-1">Mapa (iframe)</label>
+          <div className="space-y-2">
+            <label className="text-sm font-medium text-foreground block">
+              <MapPin className="w-4 h-4 inline mr-1" /> Mapa (código iframe de Google Maps)
+            </label>
             <textarea value={form.mapa_iframe} onChange={(e) => setForm({ ...form, mapa_iframe: e.target.value })}
-              className="w-full px-3 py-2 rounded-md border border-input bg-background text-foreground text-sm" rows={2} />
+              className="w-full px-3 py-2 rounded-md border border-input bg-background text-foreground text-sm font-mono"
+              rows={3}
+              placeholder='<iframe src="https://www.google.com/maps/embed?..." ...></iframe>' />
+            <IframeMapaInstrucciones />
           </div>
 
-          {/* Foto principal */}
+          {/* Foto principal (portada / hero) */}
           <div>
-            <label className="text-sm font-medium text-foreground block mb-1">Foto Principal</label>
-            {comercio.foto_url && <img src={comercio.foto_url} alt="" className="w-32 h-24 object-cover rounded mb-2" />}
+            <label className="text-sm font-medium text-foreground block mb-1">
+              Foto principal (portada / hero){" "}
+              <span className="text-xs text-muted-foreground font-normal">— Imagen grande que aparece arriba en tu página</span>
+            </label>
+            {comercio.foto_url && !fotoFile && (
+              <img src={comercio.foto_url} alt="" className="w-40 h-28 object-cover rounded border border-border mb-2" />
+            )}
+            {fotoFile && (
+              <img src={URL.createObjectURL(fotoFile)} alt="Vista previa" className="w-40 h-28 object-cover rounded border border-primary mb-2" />
+            )}
             <input type="file" accept="image/*" onChange={(e) => setFotoFile(e.target.files?.[0] || null)} className="text-sm text-muted-foreground" />
           </div>
 
