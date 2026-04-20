@@ -1,0 +1,1 @@
+CREATE POLICY "Admin can view all membresias" ON public.membresias FOR SELECT TO authenticated USING (is_admin());
