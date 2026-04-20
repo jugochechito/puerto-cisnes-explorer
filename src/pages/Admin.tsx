@@ -388,35 +388,56 @@ function CommentModerator() {
   const [comments, setComments] = useState<any[]>([]);
   const [loading, setLoading] = useState(true);
   const [filter, setFilter] = useState<"pendiente" | "aprobada" | "rechazada">("pendiente");
+  const [source, setSource] = useState<"experiencias" | "comercios">("experiencias");
 
   const fetchComments = async () => {
     setLoading(true);
+    const table = source === "comercios" ? "comercio_comentarios" : "experiencia_comentarios";
+    const relation = source === "comercios" ? "comercios(nombre)" : "experiencias(nombre)";
     const { data } = await supabase
-      .from("experiencia_comentarios" as any)
-      .select("*, experiencias(nombre)")
+      .from(table as any)
+      .select(`*, ${relation}`)
       .eq("estado", filter)
       .order("created_at", { ascending: false });
     setComments(data || []);
     setLoading(false);
   };
 
-  useEffect(() => { fetchComments(); }, [filter]);
+  useEffect(() => { fetchComments(); }, [filter, source]);
 
   const updateStatus = async (id: string, estado: string) => {
-    await supabase.from("experiencia_comentarios" as any).update({ estado }).eq("id", id);
+    const table = source === "comercios" ? "comercio_comentarios" : "experiencia_comentarios";
+    await supabase.from(table as any).update({ estado }).eq("id", id);
     toast.success(estado === "aprobada" ? "Comentario aprobado" : "Comentario rechazado");
     fetchComments();
   };
 
   const deleteComment = async (id: string) => {
     if (!confirm("¿Eliminar este comentario?")) return;
-    await supabase.from("experiencia_comentarios" as any).delete().eq("id", id);
+    const table = source === "comercios" ? "comercio_comentarios" : "experiencia_comentarios";
+    await supabase.from(table as any).delete().eq("id", id);
     toast.success("Eliminado");
     fetchComments();
   };
 
   return (
     <div>
+      <div className="flex gap-2 mb-3">
+        {([
+          { key: "experiencias", label: "Turismo" },
+          { key: "comercios", label: "Comercios" },
+        ] as const).map((item) => (
+          <button
+            key={item.key}
+            onClick={() => setSource(item.key)}
+            className={`px-3 py-1.5 rounded-lg text-xs font-medium transition-colors border ${
+              source === item.key ? "border-primary bg-primary/10 text-primary" : "border-border bg-muted/30 text-muted-foreground"
+            }`}
+          >
+            {item.label}
+          </button>
+        ))}
+      </div>
       <div className="flex gap-2 mb-6">
         {(["pendiente", "aprobada", "rechazada"] as const).map((f) => (
           <button
@@ -447,9 +468,16 @@ function CommentModerator() {
                     </span>
                   </div>
                   <p className="text-xs text-muted-foreground mb-1">
-                    Lugar: {(c as any).experiencias?.nombre || "—"}
+                    Lugar: {source === "comercios" ? (c as any).comercios?.nombre || "—" : (c as any).experiencias?.nombre || "—"}
                   </p>
                   <p className="text-sm text-foreground">{c.comentario}</p>
+                  {c.imagenes && c.imagenes.length > 0 && (
+                    <div className="flex flex-wrap gap-2 mt-3">
+                      {c.imagenes.map((imgUrl: string, index: number) => (
+                        <img key={`${c.id}-${index}`} src={imgUrl} alt="Imagen adjunta" className="w-16 h-16 object-cover rounded border border-border" />
+                      ))}
+                    </div>
+                  )}
                   <p className="text-xs text-muted-foreground mt-1">
                     {new Date(c.created_at).toLocaleDateString("es-CL")}
                   </p>
