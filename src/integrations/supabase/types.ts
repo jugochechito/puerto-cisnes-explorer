@@ -14,6 +14,47 @@ export type Database = {
   }
   public: {
     Tables: {
+      comercio_comentarios: {
+        Row: {
+          calificacion: number
+          comentario: string
+          comercio_id: string
+          created_at: string
+          estado: string
+          id: string
+          imagenes: string[] | null
+          nombre_usuario: string
+        }
+        Insert: {
+          calificacion: number
+          comentario: string
+          comercio_id: string
+          created_at?: string
+          estado?: string
+          id?: string
+          imagenes?: string[] | null
+          nombre_usuario: string
+        }
+        Update: {
+          calificacion?: number
+          comentario?: string
+          comercio_id?: string
+          created_at?: string
+          estado?: string
+          id?: string
+          imagenes?: string[] | null
+          nombre_usuario?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "comercio_comentarios_comercio_id_fkey"
+            columns: ["comercio_id"]
+            isOneToOne: false
+            referencedRelation: "comercios"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       comercio_imagenes: {
         Row: {
           comercio_id: string
