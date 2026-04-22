@@ -593,7 +593,7 @@ function PaymentsManager() {
       setPerfiles(map);
     }
 
-    const comercioIds = [...new Set((data || []).map((p: any) => p.comercio_id).filter(Boolean))];
+    const comercioIds = [...new Set((data || []).map((p: any) => p.comercio_id).filter(Boolean))] as string[];
     if (comercioIds.length > 0) {
       const { data: comerciosData } = await supabase.from("comercios").select("id, nombre").in("id", comercioIds);
       const map: Record<string, any> = {};
