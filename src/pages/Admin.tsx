@@ -2,27 +2,16 @@ import { useEffect, useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { useNavigate } from "react-router-dom";
 import { toast } from "sonner";
-import { LogOut, Plus, Trash2, ArrowLeft, Pencil, X, Bell, Check } from "lucide-react";
-import { Link } from "react-router-dom";
+import { Plus, Trash2, Pencil, Bell, Check, Menu } from "lucide-react";
 import type { Session } from "@supabase/supabase-js";
 import GalleryCategoryManager from "@/components/admin/GalleryCategoryManager";
 import RestaurantDetailManager from "@/components/admin/RestaurantDetailManager";
 import UsersManager from "@/components/admin/UsersManager";
-import BackgroundLayout from "@/components/BackgroundLayout";
-
-type Tab = "comercios" | "transporte" | "experiencias" | "servicios_turisticos" | "galeria" | "comentarios" | "pagos" | "notificaciones" | "usuarios";
-
-const tabs: { key: Tab; label: string }[] = [
-  { key: "comercios", label: "Comercio" },
-  { key: "transporte", label: "Transporte" },
-  { key: "experiencias", label: "Turismo" },
-  { key: "servicios_turisticos", label: "Serv. Turísticos" },
-  { key: "galeria", label: "Galería" },
-  { key: "comentarios", label: "Comentarios" },
-  { key: "pagos", label: "💳 Pagos" },
-  { key: "notificaciones", label: "🔔 Notificaciones" },
-  { key: "usuarios", label: "👥 Usuarios" },
-];
+import AdminSidebar, { type AdminTab } from "@/components/admin/AdminSidebar";
+import AdminOverview from "@/components/admin/AdminOverview";
+import { cn } from "@/lib/utils";
+import { useQuery } from "@tanstack/react-query";
+import { useIsMobile } from "@/hooks/use-mobile";
 
 const comercioCategorias = [
   { value: "todos", label: "Todos" },
@@ -38,17 +27,43 @@ const AMENIDADES_OPTIONS = [
   "Jardín", "Mascotas permitidas", "Desayuno incluido",
 ];
 
+const tabTitles: Record<AdminTab, string> = {
+  overview: "Panel General",
+  comercios: "Comercios",
+  transporte: "Transporte",
+  experiencias: "Turismo",
+  servicios_turisticos: "Servicios Turísticos",
+  galeria: "Galería",
+  comentarios: "Comentarios",
+  pagos: "Pagos y Membresías",
+  notificaciones: "Notificaciones",
+  usuarios: "Usuarios",
+};
+
 export default function Admin() {
   const [session, setSession] = useState<Session | null>(null);
   const [loading, setLoading] = useState(true);
-  const [tab, setTab] = useState<Tab>("comercios");
+  const [tab, setTab] = useState<AdminTab>("overview");
   const [catFilter, setCatFilter] = useState("todos");
   const [items, setItems] = useState<any[]>([]);
   const [showForm, setShowForm] = useState(false);
   const [editItem, setEditItem] = useState<any | null>(null);
+  const [sidebarCollapsed, setSidebarCollapsed] = useState(false);
+  const [mobileSidebarOpen, setMobileSidebarOpen] = useState(false);
   const navigate = useNavigate();
+  const isMobile = useIsMobile();
 
   const ADMIN_EMAIL = "admin@puertocisnes.cl";
+
+  // Fetch unread notifications count
+  const { data: unreadNotifs = 0 } = useQuery({
+    queryKey: ["admin-unread-notifs"],
+    queryFn: async () => {
+      const { count } = await (supabase.from("notificaciones_admin" as any).select("id", { count: "exact", head: true }) as any).eq("leida", false);
+      return count || 0;
+    },
+    refetchInterval: 30000,
+  });
 
   useEffect(() => {
     supabase.auth.getSession().then(({ data: { session: s } }) => {
@@ -71,8 +86,10 @@ export default function Admin() {
     fetchItems();
   }, [tab, catFilter, session]);
 
+  const contentTabs = ["comercios", "transporte", "experiencias", "servicios_turisticos"];
+
   const fetchItems = async () => {
-    if (tab === "galeria" || tab === "comentarios" || tab === "pagos" || tab === "notificaciones" || tab === "usuarios") return;
+    if (!contentTabs.includes(tab)) return;
     let query = supabase.from(tab as any).select("*").order("created_at", { ascending: false });
     if (tab === "comercios" && catFilter !== "todos") {
       query = query.eq("categoria", catFilter);
@@ -98,116 +115,148 @@ export default function Admin() {
     navigate("/");
   };
 
+  const handleTabChange = (newTab: AdminTab) => {
+    setTab(newTab);
+    setShowForm(false);
+    setEditItem(null);
+    setCatFilter("todos");
+    if (isMobile) setMobileSidebarOpen(false);
+  };
+
   if (loading) return <div className="min-h-screen flex items-center justify-center text-muted-foreground">Cargando...</div>;
   if (!session) return null;
 
-  const filteredItems = items;
+  const isContentTab = contentTabs.includes(tab);
 
   return (
-    <BackgroundLayout>
-    <div className="pt-20 section-padding">
-      <div className="container-narrow">
-        <div className="flex items-center justify-between mb-8">
-          <div className="flex items-center gap-4">
-            <Link to="/" className="flex items-center gap-2 text-sm text-muted-foreground hover:text-foreground transition-colors">
-              <ArrowLeft className="w-4 h-4" /> Volver
-            </Link>
-            <h1 className="font-heading text-3xl font-bold">Panel de Administración</h1>
-          </div>
-          <button onClick={handleLogout} className="flex items-center gap-2 text-sm text-muted-foreground hover:text-destructive">
-            <LogOut className="w-4 h-4" /> Salir
-          </button>
-        </div>
+    <div className="min-h-screen bg-background flex">
+      {/* Mobile overlay */}
+      {isMobile && mobileSidebarOpen && (
+        <div className="fixed inset-0 z-30 bg-background/60 backdrop-blur-sm" onClick={() => setMobileSidebarOpen(false)} />
+      )}
 
-        {/* Main tabs */}
-        <div className="flex flex-wrap gap-2 mb-6">
-          {tabs.map((t) => (
-            <button key={t.key} onClick={() => { setTab(t.key); setShowForm(false); setEditItem(null); setCatFilter("todos"); }}
-              className={`px-4 py-2 rounded-full text-sm font-medium transition-colors ${tab === t.key ? "bg-primary text-primary-foreground" : "bg-secondary text-secondary-foreground"}`}>
-              {t.label}
-            </button>
-          ))}
-        </div>
-
-        {/* Category sub-filters for comercios */}
-        {tab === "comercios" && (
-          <div className="flex flex-wrap gap-2 mb-6">
-            {comercioCategorias.map((c) => (
-              <button key={c.value} onClick={() => setCatFilter(c.value)}
-                className={`px-3 py-1.5 rounded-lg text-xs font-medium transition-colors border ${catFilter === c.value ? "border-primary bg-primary/10 text-primary" : "border-border bg-muted/30 text-muted-foreground hover:text-foreground"}`}>
-                {c.label}
-              </button>
-            ))}
-          </div>
-        )}
-
-        {tab !== "galeria" && tab !== "comentarios" && tab !== "pagos" && tab !== "notificaciones" && (
-          <button onClick={() => { setEditItem(null); setShowForm(!showForm); }} className="flex items-center gap-2 bg-primary text-primary-foreground px-4 py-2 rounded-lg text-sm font-medium mb-6 hover:opacity-90">
-            <Plus className="w-4 h-4" /> Agregar
-          </button>
-        )}
-
-        {showForm && tab !== "galeria" && tab !== "comentarios" && tab !== "pagos" && tab !== "notificaciones" && (
-          <AddForm
-            tab={tab}
-            editItem={editItem}
-            defaultCategoria={catFilter !== "todos" ? catFilter : undefined}
-            onDone={() => { setShowForm(false); setEditItem(null); fetchItems(); }}
-            onCancel={() => { setShowForm(false); setEditItem(null); }}
-          />
-        )}
-
-        {tab === "galeria" && <GalleryCategoryManager />}
-        {tab === "comentarios" && <CommentModerator />}
-        {tab === "pagos" && <PaymentsManager />}
-        {tab === "notificaciones" && <NotificationsManager />}
-        {tab === "usuarios" && <UsersManager />}
-
-        {tab !== "galeria" && tab !== "comentarios" && tab !== "pagos" && tab !== "notificaciones" && tab !== "usuarios" && (
-          <div className="space-y-3 mt-4">
-            {filteredItems.map((item) => (
-              <div key={item.id} className="bg-card border border-border rounded-lg p-4">
-                <div className="flex items-center gap-4">
-                  {item.foto_url && <img src={item.foto_url} alt="" className="w-16 h-16 object-cover rounded" />}
-                  <div className="flex-1 min-w-0">
-                    <p className="font-medium truncate">{item.nombre || item.nombre_usuario || "Sin nombre"}</p>
-                    <p className="text-xs text-muted-foreground truncate">{item.descripcion || ""}</p>
-                    {item.categoria && (
-                      <span className="text-xs px-2 py-0.5 rounded-full bg-secondary text-secondary-foreground mt-1 inline-block">
-                        {comercioCategorias.find(c => c.value === item.categoria)?.label || item.categoria}
-                      </span>
-                    )}
-                    {item.amenidades && item.amenidades.length > 0 && (
-                      <div className="flex flex-wrap gap-1 mt-1">
-                        {item.amenidades.map((a: string) => (
-                          <span key={a} className="text-[10px] px-1.5 py-0.5 rounded bg-primary/10 text-primary">{a}</span>
-                        ))}
-                      </div>
-                    )}
-                  </div>
-                  <div className="flex gap-2">
-                    <button onClick={() => handleEdit(item)} className="p-2 bg-muted rounded-md hover:bg-muted/80" title="Editar">
-                      <Pencil className="w-4 h-4 text-foreground" />
-                    </button>
-                    <button onClick={() => handleDelete(item.id)} className="p-2 bg-destructive/10 rounded-md hover:bg-destructive/20">
-                      <Trash2 className="w-4 h-4 text-destructive" />
-                    </button>
-                  </div>
-                </div>
-                {tab === "comercios" && item.categoria === "restaurantes" && (
-                  <RestaurantDetailManager comercioId={item.id} />
-                )}
-                {tab === "comercios" && item.categoria === "hospedaje" && (
-                  <RestaurantDetailManager comercioId={item.id} />
-                )}
-              </div>
-            ))}
-            {filteredItems.length === 0 && <p className="text-center text-muted-foreground py-8">Sin registros</p>}
-          </div>
-        )}
+      {/* Sidebar - hidden on mobile unless open */}
+      <div className={cn(
+        isMobile && !mobileSidebarOpen && "hidden",
+      )}>
+        <AdminSidebar
+          activeTab={tab}
+          onTabChange={handleTabChange}
+          onLogout={handleLogout}
+          collapsed={isMobile ? false : sidebarCollapsed}
+          onToggleCollapse={() => isMobile ? setMobileSidebarOpen(false) : setSidebarCollapsed(!sidebarCollapsed)}
+          unreadNotifs={unreadNotifs}
+        />
       </div>
+
+      {/* Main content */}
+      <main
+        className={cn(
+          "flex-1 min-h-screen transition-all duration-300",
+          !isMobile && (sidebarCollapsed ? "ml-[68px]" : "ml-64")
+        )}
+      >
+        {/* Top bar */}
+        <header className="sticky top-0 z-20 h-16 bg-background/80 backdrop-blur-xl border-b border-border flex items-center justify-between px-6">
+          <div className="flex items-center gap-4">
+            {isMobile && (
+              <button onClick={() => setMobileSidebarOpen(true)} className="p-2 rounded-lg hover:bg-muted/50">
+                <Menu className="w-5 h-5 text-foreground" />
+              </button>
+            )}
+            <h2 className="text-lg font-semibold text-foreground">{tabTitles[tab]}</h2>
+          </div>
+          <div className="flex items-center gap-3">
+            {isContentTab && (
+              <button
+                onClick={() => { setEditItem(null); setShowForm(!showForm); }}
+                className="flex items-center gap-2 bg-primary text-primary-foreground px-4 py-2 rounded-lg text-sm font-medium hover:opacity-90 transition-opacity"
+              >
+                <Plus className="w-4 h-4" /> Agregar
+              </button>
+            )}
+          </div>
+        </header>
+
+        {/* Content area */}
+        <div className="p-6 max-w-7xl">
+          {tab === "overview" && <AdminOverview onNavigate={handleTabChange} />}
+
+          {/* Category sub-filters for comercios */}
+          {tab === "comercios" && (
+            <div className="flex flex-wrap gap-2 mb-6">
+              {comercioCategorias.map((c) => (
+                <button key={c.value} onClick={() => setCatFilter(c.value)}
+                  className={cn(
+                    "px-4 py-2 rounded-lg text-sm font-medium transition-all border",
+                    catFilter === c.value
+                      ? "border-primary bg-primary/10 text-primary"
+                      : "border-border bg-card text-muted-foreground hover:text-foreground hover:border-border/80"
+                  )}>
+                  {c.label}
+                </button>
+              ))}
+            </div>
+          )}
+
+          {showForm && isContentTab && (
+            <AddForm
+              tab={tab}
+              editItem={editItem}
+              defaultCategoria={catFilter !== "todos" ? catFilter : undefined}
+              onDone={() => { setShowForm(false); setEditItem(null); fetchItems(); }}
+              onCancel={() => { setShowForm(false); setEditItem(null); }}
+            />
+          )}
+
+          {tab === "galeria" && <GalleryCategoryManager />}
+          {tab === "comentarios" && <CommentModerator />}
+          {tab === "pagos" && <PaymentsManager />}
+          {tab === "notificaciones" && <NotificationsManager />}
+          {tab === "usuarios" && <UsersManager />}
+
+          {isContentTab && (
+            <div className="space-y-3 mt-4">
+              {items.map((item) => (
+                <div key={item.id} className="bg-card border border-border rounded-xl p-5 hover:border-border/80 transition-colors">
+                  <div className="flex items-center gap-4">
+                    {item.foto_url && <img src={item.foto_url} alt="" className="w-16 h-16 object-cover rounded-lg" />}
+                    <div className="flex-1 min-w-0">
+                      <p className="font-semibold text-foreground truncate">{item.nombre || item.nombre_usuario || "Sin nombre"}</p>
+                      <p className="text-sm text-muted-foreground truncate mt-0.5">{item.descripcion || ""}</p>
+                      {item.categoria && (
+                        <span className="text-xs px-2.5 py-1 rounded-full bg-muted text-muted-foreground mt-2 inline-block">
+                          {comercioCategorias.find(c => c.value === item.categoria)?.label || item.categoria}
+                        </span>
+                      )}
+                      {item.amenidades && item.amenidades.length > 0 && (
+                        <div className="flex flex-wrap gap-1.5 mt-2">
+                          {item.amenidades.map((a: string) => (
+                            <span key={a} className="text-[10px] px-2 py-0.5 rounded-full bg-primary/10 text-primary font-medium">{a}</span>
+                          ))}
+                        </div>
+                      )}
+                    </div>
+                    <div className="flex gap-2 shrink-0">
+                      <button onClick={() => handleEdit(item)} className="p-2.5 rounded-lg bg-muted/50 hover:bg-muted transition-colors" title="Editar">
+                        <Pencil className="w-4 h-4 text-foreground" />
+                      </button>
+                      <button onClick={() => handleDelete(item.id)} className="p-2.5 rounded-lg bg-destructive/10 hover:bg-destructive/20 transition-colors">
+                        <Trash2 className="w-4 h-4 text-destructive" />
+                      </button>
+                    </div>
+                  </div>
+                  {tab === "comercios" && (item.categoria === "restaurantes" || item.categoria === "hospedaje") && (
+                    <RestaurantDetailManager comercioId={item.id} />
+                  )}
+                </div>
+              ))}
+              {items.length === 0 && <p className="text-center text-muted-foreground py-12">Sin registros</p>}
+            </div>
+          )}
+        </div>
+      </main>
     </div>
-    </BackgroundLayout>
   );
 }
 
@@ -309,7 +358,6 @@ function AddForm({ tab, editItem, defaultCategoria, onDone, onCancel }: { tab: s
       if (error) toast.error("Error al actualizar");
       else { toast.success("Actualizado"); onDone(); }
     } else {
-      // Include user_id for tables with RLS requiring auth.uid() = user_id
       if (["comercios", "transporte", "servicios_turisticos"].includes(tab) && user?.id) {
         payload.user_id = user.id;
       }
@@ -321,64 +369,66 @@ function AddForm({ tab, editItem, defaultCategoria, onDone, onCancel }: { tab: s
   };
 
   return (
-    <div className="bg-card border border-border rounded-lg p-4 mb-4 grid sm:grid-cols-2 gap-3">
-      <div className="sm:col-span-2 flex items-center justify-between mb-1">
-        <h3 className="font-heading text-sm font-semibold">{isEdit ? "Editar registro" : "Nuevo registro"}</h3>
-        <button onClick={onCancel} className="text-xs text-muted-foreground hover:text-foreground">Cancelar</button>
+    <div className="bg-card border border-border rounded-xl p-6 mb-6">
+      <div className="flex items-center justify-between mb-5">
+        <h3 className="font-heading text-lg font-semibold text-foreground">{isEdit ? "Editar registro" : "Nuevo registro"}</h3>
+        <button onClick={onCancel} className="text-sm text-muted-foreground hover:text-foreground transition-colors">Cancelar</button>
       </div>
-      {(fields[tab] || []).map((f) => (
-        <div key={f.key}>
-          <label className="text-xs text-muted-foreground block mb-1">{f.label}</label>
-          {f.type === "select" ? (
-            <select value={form[f.key] || ""} onChange={(e) => setForm({ ...form, [f.key]: e.target.value })}
-              className="w-full px-3 py-2 rounded-md border border-input bg-background text-sm">
-              <option value="">Seleccionar</option>
-              {f.options?.map((o) => <option key={o.v} value={o.v}>{o.l}</option>)}
-            </select>
-          ) : f.key === "mapa_iframe" ? (
-            <textarea value={form[f.key] || ""} onChange={(e) => setForm({ ...form, [f.key]: e.target.value })}
-              placeholder='<iframe src="https://www.google.com/maps/embed?..." ...></iframe>'
-              rows={3}
-              className="w-full px-3 py-2 rounded-md border border-input bg-background text-sm sm:col-span-2" />
-          ) : (
-            <input type="text" value={form[f.key] || ""} onChange={(e) => setForm({ ...form, [f.key]: e.target.value })}
-              className="w-full px-3 py-2 rounded-md border border-input bg-background text-sm" />
-          )}
-        </div>
-      ))}
-
-      {/* Amenidades section for hospedaje */}
-      {tab === "comercios" && isHospedaje && (
-        <div className="sm:col-span-2">
-          <label className="text-xs text-muted-foreground block mb-2">Servicios / Amenidades</label>
-          <div className="flex flex-wrap gap-2">
-            {AMENIDADES_OPTIONS.map((a) => (
-              <button
-                key={a}
-                type="button"
-                onClick={() => toggleAmenidad(a)}
-                className={`px-3 py-1.5 rounded-lg text-xs font-medium border transition-colors ${
-                  amenidades.includes(a)
-                    ? "border-primary bg-primary/15 text-primary"
-                    : "border-border bg-muted/30 text-muted-foreground hover:text-foreground"
-                }`}
-              >
-                {amenidades.includes(a) && "✓ "}{a}
-              </button>
-            ))}
+      <div className="grid sm:grid-cols-2 gap-4">
+        {(fields[tab] || []).map((f) => (
+          <div key={f.key} className={f.key === "mapa_iframe" ? "sm:col-span-2" : ""}>
+            <label className="text-sm text-muted-foreground block mb-1.5">{f.label}</label>
+            {f.type === "select" ? (
+              <select value={form[f.key] || ""} onChange={(e) => setForm({ ...form, [f.key]: e.target.value })}
+                className="w-full px-3 py-2.5 rounded-lg border border-input bg-background text-sm focus:ring-2 focus:ring-primary/20 focus:border-primary transition-all">
+                <option value="">Seleccionar</option>
+                {f.options?.map((o) => <option key={o.v} value={o.v}>{o.l}</option>)}
+              </select>
+            ) : f.key === "mapa_iframe" ? (
+              <textarea value={form[f.key] || ""} onChange={(e) => setForm({ ...form, [f.key]: e.target.value })}
+                placeholder='<iframe src="https://www.google.com/maps/embed?..." ...></iframe>'
+                rows={3}
+                className="w-full px-3 py-2.5 rounded-lg border border-input bg-background text-sm focus:ring-2 focus:ring-primary/20 focus:border-primary transition-all" />
+            ) : (
+              <input type="text" value={form[f.key] || ""} onChange={(e) => setForm({ ...form, [f.key]: e.target.value })}
+                className="w-full px-3 py-2.5 rounded-lg border border-input bg-background text-sm focus:ring-2 focus:ring-primary/20 focus:border-primary transition-all" />
+            )}
           </div>
-        </div>
-      )}
+        ))}
 
-      <div>
-        <label className="text-xs text-muted-foreground block mb-1">Foto {isEdit && "(dejar vacío para mantener)"}</label>
-        <input type="file" accept="image/*" onChange={(e) => setFile(e.target.files?.[0] || null)} className="text-sm" />
-      </div>
-      <div className="sm:col-span-2">
-        <button onClick={save} disabled={saving}
-          className="bg-primary text-primary-foreground px-6 py-2 rounded-md text-sm font-medium disabled:opacity-50">
-          {saving ? "Guardando..." : isEdit ? "Actualizar" : "Guardar"}
-        </button>
+        {tab === "comercios" && isHospedaje && (
+          <div className="sm:col-span-2">
+            <label className="text-sm text-muted-foreground block mb-2">Servicios / Amenidades</label>
+            <div className="flex flex-wrap gap-2">
+              {AMENIDADES_OPTIONS.map((a) => (
+                <button
+                  key={a}
+                  type="button"
+                  onClick={() => toggleAmenidad(a)}
+                  className={cn(
+                    "px-3 py-1.5 rounded-lg text-xs font-medium border transition-all",
+                    amenidades.includes(a)
+                      ? "border-primary bg-primary/15 text-primary"
+                      : "border-border bg-muted/30 text-muted-foreground hover:text-foreground"
+                  )}
+                >
+                  {amenidades.includes(a) && "✓ "}{a}
+                </button>
+              ))}
+            </div>
+          </div>
+        )}
+
+        <div className="sm:col-span-2">
+          <label className="text-sm text-muted-foreground block mb-1.5">Foto {isEdit && "(dejar vacío para mantener)"}</label>
+          <input type="file" accept="image/*" onChange={(e) => setFile(e.target.files?.[0] || null)} className="text-sm" />
+        </div>
+        <div className="sm:col-span-2 pt-2">
+          <button onClick={save} disabled={saving}
+            className="bg-primary text-primary-foreground px-6 py-2.5 rounded-lg text-sm font-medium disabled:opacity-50 hover:opacity-90 transition-opacity">
+            {saving ? "Guardando..." : isEdit ? "Actualizar" : "Guardar"}
+          </button>
+        </div>
       </div>
     </div>
   );
@@ -422,7 +472,7 @@ function CommentModerator() {
 
   return (
     <div>
-      <div className="flex gap-2 mb-3">
+      <div className="flex flex-wrap gap-2 mb-4">
         {([
           { key: "experiencias", label: "Turismo" },
           { key: "comercios", label: "Comercios" },
@@ -430,39 +480,41 @@ function CommentModerator() {
           <button
             key={item.key}
             onClick={() => setSource(item.key)}
-            className={`px-3 py-1.5 rounded-lg text-xs font-medium transition-colors border ${
-              source === item.key ? "border-primary bg-primary/10 text-primary" : "border-border bg-muted/30 text-muted-foreground"
-            }`}
+            className={cn(
+              "px-4 py-2 rounded-lg text-sm font-medium transition-all border",
+              source === item.key ? "border-primary bg-primary/10 text-primary" : "border-border bg-card text-muted-foreground hover:text-foreground"
+            )}
           >
             {item.label}
           </button>
         ))}
       </div>
-      <div className="flex gap-2 mb-6">
+      <div className="flex flex-wrap gap-2 mb-6">
         {(["pendiente", "aprobada", "rechazada"] as const).map((f) => (
           <button
             key={f}
             onClick={() => setFilter(f)}
-            className={`px-3 py-1.5 rounded-lg text-xs font-medium transition-colors border ${
-              filter === f ? "border-primary bg-primary/10 text-primary" : "border-border bg-muted/30 text-muted-foreground"
-            }`}
+            className={cn(
+              "px-4 py-2 rounded-lg text-sm font-medium transition-all border",
+              filter === f ? "border-primary bg-primary/10 text-primary" : "border-border bg-card text-muted-foreground hover:text-foreground"
+            )}
           >
             {f.charAt(0).toUpperCase() + f.slice(1)}s
           </button>
         ))}
       </div>
       {loading ? (
-        <p className="text-muted-foreground text-center py-8">Cargando...</p>
+        <p className="text-muted-foreground text-center py-12">Cargando...</p>
       ) : comments.length === 0 ? (
-        <p className="text-muted-foreground text-center py-8">Sin comentarios {filter}s</p>
+        <p className="text-muted-foreground text-center py-12">Sin comentarios {filter}s</p>
       ) : (
         <div className="space-y-3">
           {comments.map((c: any) => (
-            <div key={c.id} className="bg-card border border-border rounded-lg p-4">
+            <div key={c.id} className="bg-card border border-border rounded-xl p-5">
               <div className="flex items-start justify-between gap-3">
                 <div className="flex-1 min-w-0">
                   <div className="flex items-center gap-2 mb-1">
-                    <span className="font-medium text-sm">{c.nombre_usuario}</span>
+                    <span className="font-semibold text-sm">{c.nombre_usuario}</span>
                     <span className="text-xs text-muted-foreground">
                       {"⭐".repeat(c.calificacion)}
                     </span>
@@ -474,26 +526,26 @@ function CommentModerator() {
                   {c.imagenes && c.imagenes.length > 0 && (
                     <div className="flex flex-wrap gap-2 mt-3">
                       {c.imagenes.map((imgUrl: string, index: number) => (
-                        <img key={`${c.id}-${index}`} src={imgUrl} alt="Imagen adjunta" className="w-16 h-16 object-cover rounded border border-border" />
+                        <img key={`${c.id}-${index}`} src={imgUrl} alt="Imagen adjunta" className="w-16 h-16 object-cover rounded-lg border border-border" />
                       ))}
                     </div>
                   )}
-                  <p className="text-xs text-muted-foreground mt-1">
+                  <p className="text-xs text-muted-foreground mt-2">
                     {new Date(c.created_at).toLocaleDateString("es-CL")}
                   </p>
                 </div>
-                <div className="flex gap-1.5 shrink-0">
+                <div className="flex gap-2 shrink-0">
                   {filter === "pendiente" && (
                     <>
                       <button
                         onClick={() => updateStatus(c.id, "aprobada")}
-                        className="px-3 py-1.5 text-xs bg-primary/15 text-primary rounded-md hover:bg-primary/25"
+                        className="px-3 py-2 text-xs bg-primary/15 text-primary rounded-lg hover:bg-primary/25 font-medium transition-colors"
                       >
                         Aprobar
                       </button>
                       <button
                         onClick={() => updateStatus(c.id, "rechazada")}
-                        className="px-3 py-1.5 text-xs bg-destructive/15 text-destructive rounded-md hover:bg-destructive/25"
+                        className="px-3 py-2 text-xs bg-destructive/15 text-destructive rounded-lg hover:bg-destructive/25 font-medium transition-colors"
                       >
                         Rechazar
                       </button>
@@ -501,9 +553,9 @@ function CommentModerator() {
                   )}
                   <button
                     onClick={() => deleteComment(c.id)}
-                    className="p-1.5 bg-destructive/10 rounded-md hover:bg-destructive/20"
+                    className="p-2 bg-destructive/10 rounded-lg hover:bg-destructive/20 transition-colors"
                   >
-                    <Trash2 className="w-3.5 h-3.5 text-destructive" />
+                    <Trash2 className="w-4 h-4 text-destructive" />
                   </button>
                 </div>
               </div>
@@ -531,7 +583,6 @@ function PaymentsManager() {
     const { data } = await query;
     setPagos(data || []);
 
-    // Fetch profiles for all user_ids
     const userIds = [...new Set((data || []).map((p: any) => p.user_id).filter(Boolean))];
     if (userIds.length > 0) {
       const { data: perfilesData } = await (supabase.from("perfiles" as any).select("*") as any)
@@ -545,67 +596,65 @@ function PaymentsManager() {
 
   useEffect(() => { fetchPagos(); }, [filter]);
 
-  const estadoColor: Record<string, string> = {
-    activa: "bg-green-100 text-green-800",
-    pendiente: "bg-yellow-100 text-yellow-800",
-    rechazada: "bg-red-100 text-red-800",
+  const estadoBadge: Record<string, string> = {
+    activa: "bg-emerald-500/15 text-emerald-400 border-emerald-500/20",
+    pendiente: "bg-amber-500/15 text-amber-400 border-amber-500/20",
+    rechazada: "bg-red-500/15 text-red-400 border-red-500/20",
   };
 
   return (
     <div>
-      <div className="flex gap-2 mb-6">
+      <div className="flex flex-wrap gap-2 mb-6">
         {(["todos", "activa", "pendiente", "rechazada"] as const).map((f) => (
           <button
             key={f}
             onClick={() => setFilter(f)}
-            className={`px-3 py-1.5 rounded-lg text-xs font-medium transition-colors border ${
-              filter === f ? "border-primary bg-primary/10 text-primary" : "border-border bg-muted/30 text-muted-foreground"
-            }`}
+            className={cn(
+              "px-4 py-2 rounded-lg text-sm font-medium transition-all border",
+              filter === f ? "border-primary bg-primary/10 text-primary" : "border-border bg-card text-muted-foreground hover:text-foreground"
+            )}
           >
             {f === "todos" ? "Todos" : f.charAt(0).toUpperCase() + f.slice(1)}
           </button>
         ))}
       </div>
       {loading ? (
-        <p className="text-muted-foreground text-center py-8">Cargando...</p>
+        <p className="text-muted-foreground text-center py-12">Cargando...</p>
       ) : pagos.length === 0 ? (
-        <p className="text-muted-foreground text-center py-8">Sin pagos registrados</p>
+        <p className="text-muted-foreground text-center py-12">Sin pagos registrados</p>
       ) : (
         <div className="space-y-3">
           {pagos.map((p: any) => {
             const perfil = p.user_id ? perfiles[p.user_id] : null;
             return (
-              <div key={p.id} className="bg-card border border-border rounded-lg p-4">
+              <div key={p.id} className="bg-card border border-border rounded-xl p-5">
                 <div className="flex items-start justify-between gap-3">
                   <div className="flex-1 min-w-0">
                     {perfil ? (
-                      <div className="mb-2">
-                        <p className="font-semibold text-sm text-foreground">
+                      <div className="mb-3">
+                        <p className="font-semibold text-foreground">
                           {perfil.nombre} {perfil.apellido}
                         </p>
-                        <p className="text-xs text-muted-foreground">📞 {perfil.telefono}</p>
-                        <p className="text-xs text-muted-foreground">✉️ {perfil.email}</p>
-                        <p className="text-xs text-muted-foreground">🏷️ {perfil.descripcion_servicio}</p>
+                        <p className="text-sm text-muted-foreground mt-0.5">📞 {perfil.telefono} · ✉️ {perfil.email}</p>
+                        {perfil.descripcion_servicio && (
+                          <p className="text-sm text-muted-foreground mt-0.5">🏷️ {perfil.descripcion_servicio}</p>
+                        )}
                       </div>
                     ) : (
-                      <p className="font-medium text-sm mb-1">{p.user_email || p.user_id || "Sin usuario"}</p>
+                      <p className="font-semibold text-foreground mb-2">{p.user_email || p.user_id || "Sin usuario"}</p>
                     )}
-                    <p className="text-xs text-muted-foreground">
-                      Monto: <span className="font-semibold">${p.monto?.toLocaleString("es-CL")}</span>
-                    </p>
-                    {p.fecha_inicio && (
-                      <p className="text-xs text-muted-foreground">
-                        Vigencia: {new Date(p.fecha_inicio).toLocaleDateString("es-CL")} — {new Date(p.fecha_fin).toLocaleDateString("es-CL")}
-                      </p>
-                    )}
-                    <p className="text-xs text-muted-foreground">
-                      Creado: {new Date(p.created_at).toLocaleString("es-CL")}
-                    </p>
+                    <div className="flex flex-wrap gap-x-6 gap-y-1 text-sm text-muted-foreground">
+                      <span>Monto: <span className="font-semibold text-foreground">${p.monto?.toLocaleString("es-CL")}</span></span>
+                      {p.fecha_inicio && (
+                        <span>{new Date(p.fecha_inicio).toLocaleDateString("es-CL")} — {new Date(p.fecha_fin).toLocaleDateString("es-CL")}</span>
+                      )}
+                      <span>{new Date(p.created_at).toLocaleString("es-CL")}</span>
+                    </div>
                     {p.mercadopago_payment_id && (
-                      <p className="text-xs text-muted-foreground">MP ID: {p.mercadopago_payment_id}</p>
+                      <p className="text-xs text-muted-foreground mt-1 font-mono">MP: {p.mercadopago_payment_id}</p>
                     )}
                   </div>
-                  <span className={`px-2 py-1 rounded-full text-xs font-medium ${estadoColor[p.estado] || "bg-muted text-muted-foreground"}`}>
+                  <span className={cn("px-3 py-1.5 rounded-full text-xs font-semibold border", estadoBadge[p.estado] || "bg-muted text-muted-foreground border-border")}>
                     {p.estado}
                   </span>
                 </div>
@@ -646,37 +695,40 @@ function NotificationsManager() {
 
   return (
     <div>
-      <div className="flex items-center justify-between mb-4">
+      <div className="flex items-center justify-between mb-6">
         <p className="text-sm text-muted-foreground">
-          {unreadCount > 0 ? `${unreadCount} sin leer` : "Todo al día"}
+          {unreadCount > 0 ? `${unreadCount} sin leer` : "Todo al día ✨"}
         </p>
         {unreadCount > 0 && (
-          <button onClick={markAllRead} className="text-xs text-primary hover:underline">
+          <button onClick={markAllRead} className="text-sm text-primary hover:underline font-medium">
             Marcar todas como leídas
           </button>
         )}
       </div>
       {loading ? (
-        <p className="text-muted-foreground text-center py-8">Cargando...</p>
+        <p className="text-muted-foreground text-center py-12">Cargando...</p>
       ) : notifs.length === 0 ? (
-        <p className="text-muted-foreground text-center py-8">Sin notificaciones</p>
+        <p className="text-muted-foreground text-center py-12">Sin notificaciones</p>
       ) : (
         <div className="space-y-3">
           {notifs.map((n: any) => (
-            <div key={n.id} className={`bg-card border rounded-lg p-4 ${!n.leida ? 'border-primary/50 bg-primary/5' : 'border-border'}`}>
+            <div key={n.id} className={cn(
+              "bg-card border rounded-xl p-5 transition-colors",
+              !n.leida ? "border-primary/40 bg-primary/5" : "border-border"
+            )}>
               <div className="flex items-start justify-between gap-3">
                 <div className="flex-1 min-w-0">
                   <div className="flex items-center gap-2 mb-1">
-                    <Bell className={`w-4 h-4 ${!n.leida ? 'text-primary' : 'text-muted-foreground'}`} />
-                    <p className="font-medium text-sm">{n.titulo}</p>
+                    <Bell className={cn("w-4 h-4", !n.leida ? "text-primary" : "text-muted-foreground")} />
+                    <p className="font-semibold text-sm text-foreground">{n.titulo}</p>
                   </div>
-                  <p className="text-sm text-muted-foreground">{n.mensaje}</p>
-                  <p className="text-xs text-muted-foreground mt-1">
+                  <p className="text-sm text-muted-foreground ml-6">{n.mensaje}</p>
+                  <p className="text-xs text-muted-foreground mt-2 ml-6">
                     {new Date(n.created_at).toLocaleString("es-CL")}
                   </p>
                 </div>
                 {!n.leida && (
-                  <button onClick={() => markRead(n.id)} className="p-1.5 bg-primary/10 rounded-md hover:bg-primary/20" title="Marcar como leída">
+                  <button onClick={() => markRead(n.id)} className="p-2 bg-primary/10 rounded-lg hover:bg-primary/20 transition-colors" title="Marcar como leída">
                     <Check className="w-4 h-4 text-primary" />
                   </button>
                 )}
