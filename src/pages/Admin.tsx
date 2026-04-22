@@ -570,8 +570,9 @@ function CommentModerator() {
 function PaymentsManager() {
   const [pagos, setPagos] = useState<any[]>([]);
   const [perfiles, setPerfiles] = useState<Record<string, any>>({});
+  const [comercios, setComercios] = useState<Record<string, any>>({});
   const [loading, setLoading] = useState(true);
-  const [filter, setFilter] = useState<"todos" | "activa" | "pendiente" | "rechazada">("todos");
+  const [filter, setFilter] = useState<"todos" | "activa" | "pendiente" | "rechazada" | "expirada">("todos");
 
   const fetchPagos = async () => {
     setLoading(true);
@@ -591,10 +592,46 @@ function PaymentsManager() {
       (perfilesData || []).forEach((p: any) => { map[p.user_id] = p; });
       setPerfiles(map);
     }
+
+    const comercioIds = [...new Set((data || []).map((p: any) => p.comercio_id).filter(Boolean))] as string[];
+    if (comercioIds.length > 0) {
+      const { data: comerciosData } = await supabase.from("comercios").select("id, nombre").in("id", comercioIds);
+      const map: Record<string, any> = {};
+      (comerciosData || []).forEach((c: any) => { map[c.id] = c; });
+      setComercios(map);
+    }
     setLoading(false);
   };
 
   useEffect(() => { fetchPagos(); }, [filter]);
+
+  // Compute stats from all data (not filtered)
+  const [allPagos, setAllPagos] = useState<any[]>([]);
+  useEffect(() => {
+    (async () => {
+      const { data } = await (supabase.from("membresias").select("*") as any);
+      setAllPagos(data || []);
+    })();
+  }, [pagos]);
+
+  const stats = {
+    activa: allPagos.filter((p: any) => p.estado === "activa").length,
+    pendiente: allPagos.filter((p: any) => p.estado === "pendiente").length,
+    rechazada: allPagos.filter((p: any) => p.estado === "rechazada").length,
+    expirada: allPagos.filter((p: any) => {
+      if (p.estado !== "activa" || !p.fecha_fin) return false;
+      return new Date(p.fecha_fin) < new Date();
+    }).length,
+    totalIngresos: allPagos.filter((p: any) => p.estado === "activa").reduce((sum: number, p: any) => sum + (p.monto || 0), 0),
+    recurrentes: allPagos.filter((p: any) => p.auto_recurrente).length,
+  };
+
+  const statCards = [
+    { label: "Activas", value: stats.activa, filterKey: "activa" as const, color: "text-emerald-400", bg: "bg-emerald-500/10 border-emerald-500/20" },
+    { label: "Pendientes", value: stats.pendiente, filterKey: "pendiente" as const, color: "text-amber-400", bg: "bg-amber-500/10 border-amber-500/20" },
+    { label: "Rechazadas", value: stats.rechazada, filterKey: "rechazada" as const, color: "text-red-400", bg: "bg-red-500/10 border-red-500/20" },
+    { label: "Ingresos activos", value: `$${stats.totalIngresos.toLocaleString("es-CL")}`, filterKey: "todos" as const, color: "text-primary", bg: "bg-primary/10 border-primary/20" },
+  ];
 
   const estadoBadge: Record<string, string> = {
     activa: "bg-emerald-500/15 text-emerald-400 border-emerald-500/20",
@@ -602,8 +639,45 @@ function PaymentsManager() {
     rechazada: "bg-red-500/15 text-red-400 border-red-500/20",
   };
 
+  const isExpiringSoon = (fechaFin: string) => {
+    if (!fechaFin) return false;
+    const diff = new Date(fechaFin).getTime() - Date.now();
+    return diff > 0 && diff < 7 * 24 * 60 * 60 * 1000;
+  };
+
   return (
     <div>
+      {/* Summary cards */}
+      <div className="grid grid-cols-2 lg:grid-cols-4 gap-4 mb-8">
+        {statCards.map((s) => (
+          <button
+            key={s.label}
+            onClick={() => setFilter(s.filterKey)}
+            className={cn(
+              "rounded-xl border p-4 text-left transition-all hover:scale-[1.02]",
+              filter === s.filterKey ? "ring-2 ring-primary/40" : "",
+              s.bg
+            )}
+          >
+            <p className="text-xs font-medium text-muted-foreground mb-1">{s.label}</p>
+            <p className={cn("text-2xl font-bold", s.color)}>{s.value}</p>
+          </button>
+        ))}
+      </div>
+
+      {/* Extra info row */}
+      <div className="flex flex-wrap items-center gap-4 mb-6">
+        <span className="text-sm text-muted-foreground">
+          🔄 {stats.recurrentes} recurrentes
+        </span>
+        {stats.expirada > 0 && (
+          <span className="text-sm text-amber-400">
+            ⚠️ {stats.expirada} por vencer / vencidas
+          </span>
+        )}
+      </div>
+
+      {/* Filter pills */}
       <div className="flex flex-wrap gap-2 mb-6">
         {(["todos", "activa", "pendiente", "rechazada"] as const).map((f) => (
           <button
@@ -618,6 +692,7 @@ function PaymentsManager() {
           </button>
         ))}
       </div>
+
       {loading ? (
         <p className="text-muted-foreground text-center py-12">Cargando...</p>
       ) : pagos.length === 0 ? (
@@ -626,37 +701,50 @@ function PaymentsManager() {
         <div className="space-y-3">
           {pagos.map((p: any) => {
             const perfil = p.user_id ? perfiles[p.user_id] : null;
+            const comercio = p.comercio_id ? comercios[p.comercio_id] : null;
+            const expiringSoon = p.fecha_fin && isExpiringSoon(p.fecha_fin);
             return (
-              <div key={p.id} className="bg-card border border-border rounded-xl p-5">
+              <div key={p.id} className={cn(
+                "bg-card border rounded-xl p-5 transition-colors",
+                expiringSoon ? "border-amber-500/40" : "border-border"
+              )}>
                 <div className="flex items-start justify-between gap-3">
                   <div className="flex-1 min-w-0">
                     {perfil ? (
-                      <div className="mb-3">
+                      <div className="mb-2">
                         <p className="font-semibold text-foreground">
                           {perfil.nombre} {perfil.apellido}
                         </p>
                         <p className="text-sm text-muted-foreground mt-0.5">📞 {perfil.telefono} · ✉️ {perfil.email}</p>
-                        {perfil.descripcion_servicio && (
-                          <p className="text-sm text-muted-foreground mt-0.5">🏷️ {perfil.descripcion_servicio}</p>
-                        )}
                       </div>
                     ) : (
                       <p className="font-semibold text-foreground mb-2">{p.user_email || p.user_id || "Sin usuario"}</p>
                     )}
-                    <div className="flex flex-wrap gap-x-6 gap-y-1 text-sm text-muted-foreground">
+                    {comercio && (
+                      <p className="text-sm text-muted-foreground mb-2">🏪 {comercio.nombre}</p>
+                    )}
+                    <div className="flex flex-wrap gap-x-5 gap-y-1 text-sm text-muted-foreground">
                       <span>Monto: <span className="font-semibold text-foreground">${p.monto?.toLocaleString("es-CL")}</span></span>
                       {p.fecha_inicio && (
-                        <span>{new Date(p.fecha_inicio).toLocaleDateString("es-CL")} — {new Date(p.fecha_fin).toLocaleDateString("es-CL")}</span>
+                        <span>
+                          {new Date(p.fecha_inicio).toLocaleDateString("es-CL")} — {new Date(p.fecha_fin).toLocaleDateString("es-CL")}
+                          {expiringSoon && <span className="text-amber-400 ml-1 text-xs font-medium">⚠ Por vencer</span>}
+                        </span>
                       )}
-                      <span>{new Date(p.created_at).toLocaleString("es-CL")}</span>
+                      {p.auto_recurrente && <span className="text-primary text-xs font-medium">🔄 Recurrente</span>}
                     </div>
                     {p.mercadopago_payment_id && (
                       <p className="text-xs text-muted-foreground mt-1 font-mono">MP: {p.mercadopago_payment_id}</p>
                     )}
+                    <p className="text-xs text-muted-foreground mt-1">
+                      {new Date(p.created_at).toLocaleString("es-CL")}
+                    </p>
                   </div>
-                  <span className={cn("px-3 py-1.5 rounded-full text-xs font-semibold border", estadoBadge[p.estado] || "bg-muted text-muted-foreground border-border")}>
-                    {p.estado}
-                  </span>
+                  <div className="flex flex-col items-end gap-2 shrink-0">
+                    <span className={cn("px-3 py-1.5 rounded-full text-xs font-semibold border", estadoBadge[p.estado] || "bg-muted text-muted-foreground border-border")}>
+                      {p.estado}
+                    </span>
+                  </div>
                 </div>
               </div>
             );
