@@ -7,12 +7,14 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/com
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { toast } from "sonner";
 import { CreditCard, CheckCircle, Store } from "lucide-react";
+import { useNavigate } from "react-router-dom";
 
 const MONTO_MEMBRESIA = 1000; // CLP
 
 export default function Membresia() {
   const [comercioId, setComercioId] = useState("");
   const [loading, setLoading] = useState(false);
+  const navigate = useNavigate();
 
   const { data: comercios } = useQuery({
     queryKey: ["comercios-membresia"],
@@ -33,6 +35,14 @@ export default function Membresia() {
       toast.error("Selecciona un comercio");
       return;
     }
+
+    const { data: { user } } = await supabase.auth.getUser();
+    if (!user) {
+      toast.error("Debes iniciar sesión para pagar");
+      navigate("/login");
+      return;
+    }
+
     setLoading(true);
     try {
       const { data, error } = await supabase.functions.invoke(
@@ -42,6 +52,8 @@ export default function Membresia() {
             comercio_id: comercioId,
             comercio_nombre: selectedComercio?.nombre,
             monto: MONTO_MEMBRESIA,
+            user_id: user.id,
+            user_email: user.email,
           },
         }
       );
@@ -58,7 +70,6 @@ export default function Membresia() {
       setLoading(false);
     }
   };
-
   return (
     <div className="min-h-screen bg-background">
       <div className="container mx-auto px-4 py-8 max-w-2xl">
