@@ -54,6 +54,10 @@ Deno.serve(async (req) => {
     const monto = MEMBERSHIP_AMOUNT_CLP
 
     // Create MercadoPago preapproval (recurring subscription)
+    // NOTE: We intentionally omit `payer_email`. When payer_email is sent,
+    // MercadoPago requires the logged-in MP account to match exactly, otherwise
+    // the "Confirmar" button stays disabled. Leaving it out lets the user pay
+    // with whichever MP account they are logged into.
     const preapprovalRes = await fetch('https://api.mercadopago.com/preapproval', {
       method: 'POST',
       headers: {
@@ -68,7 +72,6 @@ Deno.serve(async (req) => {
           transaction_amount: monto,
           currency_id: 'CLP',
         },
-        payer_email: authedUserEmail,
         back_url: 'https://puertocisnes.cl/membresia-resultado',
         notification_url: `${supabaseUrl}/functions/v1/mercadopago-webhook`,
         external_reference: authedUserId,
