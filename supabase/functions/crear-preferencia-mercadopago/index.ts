@@ -5,6 +5,10 @@ const corsHeaders = {
   'Access-Control-Allow-Headers': 'authorization, x-client-info, apikey, content-type',
 }
 
+// Server-enforced fixed monthly membership price (CLP).
+// Never trust client-supplied amounts.
+const MEMBERSHIP_AMOUNT_CLP = 7500
+
 Deno.serve(async (req) => {
   if (req.method === 'OPTIONS') {
     return new Response('ok', { headers: corsHeaders })
@@ -16,17 +20,38 @@ Deno.serve(async (req) => {
       throw new Error('MERCADOPAGO_ACCESS_TOKEN no está configurado')
     }
 
-    const { comercio_id, comercio_nombre, monto, user_id, user_email } = await req.json()
+    const supabaseUrl = Deno.env.get('SUPABASE_URL')!
+    const serviceRoleKey = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!
+    const anonKey = Deno.env.get('SUPABASE_ANON_KEY')!
 
-    if (!monto) {
+    // ---- Authenticate caller ----
+    const authHeader = req.headers.get('Authorization') || ''
+    const token = authHeader.replace(/^Bearer\s+/i, '')
+    if (!token) {
       return new Response(
-        JSON.stringify({ error: 'monto es requerido' }),
-        { status: 400, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
+        JSON.stringify({ error: 'No autenticado' }),
+        { status: 401, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
       )
     }
 
-    const supabaseUrl = Deno.env.get('SUPABASE_URL')!
-    const supabaseKey = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!
+    const authClient = createClient(supabaseUrl, anonKey, {
+      global: { headers: { Authorization: `Bearer ${token}` } },
+    })
+    const { data: userData, error: userErr } = await authClient.auth.getUser(token)
+    if (userErr || !userData?.user) {
+      return new Response(
+        JSON.stringify({ error: 'Sesión inválida' }),
+        { status: 401, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
+      )
+    }
+    const authedUserId = userData.user.id
+    const authedUserEmail = userData.user.email || ''
+
+    // ---- Read non-sensitive body fields only ----
+    const body = await req.json().catch(() => ({} as any))
+    const { comercio_id, comercio_nombre } = body || {}
+    // monto, user_id and user_email are derived server-side; client values are ignored.
+    const monto = MEMBERSHIP_AMOUNT_CLP
 
     // Create MercadoPago preapproval (recurring subscription)
     const preapprovalRes = await fetch('https://api.mercadopago.com/preapproval', {
@@ -43,10 +68,10 @@ Deno.serve(async (req) => {
           transaction_amount: monto,
           currency_id: 'CLP',
         },
-        payer_email: user_email || '',
+        payer_email: authedUserEmail,
         back_url: 'https://puertocisnes.cl/membresia-resultado',
         notification_url: `${supabaseUrl}/functions/v1/mercadopago-webhook`,
-        external_reference: user_id || comercio_id,
+        external_reference: authedUserId,
         status: 'pending',
       }),
     })
@@ -60,8 +85,8 @@ Deno.serve(async (req) => {
 
     console.log('Preapproval created:', preapprovalData.id, 'status:', preapprovalData.status)
 
-    // Save membership record in DB
-    const supabase = createClient(supabaseUrl, supabaseKey)
+    // Save membership record in DB using service role (bypasses RLS for inserts).
+    const supabase = createClient(supabaseUrl, serviceRoleKey)
 
     await supabase.from('membresias').insert({
       ...(comercio_id ? { comercio_id } : {}),
@@ -69,8 +94,8 @@ Deno.serve(async (req) => {
       monto,
       mercadopago_preapproval_id: preapprovalData.id,
       auto_recurrente: true,
-      ...(user_id ? { user_id } : {}),
-      ...(user_email ? { user_email } : {}),
+      user_id: authedUserId,
+      user_email: authedUserEmail,
     })
 
     return new Response(
