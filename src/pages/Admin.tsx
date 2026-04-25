@@ -53,7 +53,22 @@ export default function Admin() {
   const navigate = useNavigate();
   const isMobile = useIsMobile();
 
-  const ADMIN_EMAIL = "admin@puertocisnes.cl";
+  const checkAdminAccess = async (s: Session | null) => {
+    if (!s) {
+      navigate("/");
+      return false;
+    }
+    const { data: adminRow } = await supabase
+      .from("admin_users" as any)
+      .select("id")
+      .eq("user_id", s.user.id)
+      .maybeSingle();
+    if (!adminRow) {
+      navigate("/");
+      return false;
+    }
+    return true;
+  };
 
   // Fetch unread notifications count
   const { data: unreadNotifs = 0 } = useQuery({
@@ -66,17 +81,18 @@ export default function Admin() {
   });
 
   useEffect(() => {
-    supabase.auth.getSession().then(({ data: { session: s } }) => {
+    supabase.auth.getSession().then(async ({ data: { session: s } }) => {
       setSession(s);
-      if (!s || s.user.email !== ADMIN_EMAIL) {
+      const ok = await checkAdminAccess(s);
+      if (ok) setLoading(false);
+    });
+    const { data: { subscription } } = supabase.auth.onAuthStateChange(async (_e, s) => {
+      setSession(s);
+      if (_e === "SIGNED_OUT") {
         navigate("/");
         return;
       }
-      setLoading(false);
-    });
-    const { data: { subscription } } = supabase.auth.onAuthStateChange((_e, s) => {
-      setSession(s);
-      if (_e === "SIGNED_OUT" || (s && s.user.email !== ADMIN_EMAIL)) navigate("/");
+      if (s) await checkAdminAccess(s);
     });
     return () => subscription.unsubscribe();
   }, [navigate]);

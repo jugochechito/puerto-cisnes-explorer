@@ -17,8 +17,13 @@ export default function Login() {
     if (error) {
       toast.error("Credenciales inválidas");
     } else {
-      const isAdmin = data.user?.email === "admin@puertocisnes.cl";
-      navigate(isAdmin ? "/admin" : "/dashboard");
+      // Determine admin status from server-backed admin_users table (not hardcoded email)
+      const { data: adminRow } = await supabase
+        .from("admin_users" as any)
+        .select("id")
+        .eq("user_id", data.user!.id)
+        .maybeSingle();
+      navigate(adminRow ? "/admin" : "/dashboard");
     }
     setLoading(false);
   };

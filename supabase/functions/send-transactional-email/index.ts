@@ -250,11 +250,12 @@ Deno.serve(async (req) => {
       { status: 200, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
     )
   } catch (err) {
-    console.error('Email send error', { error: err.message })
+    const errMessage = err instanceof Error ? err.message : String(err)
+    console.error('Email send error', { error: errMessage })
     await supabase.from('email_send_log').insert({
       message_id: messageId, template_name: templateName,
       recipient_email: effectiveRecipient, status: 'failed',
-      error_message: err.message,
+      error_message: errMessage,
     })
     return new Response(
       JSON.stringify({ error: 'Failed to send email' }),
