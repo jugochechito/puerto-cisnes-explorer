@@ -185,52 +185,11 @@ Deno.serve(async (req) => {
         console.log('Authorized payment status:', authorizedPayment.status, 'preapproval:', authorizedPayment.preapproval_id)
 
         if (authorizedPayment.status === 'approved') {
-          // Extend membership by 1 month
-          const now = new Date()
-          const fechaFin = new Date(now)
-          fechaFin.setMonth(fechaFin.getMonth() + 1)
-
-          const { error } = await supabase
-            .from('membresias')
-            .update({
-              estado: 'activa',
-              mercadopago_payment_id: String(authorizedPayment.id),
-              fecha_inicio: now.toISOString(),
-              fecha_fin: fechaFin.toISOString(),
-            })
-            .eq('mercadopago_preapproval_id', authorizedPayment.preapproval_id)
-
-          if (error) {
-            console.error('Error extending membresia:', error)
-          } else {
-            console.log('Membresia renewed for preapproval:', authorizedPayment.preapproval_id)
-
-            // Notify admin about renewal
-            const { data: membresia } = await supabase
-              .from('membresias')
-              .select('user_id, user_email')
-              .eq('mercadopago_preapproval_id', authorizedPayment.preapproval_id)
-              .maybeSingle()
-
-            let perfilInfo = ''
-            if (membresia?.user_id) {
-              const { data: perfil } = await supabase
-                .from('perfiles')
-                .select('nombre, apellido, email')
-                .eq('user_id', membresia.user_id)
-                .maybeSingle()
-              if (perfil) {
-                perfilInfo = `\n👤 ${perfil.nombre} ${perfil.apellido}\n📧 ${perfil.email}`
-              }
-            }
-
-            await supabase.from('notificaciones_admin').insert({
-              titulo: '🔄 Renovación de suscripción',
-              mensaje: `Se ha renovado automáticamente una membresía. Monto: $${authorizedPayment.transaction_amount || 'N/A'} CLP.${perfilInfo}`,
-              tipo: 'pago',
-              referencia_id: String(authorizedPayment.id),
-            })
-          }
+          await activateMembership(supabase, {
+            preapprovalId: authorizedPayment.preapproval_id,
+            paymentId: String(authorizedPayment.id),
+            transactionAmount: authorizedPayment.transaction_amount ?? null,
+          })
         } else if (authorizedPayment.status === 'rejected') {
           // Payment failed - notify admin but keep service active
           const { data: membresia } = await supabase
