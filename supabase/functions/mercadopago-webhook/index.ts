@@ -47,26 +47,11 @@ Deno.serve(async (req) => {
         console.log('Preapproval status:', preapproval.status, 'id:', preapproval.id)
 
         if (preapproval.status === 'authorized') {
-          // Subscription is active - activate membership
-          const now = new Date()
-          const fechaFin = new Date(now)
-          fechaFin.setMonth(fechaFin.getMonth() + 1)
-
-          const { error } = await supabase
-            .from('membresias')
-            .update({
-              estado: 'activa',
-              fecha_inicio: now.toISOString(),
-              fecha_fin: fechaFin.toISOString(),
-            })
-            .eq('mercadopago_preapproval_id', preapproval.id)
-
-          if (error) {
-            console.error('Error updating membresia:', error)
-          } else {
-            console.log('Membresia activated via preapproval:', preapproval.id)
-            await sendWelcomeAndNotify(supabase, preapproval.id, preapproval.external_reference, null)
-          }
+          await activateMembership(supabase, {
+            preapprovalId: preapproval.id,
+            paymentId: null,
+            transactionAmount: preapproval.auto_recurring?.transaction_amount ?? null,
+          })
         } else if (preapproval.status === 'paused' || preapproval.status === 'cancelled') {
           // Notify admin but keep service active
           const { data: membresia } = await supabase
