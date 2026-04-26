@@ -52,6 +52,7 @@ Deno.serve(async (req) => {
     const { comercio_id, comercio_nombre } = body || {}
     // monto, user_id and user_email are derived server-side; client values are ignored.
     const monto = MEMBERSHIP_AMOUNT_CLP
+    const membershipId = crypto.randomUUID()
 
     // Create MercadoPago preapproval (recurring subscription).
     // MercadoPago requires payer_email. The buyer must log in to MP with this
