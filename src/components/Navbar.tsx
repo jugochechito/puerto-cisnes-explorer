@@ -69,6 +69,15 @@ export default function Navbar() {
               {l.label}
             </Link>
           ))}
+          {session && (
+            <button
+              onClick={goToPanel}
+              className="inline-flex items-center gap-1.5 bg-primary text-primary-foreground px-3 py-1.5 rounded-full text-sm font-medium hover:opacity-90 transition-opacity"
+            >
+              <LayoutDashboard className="w-4 h-4" />
+              Mi Panel
+            </button>
+          )}
         </div>
 
         {/* Mobile toggle */}
