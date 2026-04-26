@@ -379,7 +379,7 @@ async function sendWelcomeAndNotify(
   const recipientEmail = membresia?.user_email
   if (recipientEmail) {
     try {
-      await supabase.functions.invoke('send-transactional-email', {
+      const { error } = await supabase.functions.invoke('send-transactional-email', {
         body: {
           templateName: 'welcome-subscriber',
           recipientEmail,
@@ -387,7 +387,12 @@ async function sendWelcomeAndNotify(
           templateData: { nombre: nombreUsuario || undefined },
         },
       })
-      console.log('Welcome email sent to:', recipientEmail)
+
+      if (error) {
+        console.error('Failed to send welcome email:', error)
+      } else {
+        console.log('Welcome email queued for:', recipientEmail)
+      }
     } catch (emailErr) {
       console.error('Failed to send welcome email:', emailErr)
     }
