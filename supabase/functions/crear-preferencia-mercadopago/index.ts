@@ -53,11 +53,16 @@ Deno.serve(async (req) => {
     // monto, user_id and user_email are derived server-side; client values are ignored.
     const monto = MEMBERSHIP_AMOUNT_CLP
 
-    // Create MercadoPago preapproval (recurring subscription)
-    // NOTE: We intentionally omit `payer_email`. When payer_email is sent,
-    // MercadoPago requires the logged-in MP account to match exactly, otherwise
-    // the "Confirmar" button stays disabled. Leaving it out lets the user pay
-    // with whichever MP account they are logged into.
+    // Create MercadoPago preapproval (recurring subscription).
+    // MercadoPago requires payer_email. The buyer must log in to MP with this
+    // same email for the "Confirmar" button to enable.
+    if (!authedUserEmail) {
+      return new Response(
+        JSON.stringify({ error: 'Tu cuenta no tiene email asociado. Actualiza tu perfil.' }),
+        { status: 400, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
+      )
+    }
+
     const preapprovalRes = await fetch('https://api.mercadopago.com/preapproval', {
       method: 'POST',
       headers: {
@@ -66,6 +71,7 @@ Deno.serve(async (req) => {
       },
       body: JSON.stringify({
         reason: `Membresía Mensual - ${comercio_nombre || 'PuertoCisnes.cl'}`,
+        payer_email: authedUserEmail,
         auto_recurring: {
           frequency: 1,
           frequency_type: 'months',
