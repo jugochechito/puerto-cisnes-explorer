@@ -7,7 +7,7 @@ const corsHeaders = {
 
 // Server-enforced fixed monthly membership price (CLP).
 // Never trust client-supplied amounts.
-const MEMBERSHIP_AMOUNT_CLP = 7500
+const MEMBERSHIP_AMOUNT_CLP = 1000
 
 Deno.serve(async (req) => {
   if (req.method === 'OPTIONS') {
