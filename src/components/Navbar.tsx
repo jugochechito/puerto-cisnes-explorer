@@ -16,6 +16,37 @@ const links = [
 export default function Navbar() {
   const [open, setOpen] = useState(false);
   const location = useLocation();
+  const navigate = useNavigate();
+  const [session, setSession] = useState<Session | null>(null);
+
+  useEffect(() => {
+    const { data: { subscription } } = supabase.auth.onAuthStateChange((_e, s) => setSession(s));
+    supabase.auth.getSession().then(({ data: { session: s } }) => setSession(s));
+    return () => subscription.unsubscribe();
+  }, []);
+
+  const goToPanel = async () => {
+    if (!session) return;
+    setOpen(false);
+    if (session.user.email === "admin@puertocisnes.cl") {
+      navigate("/admin");
+      return;
+    }
+    const uid = session.user.id;
+    try {
+      const [{ data: comercio }, { data: transporte }, { data: servicio }] = await Promise.all([
+        supabase.from("comercios").select("id").eq("user_id", uid).maybeSingle(),
+        supabase.from("transporte").select("id").eq("user_id", uid).maybeSingle(),
+        supabase.from("servicios_turisticos").select("id").eq("user_id", uid).maybeSingle(),
+      ]);
+      if (comercio) navigate("/mi-negocio");
+      else if (transporte) navigate("/mi-transporte");
+      else if (servicio) navigate("/mi-servicio-turistico");
+      else navigate("/dashboard");
+    } catch {
+      navigate("/dashboard");
+    }
+  };
 
   return (
     <nav className="fixed top-0 left-0 right-0 z-50 bg-card/90 backdrop-blur-md border-b border-border">
