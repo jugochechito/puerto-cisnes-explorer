@@ -331,6 +331,51 @@ Deno.serve(async (req) => {
   }
 })
 
+async function activateMembership(
+  supabase: any,
+  params: { preapprovalId: string; paymentId?: string | null; transactionAmount?: number | null },
+) {
+  const now = new Date()
+  const fechaFin = new Date(now)
+  fechaFin.setMonth(fechaFin.getMonth() + 1)
+
+  const updatePayload: Record<string, unknown> = {
+    estado: 'activa',
+    fecha_inicio: now.toISOString(),
+    fecha_fin: fechaFin.toISOString(),
+  }
+
+  if (params.paymentId) {
+    updatePayload.mercadopago_payment_id = params.paymentId
+  }
+
+  const { data: membresias, error } = await supabase
+    .from('membresias')
+    .update(updatePayload)
+    .eq('mercadopago_preapproval_id', params.preapprovalId)
+    .select('id')
+
+  if (error) {
+    console.error('Error activating membresia:', error)
+    return
+  }
+
+  if (!membresias?.length) {
+    console.warn('No membership found for preapproval:', params.preapprovalId)
+    return
+  }
+
+  console.log('Membresia activated:', params.preapprovalId)
+  await sendWelcomeAndNotify(
+    supabase,
+    params.preapprovalId,
+    null,
+    null,
+    params.paymentId || null,
+    params.transactionAmount || null,
+  )
+}
+
 async function sendWelcomeAndNotify(
   supabase: any,
   preapprovalId: string | null,
