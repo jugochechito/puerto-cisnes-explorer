@@ -12,9 +12,9 @@ export default function MembresiaResultado() {
   const [status, setStatus] = useState<string>("pending");
 
   useEffect(() => {
-    const checkMembership = async () => {
-      let cancelled = false;
+    let cancelled = false;
 
+    const checkMembership = async () => {
       try {
         const membershipId = searchParams.get("membership_id");
         const urlStatus = searchParams.get("status");
@@ -73,13 +73,13 @@ export default function MembresiaResultado() {
       } finally {
         if (!cancelled) setChecking(false);
       }
-
-      return () => {
-        cancelled = true;
-      };
     };
 
     checkMembership();
+
+    return () => {
+      cancelled = true;
+    };
   }, [searchParams]);
 
   const config: Record<string, { icon: typeof CheckCircle; title: string; desc: string; color: string }> = {
