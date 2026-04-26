@@ -23,6 +23,95 @@ Deno.serve(async (req) => {
     const supabaseKey = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!
     const supabase = createClient(supabaseUrl, supabaseKey)
 
+    // Manual sync used by the return page in case MercadoPago redirects before
+    // the webhook arrives, or if the webhook was not delivered.
+    if (body.action === 'sync_membership') {
+      const membershipId = typeof body.membership_id === 'string' ? body.membership_id : null
+      if (!membershipId) {
+        return new Response(JSON.stringify({ error: 'membership_id is required' }), {
+          status: 400,
+          headers: { ...corsHeaders, 'Content-Type': 'application/json' },
+        })
+      }
+
+      let authedUserId: string | null = null
+      const authHeader = req.headers.get('Authorization') || ''
+      const token = authHeader.replace(/^Bearer\s+/i, '')
+      const anonKey = Deno.env.get('SUPABASE_ANON_KEY')
+      if (token && anonKey) {
+        try {
+          const authClient = createClient(supabaseUrl, anonKey, {
+            global: { headers: { Authorization: `Bearer ${token}` } },
+          })
+          const { data: userData } = await authClient.auth.getUser(token)
+          authedUserId = userData?.user?.id ?? null
+        } catch (authError) {
+          console.warn('Could not resolve user during membership sync:', authError)
+        }
+      }
+
+      let membershipQuery = supabase
+        .from('membresias')
+        .select('id, user_id, estado, mercadopago_preapproval_id')
+        .eq('id', membershipId)
+
+      if (authedUserId) {
+        membershipQuery = membershipQuery.eq('user_id', authedUserId)
+      }
+
+      const { data: membership, error: membershipError } = await membershipQuery.maybeSingle()
+      if (membershipError) {
+        throw new Error(`Error buscando membresía: ${membershipError.message}`)
+      }
+
+      if (!membership) {
+        return new Response(JSON.stringify({ estado: 'pending' }), {
+          status: 200,
+          headers: { ...corsHeaders, 'Content-Type': 'application/json' },
+        })
+      }
+
+      if (membership.estado === 'activa') {
+        return new Response(JSON.stringify({ estado: 'activa' }), {
+          status: 200,
+          headers: { ...corsHeaders, 'Content-Type': 'application/json' },
+        })
+      }
+
+      if (!membership.mercadopago_preapproval_id) {
+        return new Response(JSON.stringify({ estado: membership.estado || 'pendiente' }), {
+          status: 200,
+          headers: { ...corsHeaders, 'Content-Type': 'application/json' },
+        })
+      }
+
+      const preapprovalRes = await fetch(`https://api.mercadopago.com/preapproval/${membership.mercadopago_preapproval_id}`, {
+        headers: { 'Authorization': `Bearer ${MERCADOPAGO_ACCESS_TOKEN}` },
+      })
+      const preapproval = await preapprovalRes.json()
+
+      if (!preapprovalRes.ok) {
+        throw new Error(`MercadoPago error: ${JSON.stringify(preapproval)}`)
+      }
+
+      if (preapproval.status === 'authorized') {
+        await activateMembership(supabase, {
+          preapprovalId: preapproval.id,
+          paymentId: null,
+          transactionAmount: preapproval.auto_recurring?.transaction_amount ?? null,
+        })
+        return new Response(JSON.stringify({ estado: 'activa' }), {
+          status: 200,
+          headers: { ...corsHeaders, 'Content-Type': 'application/json' },
+        })
+      }
+
+      return new Response(JSON.stringify({ estado: 'pendiente', mercadoPagoStatus: preapproval.status }), {
+        status: 200,
+        headers: { ...corsHeaders, 'Content-Type': 'application/json' },
+      })
+    }
+
     // Handle subscription (preapproval) notifications
     if (body.type === 'subscription_preapproval' || body.type === 'subscription_authorized_payment') {
       const resourceId = body.data?.id
