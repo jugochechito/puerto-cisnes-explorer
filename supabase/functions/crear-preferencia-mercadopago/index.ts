@@ -99,6 +99,7 @@ Deno.serve(async (req) => {
     const supabase = createClient(supabaseUrl, serviceRoleKey)
 
     await supabase.from('membresias').insert({
+      id: membershipId,
       ...(comercio_id ? { comercio_id } : {}),
       estado: 'pendiente',
       monto,
