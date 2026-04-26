@@ -107,6 +107,15 @@ export default function Navbar() {
                   {l.label}
                 </Link>
               ))}
+              {session && (
+                <button
+                  onClick={goToPanel}
+                  className="inline-flex items-center justify-center gap-2 bg-primary text-primary-foreground px-3 py-2 rounded-full text-sm font-medium mt-2"
+                >
+                  <LayoutDashboard className="w-4 h-4" />
+                  Mi Panel
+                </button>
+              )}
             </div>
           </motion.div>
         )}
