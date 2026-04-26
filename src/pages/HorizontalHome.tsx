@@ -147,8 +147,14 @@ export default function HorizontalHome() {
   // Desktop horizontal scroll helpers
   const scrollToSection = useCallback((id: string) => {
     if (isMobile) {
-      const el = document.getElementById(id);
-      if (el) el.scrollIntoView({ behavior: "smooth" });
+      // Defer to next frame so the mobile menu can collapse before measuring
+      requestAnimationFrame(() => {
+        const el = document.getElementById(id);
+        if (!el) return;
+        const navOffset = 56; // h-14 mobile navbar
+        const top = el.getBoundingClientRect().top + window.scrollY - navOffset;
+        window.scrollTo({ top, behavior: "smooth" });
+      });
       return;
     }
     const idx = SECTIONS.indexOf(id);
