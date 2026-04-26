@@ -9,6 +9,7 @@ import {
 } from "lucide-react";
 import SideNav from "@/components/SideNav";
 import MobileNav from "@/components/MobileNav";
+import PanelButton from "@/components/PanelButton";
 import heroImg from "@/assets/hero-cisnes.jpg";
 import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
