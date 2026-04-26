@@ -23,6 +23,95 @@ Deno.serve(async (req) => {
     const supabaseKey = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!
     const supabase = createClient(supabaseUrl, supabaseKey)
 
+    // Manual sync used by the return page in case MercadoPago redirects before
+    // the webhook arrives, or if the webhook was not delivered.
+    if (body.action === 'sync_membership') {
+      const membershipId = typeof body.membership_id === 'string' ? body.membership_id : null
+      if (!membershipId) {
+        return new Response(JSON.stringify({ error: 'membership_id is required' }), {
+          status: 400,
+          headers: { ...corsHeaders, 'Content-Type': 'application/json' },
+        })
+      }
+
+      let authedUserId: string | null = null
+      const authHeader = req.headers.get('Authorization') || ''
+      const token = authHeader.replace(/^Bearer\s+/i, '')
+      const anonKey = Deno.env.get('SUPABASE_ANON_KEY')
+      if (token && anonKey) {
+        try {
+          const authClient = createClient(supabaseUrl, anonKey, {
+            global: { headers: { Authorization: `Bearer ${token}` } },
+          })
+          const { data: userData } = await authClient.auth.getUser(token)
+          authedUserId = userData?.user?.id ?? null
+        } catch (authError) {
+          console.warn('Could not resolve user during membership sync:', authError)
+        }
+      }
+
+      let membershipQuery = supabase
+        .from('membresias')
+        .select('id, user_id, estado, mercadopago_preapproval_id')
+        .eq('id', membershipId)
+
+      if (authedUserId) {
+        membershipQuery = membershipQuery.eq('user_id', authedUserId)
+      }
+
+      const { data: membership, error: membershipError } = await membershipQuery.maybeSingle()
+      if (membershipError) {
+        throw new Error(`Error buscando membresía: ${membershipError.message}`)
+      }
+
+      if (!membership) {
+        return new Response(JSON.stringify({ estado: 'pending' }), {
+          status: 200,
+          headers: { ...corsHeaders, 'Content-Type': 'application/json' },
+        })
+      }
+
+      if (membership.estado === 'activa') {
+        return new Response(JSON.stringify({ estado: 'activa' }), {
+          status: 200,
+          headers: { ...corsHeaders, 'Content-Type': 'application/json' },
+        })
+      }
+
+      if (!membership.mercadopago_preapproval_id) {
+        return new Response(JSON.stringify({ estado: membership.estado || 'pendiente' }), {
+          status: 200,
+          headers: { ...corsHeaders, 'Content-Type': 'application/json' },
+        })
+      }
+
+      const preapprovalRes = await fetch(`https://api.mercadopago.com/preapproval/${membership.mercadopago_preapproval_id}`, {
+        headers: { 'Authorization': `Bearer ${MERCADOPAGO_ACCESS_TOKEN}` },
+      })
+      const preapproval = await preapprovalRes.json()
+
+      if (!preapprovalRes.ok) {
+        throw new Error(`MercadoPago error: ${JSON.stringify(preapproval)}`)
+      }
+
+      if (preapproval.status === 'authorized') {
+        await activateMembership(supabase, {
+          preapprovalId: preapproval.id,
+          paymentId: null,
+          transactionAmount: preapproval.auto_recurring?.transaction_amount ?? null,
+        })
+        return new Response(JSON.stringify({ estado: 'activa' }), {
+          status: 200,
+          headers: { ...corsHeaders, 'Content-Type': 'application/json' },
+        })
+      }
+
+      return new Response(JSON.stringify({ estado: 'pendiente', mercadoPagoStatus: preapproval.status }), {
+        status: 200,
+        headers: { ...corsHeaders, 'Content-Type': 'application/json' },
+      })
+    }
+
     // Handle subscription (preapproval) notifications
     if (body.type === 'subscription_preapproval' || body.type === 'subscription_authorized_payment') {
       const resourceId = body.data?.id
@@ -47,26 +136,11 @@ Deno.serve(async (req) => {
         console.log('Preapproval status:', preapproval.status, 'id:', preapproval.id)
 
         if (preapproval.status === 'authorized') {
-          // Subscription is active - activate membership
-          const now = new Date()
-          const fechaFin = new Date(now)
-          fechaFin.setMonth(fechaFin.getMonth() + 1)
-
-          const { error } = await supabase
-            .from('membresias')
-            .update({
-              estado: 'activa',
-              fecha_inicio: now.toISOString(),
-              fecha_fin: fechaFin.toISOString(),
-            })
-            .eq('mercadopago_preapproval_id', preapproval.id)
-
-          if (error) {
-            console.error('Error updating membresia:', error)
-          } else {
-            console.log('Membresia activated via preapproval:', preapproval.id)
-            await sendWelcomeAndNotify(supabase, preapproval.id, preapproval.external_reference, null)
-          }
+          await activateMembership(supabase, {
+            preapprovalId: preapproval.id,
+            paymentId: null,
+            transactionAmount: preapproval.auto_recurring?.transaction_amount ?? null,
+          })
         } else if (preapproval.status === 'paused' || preapproval.status === 'cancelled') {
           // Notify admin but keep service active
           const { data: membresia } = await supabase
@@ -111,52 +185,11 @@ Deno.serve(async (req) => {
         console.log('Authorized payment status:', authorizedPayment.status, 'preapproval:', authorizedPayment.preapproval_id)
 
         if (authorizedPayment.status === 'approved') {
-          // Extend membership by 1 month
-          const now = new Date()
-          const fechaFin = new Date(now)
-          fechaFin.setMonth(fechaFin.getMonth() + 1)
-
-          const { error } = await supabase
-            .from('membresias')
-            .update({
-              estado: 'activa',
-              mercadopago_payment_id: String(authorizedPayment.id),
-              fecha_inicio: now.toISOString(),
-              fecha_fin: fechaFin.toISOString(),
-            })
-            .eq('mercadopago_preapproval_id', authorizedPayment.preapproval_id)
-
-          if (error) {
-            console.error('Error extending membresia:', error)
-          } else {
-            console.log('Membresia renewed for preapproval:', authorizedPayment.preapproval_id)
-
-            // Notify admin about renewal
-            const { data: membresia } = await supabase
-              .from('membresias')
-              .select('user_id, user_email')
-              .eq('mercadopago_preapproval_id', authorizedPayment.preapproval_id)
-              .maybeSingle()
-
-            let perfilInfo = ''
-            if (membresia?.user_id) {
-              const { data: perfil } = await supabase
-                .from('perfiles')
-                .select('nombre, apellido, email')
-                .eq('user_id', membresia.user_id)
-                .maybeSingle()
-              if (perfil) {
-                perfilInfo = `\n👤 ${perfil.nombre} ${perfil.apellido}\n📧 ${perfil.email}`
-              }
-            }
-
-            await supabase.from('notificaciones_admin').insert({
-              titulo: '🔄 Renovación de suscripción',
-              mensaje: `Se ha renovado automáticamente una membresía. Monto: $${authorizedPayment.transaction_amount || 'N/A'} CLP.${perfilInfo}`,
-              tipo: 'pago',
-              referencia_id: String(authorizedPayment.id),
-            })
-          }
+          await activateMembership(supabase, {
+            preapprovalId: authorizedPayment.preapproval_id,
+            paymentId: String(authorizedPayment.id),
+            transactionAmount: authorizedPayment.transaction_amount ?? null,
+          })
         } else if (authorizedPayment.status === 'rejected') {
           // Payment failed - notify admin but keep service active
           const { data: membresia } = await supabase
@@ -257,6 +290,51 @@ Deno.serve(async (req) => {
   }
 })
 
+async function activateMembership(
+  supabase: any,
+  params: { preapprovalId: string; paymentId?: string | null; transactionAmount?: number | null },
+) {
+  const now = new Date()
+  const fechaFin = new Date(now)
+  fechaFin.setMonth(fechaFin.getMonth() + 1)
+
+  const updatePayload: Record<string, unknown> = {
+    estado: 'activa',
+    fecha_inicio: now.toISOString(),
+    fecha_fin: fechaFin.toISOString(),
+  }
+
+  if (params.paymentId) {
+    updatePayload.mercadopago_payment_id = params.paymentId
+  }
+
+  const { data: membresias, error } = await supabase
+    .from('membresias')
+    .update(updatePayload)
+    .eq('mercadopago_preapproval_id', params.preapprovalId)
+    .select('id')
+
+  if (error) {
+    console.error('Error activating membresia:', error)
+    return
+  }
+
+  if (!membresias?.length) {
+    console.warn('No membership found for preapproval:', params.preapprovalId)
+    return
+  }
+
+  console.log('Membresia activated:', params.preapprovalId)
+  await sendWelcomeAndNotify(
+    supabase,
+    params.preapprovalId,
+    null,
+    null,
+    params.paymentId || null,
+    params.transactionAmount || null,
+  )
+}
+
 async function sendWelcomeAndNotify(
   supabase: any,
   preapprovalId: string | null,
@@ -301,7 +379,7 @@ async function sendWelcomeAndNotify(
   const recipientEmail = membresia?.user_email
   if (recipientEmail) {
     try {
-      await supabase.functions.invoke('send-transactional-email', {
+      const { error } = await supabase.functions.invoke('send-transactional-email', {
         body: {
           templateName: 'welcome-subscriber',
           recipientEmail,
@@ -309,7 +387,12 @@ async function sendWelcomeAndNotify(
           templateData: { nombre: nombreUsuario || undefined },
         },
       })
-      console.log('Welcome email sent to:', recipientEmail)
+
+      if (error) {
+        console.error('Failed to send welcome email:', error)
+      } else {
+        console.log('Welcome email queued for:', recipientEmail)
+      }
     } catch (emailErr) {
       console.error('Failed to send welcome email:', emailErr)
     }

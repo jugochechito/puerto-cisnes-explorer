@@ -12,53 +12,74 @@ export default function MembresiaResultado() {
   const [status, setStatus] = useState<string>("pending");
 
   useEffect(() => {
+    let cancelled = false;
+
     const checkMembership = async () => {
       try {
-        const { data: { user } } = await supabase.auth.getUser();
-        if (!user) {
-          setStatus("failure");
-          setChecking(false);
-          return;
+        const membershipId = searchParams.get("membership_id");
+        const urlStatus = searchParams.get("status");
+
+        // Poll for membership activation. MercadoPago can redirect back before
+        // its webhook reaches Supabase, so we also ask the webhook function to
+        // sync directly against MercadoPago when we have the membership id.
+        for (let attempt = 0; attempt < 20 && !cancelled; attempt++) {
+          let currentEstado: string | null = null;
+
+          if (membershipId) {
+            const { data: syncData } = await supabase.functions.invoke("mercadopago-webhook", {
+              body: {
+                action: "sync_membership",
+                membership_id: membershipId,
+              },
+            });
+            currentEstado = syncData?.estado ?? null;
+          }
+
+          if (!currentEstado) {
+            const { data: { user } } = await supabase.auth.getUser();
+            if (user) {
+              const { data } = await supabase
+                .from("membresias")
+                .select("estado")
+                .eq("user_id", user.id)
+                .order("created_at", { ascending: false })
+                .limit(1)
+                .maybeSingle();
+              currentEstado = data?.estado ?? null;
+            }
+          }
+
+          if (currentEstado === "activa") {
+            if (!cancelled) setStatus("approved");
+            return;
+          }
+
+          if (currentEstado === "rechazada") {
+            if (!cancelled) setStatus("failure");
+            return;
+          }
+
+          await new Promise((resolve) => setTimeout(resolve, 3000));
         }
 
-        // Poll for membership activation (webhook may take a few seconds)
-        let attempts = 0;
-        const maxAttempts = 10;
-        
-        const poll = async (): Promise<string> => {
-          const { data } = await supabase
-            .from("membresias")
-            .select("estado")
-            .eq("user_id", user.id)
-            .order("created_at", { ascending: false })
-            .limit(1)
-            .maybeSingle();
-
-          if (data?.estado === "activa") return "approved";
-          if (data?.estado === "rechazada") return "failure";
-          
-          attempts++;
-          if (attempts < maxAttempts) {
-            await new Promise(r => setTimeout(r, 3000));
-            return poll();
-          }
-          
-          // After polling, if still pending, show pending status
-          return data?.estado === "pendiente" ? "pending" : "pending";
-        };
-
-        const result = await poll();
-        setStatus(result);
+        // Never show failure just because the webhook is delayed. Only show
+        // failure when MercadoPago/database explicitly reports rejection.
+        if (!cancelled) {
+          setStatus(urlStatus === "rejected" || urlStatus === "failure" ? "failure" : "pending");
+        }
       } catch (err) {
         console.error("Error checking membership:", err);
-        // Fallback to URL param
-        setStatus(searchParams.get("status") || "pending");
+        if (!cancelled) setStatus("pending");
       } finally {
-        setChecking(false);
+        if (!cancelled) setChecking(false);
       }
     };
 
     checkMembership();
+
+    return () => {
+      cancelled = true;
+    };
   }, [searchParams]);
 
   const config: Record<string, { icon: typeof CheckCircle; title: string; desc: string; color: string }> = {

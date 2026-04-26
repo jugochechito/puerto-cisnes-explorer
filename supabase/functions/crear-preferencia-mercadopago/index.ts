@@ -52,6 +52,7 @@ Deno.serve(async (req) => {
     const { comercio_id, comercio_nombre } = body || {}
     // monto, user_id and user_email are derived server-side; client values are ignored.
     const monto = MEMBERSHIP_AMOUNT_CLP
+    const membershipId = crypto.randomUUID()
 
     // Create MercadoPago preapproval (recurring subscription).
     // MercadoPago requires payer_email. The buyer must log in to MP with this
@@ -78,9 +79,9 @@ Deno.serve(async (req) => {
           transaction_amount: monto,
           currency_id: 'CLP',
         },
-        back_url: 'https://puertocisnes.cl/membresia-resultado',
-        notification_url: `${supabaseUrl}/functions/v1/mercadopago-webhook`,
-        external_reference: authedUserId,
+        back_url: `https://puertocisnes.cl/membresia-resultado?membership_id=${membershipId}`,
+        notification_url: `${supabaseUrl}/functions/v1/mercadopago-webhook?source_news=webhooks`,
+        external_reference: membershipId,
         status: 'pending',
       }),
     })
@@ -98,6 +99,7 @@ Deno.serve(async (req) => {
     const supabase = createClient(supabaseUrl, serviceRoleKey)
 
     await supabase.from('membresias').insert({
+      id: membershipId,
       ...(comercio_id ? { comercio_id } : {}),
       estado: 'pendiente',
       monto,
