@@ -1,7 +1,9 @@
-import { useState } from "react";
-import { Link, useLocation } from "react-router-dom";
-import { Menu, X, Mountain } from "lucide-react";
+import { useEffect, useState } from "react";
+import { Link, useLocation, useNavigate } from "react-router-dom";
+import { Menu, X, Mountain, LayoutDashboard } from "lucide-react";
 import { motion, AnimatePresence } from "framer-motion";
+import { supabase } from "@/integrations/supabase/client";
+import type { Session } from "@supabase/supabase-js";
 
 const links = [
   { to: "/", label: "Inicio" },
@@ -14,6 +16,37 @@ const links = [
 export default function Navbar() {
   const [open, setOpen] = useState(false);
   const location = useLocation();
+  const navigate = useNavigate();
+  const [session, setSession] = useState<Session | null>(null);
+
+  useEffect(() => {
+    const { data: { subscription } } = supabase.auth.onAuthStateChange((_e, s) => setSession(s));
+    supabase.auth.getSession().then(({ data: { session: s } }) => setSession(s));
+    return () => subscription.unsubscribe();
+  }, []);
+
+  const goToPanel = async () => {
+    if (!session) return;
+    setOpen(false);
+    if (session.user.email === "admin@puertocisnes.cl") {
+      navigate("/admin");
+      return;
+    }
+    const uid = session.user.id;
+    try {
+      const [{ data: comercio }, { data: transporte }, { data: servicio }] = await Promise.all([
+        supabase.from("comercios").select("id").eq("user_id", uid).maybeSingle(),
+        supabase.from("transporte").select("id").eq("user_id", uid).maybeSingle(),
+        supabase.from("servicios_turisticos").select("id").eq("user_id", uid).maybeSingle(),
+      ]);
+      if (comercio) navigate("/mi-negocio");
+      else if (transporte) navigate("/mi-transporte");
+      else if (servicio) navigate("/mi-servicio-turistico");
+      else navigate("/dashboard");
+    } catch {
+      navigate("/dashboard");
+    }
+  };
 
   return (
     <nav className="fixed top-0 left-0 right-0 z-50 bg-card/90 backdrop-blur-md border-b border-border">
@@ -36,6 +69,15 @@ export default function Navbar() {
               {l.label}
             </Link>
           ))}
+          {session && (
+            <button
+              onClick={goToPanel}
+              className="inline-flex items-center gap-1.5 bg-primary text-primary-foreground px-3 py-1.5 rounded-full text-sm font-medium hover:opacity-90 transition-opacity"
+            >
+              <LayoutDashboard className="w-4 h-4" />
+              Mi Panel
+            </button>
+          )}
         </div>
 
         {/* Mobile toggle */}
@@ -65,6 +107,15 @@ export default function Navbar() {
                   {l.label}
                 </Link>
               ))}
+              {session && (
+                <button
+                  onClick={goToPanel}
+                  className="inline-flex items-center justify-center gap-2 bg-primary text-primary-foreground px-3 py-2 rounded-full text-sm font-medium mt-2"
+                >
+                  <LayoutDashboard className="w-4 h-4" />
+                  Mi Panel
+                </button>
+              )}
             </div>
           </motion.div>
         )}
