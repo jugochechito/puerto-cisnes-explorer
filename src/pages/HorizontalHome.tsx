@@ -509,7 +509,10 @@ export default function HorizontalHome() {
         <SideNav activeSection={SECTIONS[activeIdx]} onNavigate={scrollToSection} />
       )}
 
+      <PanelButton />
+
       {/* Content */}
+
       {isMobile ? (
         <div className="relative z-10 scroll-smooth">
           {SectionInicio}
