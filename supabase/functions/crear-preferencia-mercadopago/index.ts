@@ -79,9 +79,9 @@ Deno.serve(async (req) => {
           transaction_amount: monto,
           currency_id: 'CLP',
         },
-        back_url: 'https://puertocisnes.cl/membresia-resultado',
-        notification_url: `${supabaseUrl}/functions/v1/mercadopago-webhook`,
-        external_reference: authedUserId,
+        back_url: `https://puertocisnes.cl/membresia-resultado?membership_id=${membershipId}`,
+        notification_url: `${supabaseUrl}/functions/v1/mercadopago-webhook?source_news=webhooks`,
+        external_reference: membershipId,
         status: 'pending',
       }),
     })
