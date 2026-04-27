@@ -205,13 +205,32 @@ function DashboardContent({ session }: { session: Session }) {
   );
 }
 
+function SectionHeader({ num, icon: Icon, title, description }: { num: number; icon: any; title: string; description?: string }) {
+  return (
+    <div className="flex items-start gap-3 pb-3 border-b border-border">
+      <div className="flex-shrink-0 w-8 h-8 rounded-full bg-primary text-primary-foreground flex items-center justify-center text-sm font-semibold">
+        {num}
+      </div>
+      <div className="flex-1">
+        <h3 className="font-semibold text-foreground flex items-center gap-2">
+          <Icon className="w-4 h-4 text-primary" /> {title}
+        </h3>
+        {description && <p className="text-xs text-muted-foreground mt-0.5">{description}</p>}
+      </div>
+    </div>
+  );
+}
+
 function CreateComercioForm({ userId, onCreated }: { userId: string; onCreated: () => void }) {
   const [form, setForm] = useState({
     nombre: "", categoria: "", descripcion: "", direccion: "", telefono: "", whatsapp: "", horario: "", slogan: "", mapa_iframe: "",
   });
   const [fotoFile, setFotoFile] = useState<File | null>(null);
   const [galeriaFiles, setGaleriaFiles] = useState<File[]>([]);
+  const [cartaFiles, setCartaFiles] = useState<File[]>([]);
   const [saving, setSaving] = useState(false);
+
+  const isRestaurante = form.categoria === "restaurantes";
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -259,119 +278,216 @@ function CreateComercioForm({ userId, onCreated }: { userId: string; onCreated: 
       }
     }
 
+    // Carta (solo restaurantes) — orden -1..-4
+    if (isRestaurante) {
+      const cartaToUpload = cartaFiles.slice(0, 4);
+      for (let i = 0; i < cartaToUpload.length; i++) {
+        const file = cartaToUpload[i];
+        const ext = file.name.split(".").pop();
+        const path = `comercios/${nuevoComercio.id}/menu_${Date.now()}_${i}.${ext}`;
+        const { error: upErr } = await supabase.storage.from("fotos").upload(path, file);
+        if (!upErr) {
+          const url = supabase.storage.from("fotos").getPublicUrl(path).data.publicUrl;
+          await supabase.from("comercio_imagenes").insert({
+            comercio_id: nuevoComercio.id,
+            foto_url: url,
+            orden: -(i + 1),
+          } as any);
+        }
+      }
+    }
+
     toast.success("¡Establecimiento creado!");
     onCreated();
     setSaving(false);
   };
 
+  const inputCls = "w-full px-3 py-2 rounded-md border border-input bg-background text-foreground text-sm focus:outline-none focus:ring-2 focus:ring-primary/30 transition";
+
   return (
-    <Card>
-      <CardHeader>
-        <CardTitle className="flex items-center gap-2">
-          <Plus className="w-5 h-5" /> Crear Mi Establecimiento
+    <Card className="shadow-sm">
+      <CardHeader className="bg-muted/30 border-b border-border">
+        <CardTitle className="flex items-center gap-2 text-xl">
+          <Store className="w-5 h-5 text-primary" /> Crear mi establecimiento
         </CardTitle>
+        <p className="text-sm text-muted-foreground mt-1">
+          Completa la información paso a paso. Los campos con <span className="text-destructive">*</span> son obligatorios.
+        </p>
       </CardHeader>
-      <CardContent>
-        <form onSubmit={handleSubmit} className="space-y-4">
-          <div>
-            <label className="text-sm font-medium text-foreground block mb-1">Nombre *</label>
-            <input value={form.nombre} onChange={(e) => setForm({ ...form, nombre: e.target.value })}
-              className="w-full px-3 py-2 rounded-md border border-input bg-background text-foreground text-sm" required />
-          </div>
-          <div>
-            <label className="text-sm font-medium text-foreground block mb-1">Tipo de Servicio *</label>
-            <Select value={form.categoria} onValueChange={(v) => setForm({ ...form, categoria: v })}>
-              <SelectTrigger><SelectValue placeholder="Selecciona..." /></SelectTrigger>
-              <SelectContent>
-                {CATEGORIAS.map((c) => <SelectItem key={c.value} value={c.value}>{c.label}</SelectItem>)}
-              </SelectContent>
-            </Select>
-          </div>
-          <div>
-            <label className="text-sm font-medium text-foreground block mb-1">Slogan</label>
-            <input value={form.slogan} onChange={(e) => setForm({ ...form, slogan: e.target.value })}
-              className="w-full px-3 py-2 rounded-md border border-input bg-background text-foreground text-sm" />
-          </div>
-          <div>
-            <label className="text-sm font-medium text-foreground block mb-1">Descripción</label>
-            <textarea value={form.descripcion} onChange={(e) => setForm({ ...form, descripcion: e.target.value })}
-              className="w-full px-3 py-2 rounded-md border border-input bg-background text-foreground text-sm" rows={3} />
-          </div>
-          <div className="grid grid-cols-2 gap-4">
-            <div>
-              <label className="text-sm font-medium text-foreground block mb-1">Teléfono</label>
-              <input value={form.telefono} onChange={(e) => setForm({ ...form, telefono: e.target.value })}
-                className="w-full px-3 py-2 rounded-md border border-input bg-background text-foreground text-sm" />
-            </div>
-            <div>
-              <label className="text-sm font-medium text-foreground block mb-1">WhatsApp</label>
-              <input value={form.whatsapp} onChange={(e) => setForm({ ...form, whatsapp: e.target.value })}
-                className="w-full px-3 py-2 rounded-md border border-input bg-background text-foreground text-sm" />
-            </div>
-          </div>
-          <div>
-            <label className="text-sm font-medium text-foreground block mb-1">Dirección</label>
-            <input value={form.direccion} onChange={(e) => setForm({ ...form, direccion: e.target.value })}
-              className="w-full px-3 py-2 rounded-md border border-input bg-background text-foreground text-sm" />
-          </div>
-          <div>
-            <label className="text-sm font-medium text-foreground block mb-1">Horario</label>
-            <input value={form.horario} onChange={(e) => setForm({ ...form, horario: e.target.value })}
-              className="w-full px-3 py-2 rounded-md border border-input bg-background text-foreground text-sm" placeholder="Ej: Lun-Vie 9:00-18:00" />
-          </div>
+      <CardContent className="pt-6">
+        <form onSubmit={handleSubmit} className="space-y-8">
 
-          {/* Foto principal */}
-          <div className="space-y-2">
-            <label className="text-sm font-medium text-foreground block">
-              Foto principal (portada / hero){" "}
-              <span className="text-xs text-muted-foreground font-normal">— Imagen grande que aparece arriba en tu página</span>
-            </label>
-            {fotoFile && (
-              <img src={URL.createObjectURL(fotoFile)} alt="Vista previa" className="w-40 h-28 object-cover rounded border border-border" />
-            )}
-            <input type="file" accept="image/*" onChange={(e) => setFotoFile(e.target.files?.[0] || null)}
-              className="text-sm text-muted-foreground" />
-          </div>
+          {/* SECCIÓN 1: Información básica */}
+          <section className="space-y-4">
+            <SectionHeader num={1} icon={Tag} title="Información básica" description="¿Cómo se llama y qué tipo de negocio es?" />
+            <div className="space-y-4 pl-11">
+              <div>
+                <label className="text-sm font-medium text-foreground block mb-1">Nombre del establecimiento <span className="text-destructive">*</span></label>
+                <input value={form.nombre} onChange={(e) => setForm({ ...form, nombre: e.target.value })}
+                  className={inputCls} placeholder="Ej: Restaurante El Puerto" required />
+              </div>
+              <div>
+                <label className="text-sm font-medium text-foreground block mb-1">Tipo de servicio <span className="text-destructive">*</span></label>
+                <Select value={form.categoria} onValueChange={(v) => setForm({ ...form, categoria: v })}>
+                  <SelectTrigger><SelectValue placeholder="Selecciona una categoría..." /></SelectTrigger>
+                  <SelectContent>
+                    {CATEGORIAS.map((c) => <SelectItem key={c.value} value={c.value}>{c.label}</SelectItem>)}
+                  </SelectContent>
+                </Select>
+              </div>
+              <div>
+                <label className="text-sm font-medium text-foreground block mb-1">Slogan <span className="text-xs text-muted-foreground font-normal">(opcional)</span></label>
+                <input value={form.slogan} onChange={(e) => setForm({ ...form, slogan: e.target.value })}
+                  className={inputCls} placeholder="Una frase corta que te identifique" />
+              </div>
+            </div>
+          </section>
 
-          {/* Galería */}
-          <div className="space-y-2">
-            <label className="text-sm font-medium text-foreground block">
-              Galería de fotos{" "}
-              <span className="text-xs text-muted-foreground font-normal">— Imágenes adicionales para tu galería</span>
-            </label>
-            {galeriaFiles.length > 0 && (
-              <div className="flex flex-wrap gap-2">
-                {galeriaFiles.map((f, i) => (
-                  <div key={i} className="relative">
-                    <img src={URL.createObjectURL(f)} alt="" className="w-20 h-20 object-cover rounded border border-border" />
-                    <button type="button"
-                      onClick={() => setGaleriaFiles(galeriaFiles.filter((_, idx) => idx !== i))}
-                      className="absolute -top-1 -right-1 bg-destructive text-destructive-foreground rounded-full p-0.5">
+          {/* SECCIÓN 2: Descripción */}
+          <section className="space-y-4">
+            <SectionHeader num={2} icon={FileText} title="Cuéntanos más" description="Describe tu negocio para que los visitantes te conozcan" />
+            <div className="pl-11">
+              <textarea value={form.descripcion} onChange={(e) => setForm({ ...form, descripcion: e.target.value })}
+                className={inputCls} rows={4}
+                placeholder="Comparte qué te hace especial, tu historia, lo que ofreces..." />
+            </div>
+          </section>
+
+          {/* SECCIÓN 3: Contacto y ubicación */}
+          <section className="space-y-4">
+            <SectionHeader num={3} icon={Phone} title="Contacto y ubicación" description="¿Cómo pueden contactarte y encontrarte?" />
+            <div className="space-y-4 pl-11">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <div>
+                  <label className="text-sm font-medium text-foreground block mb-1">Teléfono</label>
+                  <input value={form.telefono} onChange={(e) => setForm({ ...form, telefono: e.target.value })}
+                    className={inputCls} placeholder="+56 9 ..." />
+                </div>
+                <div>
+                  <label className="text-sm font-medium text-foreground block mb-1">WhatsApp</label>
+                  <input value={form.whatsapp} onChange={(e) => setForm({ ...form, whatsapp: e.target.value })}
+                    className={inputCls} placeholder="+56 9 ..." />
+                </div>
+              </div>
+              <div>
+                <label className="text-sm font-medium text-foreground block mb-1">Dirección</label>
+                <input value={form.direccion} onChange={(e) => setForm({ ...form, direccion: e.target.value })}
+                  className={inputCls} placeholder="Calle, número, sector" />
+              </div>
+              <div>
+                <label className="text-sm font-medium text-foreground block mb-1">Horario de atención</label>
+                <input value={form.horario} onChange={(e) => setForm({ ...form, horario: e.target.value })}
+                  className={inputCls} placeholder="Ej: Lun-Vie 9:00-18:00" />
+              </div>
+              <div className="space-y-2">
+                <label className="text-sm font-medium text-foreground block">
+                  <MapPin className="w-4 h-4 inline mr-1" /> Mapa (código iframe de Google Maps)
+                </label>
+                <textarea value={form.mapa_iframe} onChange={(e) => setForm({ ...form, mapa_iframe: e.target.value })}
+                  className={`${inputCls} font-mono text-xs`} rows={3}
+                  placeholder='<iframe src="https://www.google.com/maps/embed?..." ...></iframe>' />
+                <IframeMapaInstrucciones />
+              </div>
+            </div>
+          </section>
+
+          {/* SECCIÓN 4: Imágenes */}
+          <section className="space-y-4">
+            <SectionHeader num={4} icon={ImageIcon} title="Imágenes" description="Una buena foto vale más que mil palabras" />
+            <div className="space-y-5 pl-11">
+              {/* Foto principal */}
+              <div className="space-y-2">
+                <label className="text-sm font-medium text-foreground block">
+                  Foto principal <span className="text-xs text-muted-foreground font-normal">— Aparece grande en la portada de tu página</span>
+                </label>
+                {fotoFile ? (
+                  <div className="relative inline-block">
+                    <img src={URL.createObjectURL(fotoFile)} alt="Vista previa" className="w-48 h-32 object-cover rounded-lg border-2 border-primary" />
+                    <button type="button" onClick={() => setFotoFile(null)}
+                      className="absolute -top-2 -right-2 bg-destructive text-destructive-foreground rounded-full p-1 shadow">
                       <Trash2 className="w-3 h-3" />
                     </button>
                   </div>
-                ))}
+                ) : (
+                  <label className="flex flex-col items-center justify-center w-full h-32 border-2 border-dashed border-border rounded-lg cursor-pointer hover:border-primary/50 hover:bg-muted/30 transition">
+                    <ImagePlus className="w-6 h-6 text-muted-foreground mb-1" />
+                    <span className="text-xs text-muted-foreground">Haz clic para subir tu foto principal</span>
+                    <input type="file" accept="image/*" className="hidden" onChange={(e) => setFotoFile(e.target.files?.[0] || null)} />
+                  </label>
+                )}
               </div>
-            )}
-            <input type="file" accept="image/*" multiple
-              onChange={(e) => setGaleriaFiles([...galeriaFiles, ...Array.from(e.target.files || [])])}
-              className="text-sm text-muted-foreground" />
-          </div>
 
-          <div className="space-y-2">
-            <label className="text-sm font-medium text-foreground block">
-              <MapPin className="w-4 h-4 inline mr-1" /> Mapa (código iframe de Google Maps)
-            </label>
-            <textarea value={form.mapa_iframe} onChange={(e) => setForm({ ...form, mapa_iframe: e.target.value })}
-              className="w-full px-3 py-2 rounded-md border border-input bg-background text-foreground text-sm font-mono"
-              rows={3}
-              placeholder='<iframe src="https://www.google.com/maps/embed?..." ...></iframe>' />
-            <IframeMapaInstrucciones />
-          </div>
+              {/* Galería */}
+              <div className="space-y-2">
+                <label className="text-sm font-medium text-foreground block">
+                  Galería de fotos <span className="text-xs text-muted-foreground font-normal">— Imágenes adicionales ({galeriaFiles.length})</span>
+                </label>
+                {galeriaFiles.length > 0 && (
+                  <div className="flex flex-wrap gap-2">
+                    {galeriaFiles.map((f, i) => (
+                      <div key={i} className="relative">
+                        <img src={URL.createObjectURL(f)} alt="" className="w-20 h-20 object-cover rounded-lg border border-border" />
+                        <button type="button"
+                          onClick={() => setGaleriaFiles(galeriaFiles.filter((_, idx) => idx !== i))}
+                          className="absolute -top-1 -right-1 bg-destructive text-destructive-foreground rounded-full p-0.5 shadow">
+                          <Trash2 className="w-3 h-3" />
+                        </button>
+                      </div>
+                    ))}
+                  </div>
+                )}
+                <label className="inline-flex items-center gap-2 text-sm text-primary cursor-pointer hover:underline">
+                  <ImagePlus className="w-4 h-4" /> Agregar imágenes a la galería
+                  <input type="file" accept="image/*" multiple className="hidden"
+                    onChange={(e) => setGaleriaFiles([...galeriaFiles, ...Array.from(e.target.files || [])])} />
+                </label>
+              </div>
+            </div>
+          </section>
 
-          <Button type="submit" disabled={saving} className="w-full">
-            {saving ? "Creando..." : "Crear Establecimiento"}
-          </Button>
+          {/* SECCIÓN 5: Carta (solo restaurantes) */}
+          {isRestaurante && (
+            <section className="space-y-4">
+              <SectionHeader num={5} icon={UtensilsCrossed} title="Carta / Menú" description="Sube hasta 4 imágenes de tu carta de comida" />
+              <div className="pl-11 space-y-3">
+                <p className="text-xs text-muted-foreground bg-muted/30 rounded-md p-3 border border-border">
+                  💡 Puedes subir fotos o capturas de tu menú impreso. Estas se mostrarán como tu carta en la página de tu restaurante.
+                </p>
+                {cartaFiles.length > 0 && (
+                  <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
+                    {cartaFiles.map((f, i) => (
+                      <div key={i} className="relative">
+                        <img src={URL.createObjectURL(f)} alt={`Carta ${i + 1}`} className="w-full h-28 object-cover rounded-lg border border-border" />
+                        <button type="button"
+                          onClick={() => setCartaFiles(cartaFiles.filter((_, idx) => idx !== i))}
+                          className="absolute -top-1 -right-1 bg-destructive text-destructive-foreground rounded-full p-1 shadow">
+                          <Trash2 className="w-3 h-3" />
+                        </button>
+                      </div>
+                    ))}
+                  </div>
+                )}
+                {cartaFiles.length < 4 ? (
+                  <label className="inline-flex items-center gap-2 text-sm text-primary cursor-pointer hover:underline">
+                    <ImagePlus className="w-4 h-4" /> Agregar imagen de carta ({cartaFiles.length}/4)
+                    <input type="file" accept="image/*" className="hidden" onChange={(e) => {
+                      const file = e.target.files?.[0];
+                      if (file) setCartaFiles([...cartaFiles, file].slice(0, 4));
+                      e.target.value = "";
+                    }} />
+                  </label>
+                ) : (
+                  <p className="text-xs text-muted-foreground">Has alcanzado el máximo de 4 imágenes.</p>
+                )}
+              </div>
+            </section>
+          )}
+
+          <div className="pt-4 border-t border-border">
+            <Button type="submit" disabled={saving} size="lg" className="w-full">
+              {saving ? "Creando..." : "✨ Crear mi establecimiento"}
+            </Button>
+          </div>
         </form>
       </CardContent>
     </Card>
