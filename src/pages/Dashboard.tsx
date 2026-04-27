@@ -250,16 +250,8 @@ function DashboardView({ session }: { session: Session }) {
     navigate("/");
   };
 
-  const handlePagar = async () => {
-    try {
-      const { data, error } = await supabase.functions.invoke("crear-preferencia-mercadopago", {
-        body: { comercio_id: null, comercio_nombre: perfil?.nombre ? `${perfil.nombre} ${perfil.apellido}` : session.user.email, monto: MONTO_MEMBRESIA, user_id: userId, user_email: session.user.email },
-      });
-      if (error) throw error;
-      if (data?.init_point) window.location.href = data.init_point;
-    } catch (err: any) {
-      toast.error("Error al generar el pago: " + (err.message || ""));
-    }
+  const handlePagar = () => {
+    navigate("/membresia");
   };
 
   if (loadingMembresia) {
