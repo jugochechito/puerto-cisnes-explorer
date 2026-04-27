@@ -1,20 +1,43 @@
 import { useState, useEffect } from "react";
 import { useQuery } from "@tanstack/react-query";
+import { z } from "zod";
 import { supabase } from "@/integrations/supabase/client";
 import BackButton from "@/components/BackButton";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import { Alert, AlertDescription } from "@/components/ui/alert";
 import { toast } from "sonner";
-import { CreditCard, CheckCircle, Store } from "lucide-react";
+import { CreditCard, CheckCircle, Store, AlertTriangle, Info } from "lucide-react";
 import { useNavigate } from "react-router-dom";
 
 const MONTO_MEMBRESIA = 1000; // CLP
 
+const emailSchema = z
+  .string()
+  .trim()
+  .min(1, "Ingresa el correo de MercadoPago")
+  .email("Correo inválido")
+  .max(255, "Correo demasiado largo");
+
 export default function Membresia() {
   const [comercioId, setComercioId] = useState("");
+  const [payerEmailMp, setPayerEmailMp] = useState("");
+  const [emailError, setEmailError] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
   const navigate = useNavigate();
+
+  // Pre-llenar con el correo de la cuenta autenticada
+  useEffect(() => {
+    supabase.auth.getUser().then(({ data: { user } }) => {
+      if (user?.email && !payerEmailMp) {
+        setPayerEmailMp(user.email);
+      }
+    });
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
 
   const { data: comercios } = useQuery({
     queryKey: ["comercios-membresia"],
@@ -30,9 +53,26 @@ export default function Membresia() {
 
   const selectedComercio = comercios?.find((c) => c.id === comercioId);
 
+  const validateEmail = (value: string) => {
+    const result = emailSchema.safeParse(value);
+    if (!result.success) {
+      setEmailError(result.error.issues[0]?.message || "Correo inválido");
+      return false;
+    }
+    setEmailError(null);
+    return true;
+  };
+
+  const isEmailValid = emailSchema.safeParse(payerEmailMp).success;
+
   const handlePagar = async () => {
     if (!comercioId) {
       toast.error("Selecciona un comercio");
+      return;
+    }
+
+    if (!validateEmail(payerEmailMp)) {
+      toast.error("Revisa el correo de MercadoPago");
       return;
     }
 
@@ -51,9 +91,7 @@ export default function Membresia() {
           body: {
             comercio_id: comercioId,
             comercio_nombre: selectedComercio?.nombre,
-            monto: MONTO_MEMBRESIA,
-            user_id: user.id,
-            user_email: user.email,
+            payer_email_mp: payerEmailMp.trim(),
           },
         }
       );
@@ -118,9 +156,9 @@ export default function Membresia() {
 
             <div className="space-y-4">
               <div>
-                <label className="text-sm font-medium text-foreground mb-2 block">
+                <Label className="text-sm font-medium text-foreground mb-2 block">
                   Selecciona tu comercio
-                </label>
+                </Label>
                 <Select value={comercioId} onValueChange={setComercioId}>
                   <SelectTrigger>
                     <SelectValue placeholder="Elige tu comercio..." />
@@ -135,9 +173,57 @@ export default function Membresia() {
                 </Select>
               </div>
 
+              <div>
+                <Label htmlFor="payer-email" className="text-sm font-medium text-foreground mb-2 block">
+                  Correo de MercadoPago del pagador
+                </Label>
+                <Input
+                  id="payer-email"
+                  type="email"
+                  value={payerEmailMp}
+                  onChange={(e) => {
+                    setPayerEmailMp(e.target.value);
+                    if (emailError) validateEmail(e.target.value);
+                  }}
+                  onBlur={(e) => validateEmail(e.target.value)}
+                  placeholder="ejemplo@correo.cl"
+                  maxLength={255}
+                  aria-invalid={!!emailError}
+                  className={emailError ? "border-destructive" : ""}
+                />
+                {emailError ? (
+                  <p className="text-xs text-destructive mt-1">{emailError}</p>
+                ) : (
+                  <p className="text-xs text-muted-foreground mt-1">
+                    Es el correo de la cuenta MercadoPago de quien va a pagar.
+                    Si otra persona pagará por ti (familiar, socio, etc.), escribe
+                    el correo de <strong>su</strong> cuenta MercadoPago.
+                  </p>
+                )}
+              </div>
+
+              <Alert className="border-yellow-500/50 bg-yellow-500/10">
+                <AlertTriangle className="h-4 w-4 text-yellow-600" />
+                <AlertDescription className="text-sm text-foreground">
+                  Para que el pago funcione, el pagador debe iniciar sesión en
+                  MercadoPago con <strong>exactamente este mismo correo</strong>.
+                  Si no coincide, el botón "Confirmar" quedará deshabilitado.
+                </AlertDescription>
+              </Alert>
+
+              {isEmailValid && comercioId && (
+                <div className="flex items-start gap-2 text-xs text-muted-foreground bg-muted/50 rounded-md p-3">
+                  <Info className="h-4 w-4 shrink-0 mt-0.5" />
+                  <span>
+                    Pagarás <strong>CLP {MONTO_MEMBRESIA.toLocaleString("es-CL")}/mes</strong>{" "}
+                    con la cuenta MercadoPago: <strong>{payerEmailMp.trim()}</strong>
+                  </span>
+                </div>
+              )}
+
               <Button
                 onClick={handlePagar}
-                disabled={!comercioId || loading}
+                disabled={!comercioId || !isEmailValid || loading}
                 className="w-full"
                 size="lg"
               >

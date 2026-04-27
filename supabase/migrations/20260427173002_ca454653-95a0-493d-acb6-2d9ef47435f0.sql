@@ -1,0 +1,1 @@
+ALTER TABLE public.membresias ADD COLUMN payer_email_mp text;
