@@ -10,7 +10,8 @@ import MultiImageUploader from "@/components/MultiImageUploader";
 import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle, AlertDialogTrigger } from "@/components/ui/alert-dialog";
 import {
   ArrowLeft, Store, CreditCard, LogOut, Save, Plus, Trash2, ImagePlus,
-  CheckCircle, XCircle, Clock, Edit, MapPin, Info
+  CheckCircle, XCircle, Clock, Edit, MapPin, Info, UtensilsCrossed,
+  FileText, Phone, Image as ImageIcon, Tag
 } from "lucide-react";
 
 // Componente reutilizable: instrucciones para obtener el iframe de Google Maps
