@@ -486,6 +486,7 @@ export type Database = {
           mercadopago_preapproval_id: string | null
           mercadopago_preference_id: string | null
           monto: number
+          payer_email_mp: string | null
           updated_at: string
           user_email: string | null
           user_id: string | null
@@ -502,6 +503,7 @@ export type Database = {
           mercadopago_preapproval_id?: string | null
           mercadopago_preference_id?: string | null
           monto: number
+          payer_email_mp?: string | null
           updated_at?: string
           user_email?: string | null
           user_id?: string | null
@@ -518,6 +520,7 @@ export type Database = {
           mercadopago_preapproval_id?: string | null
           mercadopago_preference_id?: string | null
           monto?: number
+          payer_email_mp?: string | null
           updated_at?: string
           user_email?: string | null
           user_id?: string | null
