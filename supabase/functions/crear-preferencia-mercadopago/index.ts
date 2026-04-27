@@ -1,4 +1,5 @@
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2'
+import { z } from 'https://esm.sh/zod@3.23.8'
 
 const corsHeaders = {
   'Access-Control-Allow-Origin': '*',
@@ -8,6 +9,17 @@ const corsHeaders = {
 // Server-enforced fixed monthly membership price (CLP).
 // Never trust client-supplied amounts.
 const MEMBERSHIP_AMOUNT_CLP = 1000
+
+const BodySchema = z.object({
+  comercio_id: z.string().uuid().optional(),
+  comercio_nombre: z.string().max(255).optional(),
+  payer_email_mp: z
+    .string()
+    .trim()
+    .min(1, 'payer_email_mp requerido')
+    .email('payer_email_mp inválido')
+    .max(255),
+})
 
 Deno.serve(async (req) => {
   if (req.method === 'OPTIONS') {
@@ -47,22 +59,22 @@ Deno.serve(async (req) => {
     const authedUserId = userData.user.id
     const authedUserEmail = userData.user.email || ''
 
-    // ---- Read non-sensitive body fields only ----
-    const body = await req.json().catch(() => ({} as any))
-    const { comercio_id, comercio_nombre } = body || {}
-    // monto, user_id and user_email are derived server-side; client values are ignored.
-    const monto = MEMBERSHIP_AMOUNT_CLP
-    const membershipId = crypto.randomUUID()
-
-    // Create MercadoPago preapproval (recurring subscription).
-    // MercadoPago requires payer_email. The buyer must log in to MP with this
-    // same email for the "Confirmar" button to enable.
-    if (!authedUserEmail) {
+    // ---- Validate body ----
+    const rawBody = await req.json().catch(() => ({} as any))
+    const parsed = BodySchema.safeParse(rawBody)
+    if (!parsed.success) {
       return new Response(
-        JSON.stringify({ error: 'Tu cuenta no tiene email asociado. Actualiza tu perfil.' }),
+        JSON.stringify({ error: parsed.error.flatten().fieldErrors }),
         { status: 400, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
       )
     }
+    const { comercio_id, comercio_nombre, payer_email_mp } = parsed.data
+
+    // monto is server-enforced; client values are ignored.
+    const monto = MEMBERSHIP_AMOUNT_CLP
+    const membershipId = crypto.randomUUID()
+
+    console.log('Creating preapproval — owner:', authedUserEmail, 'payer MP:', payer_email_mp)
 
     const preapprovalRes = await fetch('https://api.mercadopago.com/preapproval', {
       method: 'POST',
@@ -72,7 +84,7 @@ Deno.serve(async (req) => {
       },
       body: JSON.stringify({
         reason: `Membresía Mensual - ${comercio_nombre || 'PuertoCisnes.cl'}`,
-        payer_email: authedUserEmail,
+        payer_email: payer_email_mp,
         auto_recurring: {
           frequency: 1,
           frequency_type: 'months',
@@ -107,6 +119,7 @@ Deno.serve(async (req) => {
       auto_recurrente: true,
       user_id: authedUserId,
       user_email: authedUserEmail,
+      payer_email_mp,
     })
 
     return new Response(
