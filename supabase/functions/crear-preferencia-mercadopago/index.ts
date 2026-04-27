@@ -11,8 +11,8 @@ const corsHeaders = {
 const MEMBERSHIP_AMOUNT_CLP = 1000
 
 const BodySchema = z.object({
-  comercio_id: z.string().uuid().optional(),
-  comercio_nombre: z.string().max(255).optional(),
+  comercio_id: z.string().uuid().nullable().optional(),
+  comercio_nombre: z.string().max(255).nullable().optional(),
   payer_email_mp: z
     .string()
     .trim()
