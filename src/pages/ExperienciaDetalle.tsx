@@ -112,7 +112,7 @@ export default function ExperienciaDetalle() {
   }
 
   return (
-    <div className="min-h-screen bg-[#f5ede0]">
+    <div className="theme-cream min-h-screen bg-[#f5ede0]">
       {/* Hero */}
       <div className="relative h-[50vh] md:h-[60vh] overflow-hidden">
         <img

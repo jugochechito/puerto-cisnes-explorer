@@ -112,7 +112,7 @@ export default function ComercioDetalle() {
     : null;
 
   return (
-    <div className="min-h-screen bg-[#f5ede0]">
+    <div className="theme-cream min-h-screen bg-[#f5ede0]">
       <div className="relative h-[45vh] md:h-[55vh] overflow-hidden">
         {heroImage ? (
           <img src={heroImage} alt={comercio.nombre} className="w-full h-full object-cover" />

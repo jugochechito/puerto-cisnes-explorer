@@ -36,7 +36,7 @@ export default function GaleriaCategoria() {
   if (!categoria) return <div className="min-h-screen bg-background flex items-center justify-center text-muted-foreground">Categoría no encontrada</div>;
 
   return (
-    <div className="min-h-screen bg-[#f5ede0] text-foreground">
+    <div className="theme-cream min-h-screen bg-[#f5ede0] text-foreground">
       <div className="min-h-screen">
         {/* Hero header */}
         <div className="relative overflow-hidden">
