@@ -21,7 +21,7 @@ export default function TransporteDetalle() {
   if (!item) return <div className="min-h-screen bg-background flex items-center justify-center text-muted-foreground">No encontrado</div>;
 
   return (
-    <div className="min-h-screen bg-[#0e1216]">
+    <div className="min-h-screen bg-[#f5ede0]">
       {/* Hero */}
       <div className="relative h-[45vh] md:h-[55vh] overflow-hidden">
         {item.foto_url ? (
@@ -29,7 +29,7 @@ export default function TransporteDetalle() {
         ) : (
           <div className="w-full h-full bg-muted/20 flex items-center justify-center text-muted-foreground/20 text-[8rem] font-heading">🚌</div>
         )}
-        <div className="absolute inset-0 bg-gradient-to-t from-[#0e1216] via-[#0e1216]/70 to-transparent" />
+        <div className="absolute inset-0 bg-gradient-to-t from-[#f5ede0] via-[#f5ede0]/70 to-transparent" />
 
         <div className="absolute top-6 left-6 z-20">
           <BackButton />

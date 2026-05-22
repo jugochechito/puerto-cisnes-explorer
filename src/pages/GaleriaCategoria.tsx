@@ -36,7 +36,7 @@ export default function GaleriaCategoria() {
   if (!categoria) return <div className="min-h-screen bg-background flex items-center justify-center text-muted-foreground">Categoría no encontrada</div>;
 
   return (
-    <div className="min-h-screen bg-[#0e1216] text-foreground">
+    <div className="min-h-screen bg-[#f5ede0] text-foreground">
       <div className="min-h-screen">
         {/* Hero header */}
         <div className="relative overflow-hidden">
@@ -48,7 +48,7 @@ export default function GaleriaCategoria() {
                 className="w-full h-full object-cover"
               />
               {/* Suave fade desde la imagen hacia el color del cuerpo, sin línea visible */}
-              <div className="absolute inset-x-0 bottom-0 h-2/3 bg-gradient-to-b from-transparent via-[#0e1216]/70 to-[#0e1216]" />
+              <div className="absolute inset-x-0 bottom-0 h-2/3 bg-gradient-to-b from-transparent via-[#f5ede0]/70 to-[#f5ede0]" />
               <div className="absolute top-6 left-6 z-20">
                 <BackButton label="Galería" to="/" />
               </div>
