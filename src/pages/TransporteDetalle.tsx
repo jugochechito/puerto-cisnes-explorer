@@ -21,7 +21,7 @@ export default function TransporteDetalle() {
   if (!item) return <div className="min-h-screen bg-background flex items-center justify-center text-muted-foreground">No encontrado</div>;
 
   return (
-    <div className="min-h-screen bg-[#f5ede0]">
+    <div className="theme-cream min-h-screen bg-[#f5ede0]">
       {/* Hero */}
       <div className="relative h-[45vh] md:h-[55vh] overflow-hidden">
         {item.foto_url ? (
