@@ -1,9 +1,12 @@
 import { useState, useEffect } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
-import { Plus, Trash2, Image, FolderOpen, ArrowLeft, Pencil, X } from "lucide-react";
+import { Plus, Trash2, Image, FolderOpen, ArrowLeft, Pencil, X, Check, Clock } from "lucide-react";
 
 export default function GalleryCategoryManager() {
+  const [view, setView] = useState<"categorias" | "pendientes">("categorias");
+  const [pendientes, setPendientes] = useState<any[]>([]);
+  const [pendientesCount, setPendientesCount] = useState(0);
   const [categorias, setCategorias] = useState<any[]>([]);
   const [selectedCat, setSelectedCat] = useState<string | null>(null);
   const [fotos, setFotos] = useState<any[]>([]);
