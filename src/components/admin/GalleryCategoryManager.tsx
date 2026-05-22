@@ -132,9 +132,93 @@ export default function GalleryCategoryManager() {
     if (selectedCat) fetchFotos(selectedCat);
   };
 
+  // Tab switcher (always visible at top)
+  const TabSwitcher = () => (
+    <div className="flex gap-2 mb-4 border-b border-border">
+      <button
+        onClick={() => setView("categorias")}
+        className={`px-4 py-2 text-sm font-medium border-b-2 transition-colors ${view === "categorias" ? "border-primary text-foreground" : "border-transparent text-muted-foreground hover:text-foreground"}`}
+      >
+        Categorías
+      </button>
+      <button
+        onClick={() => { setView("pendientes"); setSelectedCat(null); fetchPendientes(); }}
+        className={`px-4 py-2 text-sm font-medium border-b-2 transition-colors flex items-center gap-2 ${view === "pendientes" ? "border-primary text-foreground" : "border-transparent text-muted-foreground hover:text-foreground"}`}
+      >
+        <Clock className="w-4 h-4" /> Pendientes de aprobación
+        {pendientesCount > 0 && (
+          <span className="bg-amber-500 text-amber-50 text-xs px-2 py-0.5 rounded-full">{pendientesCount}</span>
+        )}
+      </button>
+    </div>
+  );
+
+  if (view === "pendientes") {
+    return (
+      <div>
+        <TabSwitcher />
+        <h3 className="font-heading text-lg font-semibold mb-4">Fotos pendientes de aprobación</h3>
+        {pendientes.length === 0 ? (
+          <p className="text-center text-muted-foreground py-12">No hay fotos pendientes.</p>
+        ) : (
+          <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-4">
+            {pendientes.map((f) => (
+              <div key={f.id} className="bg-card border border-border rounded-lg overflow-hidden shadow-md">
+                <img src={f.foto_url} alt={f.descripcion || ""} className="w-full aspect-square object-cover" />
+                <div className="p-3 space-y-2">
+                  <p className="text-sm font-medium truncate">📷 {f.nombre_usuario || "Anónimo"}</p>
+                  {f.descripcion && <p className="text-xs text-muted-foreground line-clamp-2">{f.descripcion}</p>}
+                  <div>
+                    <label className="text-xs text-muted-foreground block mb-1">Categoría</label>
+                    <select
+                      defaultValue={f.categoria_id || ""}
+                      onChange={(e) => moderarFoto(f.id, "pendiente" as any, e.target.value).catch(() => {})}
+                      onBlur={(e) => { if (e.target.value && e.target.value !== f.categoria_id) moderarFoto(f.id, f.estado, e.target.value); }}
+                      className="w-full px-2 py-1.5 rounded-md border border-input bg-background text-xs"
+                    >
+                      <option value="">Sin categoría</option>
+                      {categorias.map((c) => (
+                        <option key={c.id} value={c.id}>{c.nombre}</option>
+                      ))}
+                    </select>
+                  </div>
+                  <div className="flex gap-2 pt-1">
+                    <button
+                      onClick={() => {
+                        const sel = (document.querySelector(`select[data-foto="${f.id}"]`) as HTMLSelectElement);
+                        moderarFoto(f.id, "aprobada", sel?.value || f.categoria_id || undefined);
+                      }}
+                      className="flex-1 flex items-center justify-center gap-1 bg-emerald-500/15 text-emerald-400 hover:bg-emerald-500/25 border border-emerald-500/20 rounded-md py-1.5 text-xs font-medium"
+                    >
+                      <Check className="w-3.5 h-3.5" /> Aprobar
+                    </button>
+                    <button
+                      onClick={() => moderarFoto(f.id, "rechazada")}
+                      className="flex-1 flex items-center justify-center gap-1 bg-muted hover:bg-muted/80 rounded-md py-1.5 text-xs font-medium"
+                    >
+                      Rechazar
+                    </button>
+                    <button
+                      onClick={() => eliminarPendiente(f.id)}
+                      className="p-1.5 bg-destructive/10 text-destructive rounded-md hover:bg-destructive/20"
+                      title="Eliminar"
+                    >
+                      <Trash2 className="w-3.5 h-3.5" />
+                    </button>
+                  </div>
+                </div>
+              </div>
+            ))}
+          </div>
+        )}
+      </div>
+    );
+  }
+
   if (!selectedCat) {
     return (
       <div>
+        <TabSwitcher />
         <div className="flex items-center justify-between mb-4">
           <h3 className="font-heading text-lg font-semibold">Categorías de Galería</h3>
           <button onClick={() => { resetCatForm(); setShowAddCat(!showAddCat); }} className="flex items-center gap-2 bg-primary text-primary-foreground px-4 py-2 rounded-lg text-sm font-medium hover:opacity-90">
