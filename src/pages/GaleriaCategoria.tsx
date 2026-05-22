@@ -36,8 +36,8 @@ export default function GaleriaCategoria() {
   if (!categoria) return <div className="min-h-screen bg-background flex items-center justify-center text-muted-foreground">Categoría no encontrada</div>;
 
   return (
-    <BackgroundLayout>
-      <div className="min-h-screen text-foreground">
+    <div className="min-h-screen bg-[#0e1216] text-foreground">
+      <div className="min-h-screen">
         {/* Hero header */}
         <div className="relative overflow-hidden">
           {categoria.foto_portada_url ? (
