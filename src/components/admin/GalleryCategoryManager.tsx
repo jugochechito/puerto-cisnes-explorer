@@ -28,12 +28,38 @@ export default function GalleryCategoryManager() {
   };
 
   const fetchFotos = async (catId: string) => {
-    const { data } = await supabase.from("galeria_fotos").select("*").eq("categoria_id", catId).order("created_at", { ascending: false });
+    const { data } = await supabase.from("galeria_fotos").select("*").eq("categoria_id", catId).eq("estado", "aprobada").order("created_at", { ascending: false });
     setFotos(data || []);
   };
 
-  useEffect(() => { fetchCategorias(); }, []);
+  const fetchPendientes = async () => {
+    const { data } = await supabase
+      .from("galeria_fotos")
+      .select("*, galeria_categorias(nombre)")
+      .eq("estado", "pendiente")
+      .order("created_at", { ascending: false });
+    setPendientes(data || []);
+    setPendientesCount((data || []).length);
+  };
+
+  useEffect(() => { fetchCategorias(); fetchPendientes(); }, []);
   useEffect(() => { if (selectedCat) fetchFotos(selectedCat); }, [selectedCat]);
+
+  const moderarFoto = async (id: string, estado: "aprobada" | "rechazada", categoria_id?: string) => {
+    const payload: any = { estado };
+    if (categoria_id) payload.categoria_id = categoria_id;
+    const { error } = await supabase.from("galeria_fotos").update(payload).eq("id", id);
+    if (error) return toast.error("Error al moderar");
+    toast.success(estado === "aprobada" ? "Foto aprobada" : "Foto rechazada");
+    fetchPendientes();
+  };
+
+  const eliminarPendiente = async (id: string) => {
+    if (!confirm("¿Eliminar esta foto pendiente?")) return;
+    await supabase.from("galeria_fotos").delete().eq("id", id);
+    toast.success("Foto eliminada");
+    fetchPendientes();
+  };
 
   const resetCatForm = () => {
     setCatName(""); setCatDesc(""); setCatCoverFile(null); setShowAddCat(false); setEditingCat(null);
