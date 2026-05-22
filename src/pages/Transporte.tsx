@@ -13,7 +13,7 @@ export default function Transporte() {
   }, []);
 
   return (
-    <div className="pt-20 section-padding">
+    <div className="theme-cream min-h-screen bg-[#d6d8c5] pt-20 section-padding">
       <div className="container-narrow">
         <motion.h1 initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} className="font-heading text-3xl md:text-4xl font-bold mb-2">
           Transporte
