@@ -29,14 +29,17 @@ export default function TransporteDetalle() {
         ) : (
           <div className="w-full h-full bg-muted/20 flex items-center justify-center text-muted-foreground/20 text-[8rem] font-heading">🚌</div>
         )}
-        <div className="absolute inset-0 bg-gradient-to-t from-[#cdd0b8] via-[#cdd0b8]/70 to-transparent" />
+        <div
+          className="absolute inset-0"
+          style={{ background: "linear-gradient(to bottom, rgba(0,0,0,0.25) 0%, rgba(0,0,0,0.55) 60%, #cdd0b8 100%)" }}
+        />
 
         <div className="absolute top-6 left-6 z-20">
           <BackButton />
         </div>
 
         <div className="absolute bottom-0 left-0 right-0 z-10 p-6 md:p-10 max-w-5xl mx-auto">
-          <motion.h1 initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} className="font-heading text-4xl md:text-6xl font-bold text-foreground">
+          <motion.h1 initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} className="font-heading text-4xl md:text-6xl font-bold text-white drop-shadow-[0_2px_8px_rgba(0,0,0,0.6)]">
             {item.nombre}
           </motion.h1>
         </div>

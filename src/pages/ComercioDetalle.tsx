@@ -121,7 +121,10 @@ export default function ComercioDetalle() {
             🍽
           </div>
         )}
-        <div className="absolute inset-0 bg-gradient-to-t from-[#cdd0b8] via-[#cdd0b8]/70 to-transparent" />
+        <div
+          className="absolute inset-0"
+          style={{ background: "linear-gradient(to bottom, rgba(0,0,0,0.25) 0%, rgba(0,0,0,0.55) 60%, #cdd0b8 100%)" }}
+        />
 
         <div className="absolute top-6 left-6 z-20">
           <BackButton />
@@ -129,21 +132,25 @@ export default function ComercioDetalle() {
 
         <div className="absolute bottom-0 left-0 right-0 z-10 p-6 md:p-10 max-w-5xl mx-auto">
           <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }}>
-            {comercio.slogan && <p className="text-accent text-sm italic mb-2">"{comercio.slogan}"</p>}
+            {comercio.slogan && (
+              <p className="text-white/95 text-sm italic mb-2 drop-shadow-[0_1px_4px_rgba(0,0,0,0.6)]">
+                "{comercio.slogan}"
+              </p>
+            )}
             <div className="flex flex-wrap items-center gap-2 mb-3">
               {comercio.categoria && (
-                <span className="text-xs px-3 py-1.5 rounded-full bg-primary/20 text-primary font-medium capitalize">
+                <span className="text-xs px-3 py-1.5 rounded-full bg-white/95 text-primary font-medium capitalize shadow-sm">
                   {comercio.categoria === "hospedaje" ? "Cabañas / Hospedaje" : comercio.categoria}
                 </span>
               )}
               {avgRating && (
-                <span className="text-xs px-3 py-1.5 rounded-full bg-accent/20 text-accent-foreground font-medium">
+                <span className="text-xs px-3 py-1.5 rounded-full bg-white/95 text-accent font-medium shadow-sm">
                   <Star className="w-3 h-3 inline mr-1 fill-current" />
                   {avgRating} ({comments.length})
                 </span>
               )}
             </div>
-            <h1 className="font-heading text-4xl md:text-6xl font-bold text-foreground">
+            <h1 className="font-heading text-4xl md:text-6xl font-bold text-white drop-shadow-[0_2px_8px_rgba(0,0,0,0.6)]">
               {comercio.nombre}
             </h1>
           </motion.div>
