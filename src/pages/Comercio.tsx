@@ -28,7 +28,7 @@ export default function Comercio() {
   }, [filter]);
 
   return (
-    <div className="theme-cream min-h-screen bg-[#d6d8c5] pt-20 section-padding">
+    <div className="theme-cream min-h-screen bg-[#cdd0b8] pt-20 section-padding">
       <div className="container-narrow">
         <motion.h1
           initial={{ opacity: 0, y: 20 }}

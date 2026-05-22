@@ -61,7 +61,7 @@ export default function Galeria() {
   };
 
   return (
-    <div className="theme-cream min-h-screen bg-[#d6d8c5] pt-20 section-padding">
+    <div className="theme-cream min-h-screen bg-[#cdd0b8] pt-20 section-padding">
       <div className="container-narrow">
         <div className="flex items-center justify-between mb-8">
           <div>
