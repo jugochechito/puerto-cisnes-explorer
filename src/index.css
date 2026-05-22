@@ -6,51 +6,52 @@
 
 @layer base {
   :root {
-    --background: 220 30% 12%;
-    --foreground: 40 30% 90%;
+    /* Nature palette — deep forest greens with warm brown accents */
+    --background: 150 22% 10%;
+    --foreground: 40 30% 92%;
 
-    --card: 220 25% 16%;
-    --card-foreground: 40 30% 90%;
+    --card: 150 18% 14%;
+    --card-foreground: 40 30% 92%;
 
-    --popover: 220 25% 16%;
-    --popover-foreground: 40 30% 90%;
+    --popover: 150 18% 14%;
+    --popover-foreground: 40 30% 92%;
 
-    --primary: 40 30% 85%;
-    --primary-foreground: 220 30% 12%;
+    --primary: 30 35% 72%;
+    --primary-foreground: 150 25% 12%;
 
-    --secondary: 220 20% 20%;
-    --secondary-foreground: 40 25% 80%;
+    --secondary: 150 15% 20%;
+    --secondary-foreground: 40 25% 88%;
 
-    --muted: 220 15% 22%;
-    --muted-foreground: 220 12% 68%;
+    --muted: 150 12% 20%;
+    --muted-foreground: 80 12% 72%;
 
-    --accent: 35 40% 55%;
-    --accent-foreground: 35 45% 15%;
+    --accent: 80 30% 55%;
+    --accent-foreground: 150 25% 12%;
 
     --destructive: 0 72% 51%;
     --destructive-foreground: 0 0% 100%;
 
-    --border: 220 18% 38%;
-    --input: 220 15% 25%;
-    --ring: 40 30% 85%;
+    --border: 150 14% 30%;
+    --input: 150 14% 22%;
+    --ring: 30 35% 72%;
 
     --radius: 0.75rem;
 
-    --wood: 30 30% 75%;
-    --wood-dark: 30 25% 40%;
-    --forest: 220 30% 10%;
-    --forest-light: 220 20% 30%;
-    --sky: 200 30% 85%;
-    --water: 200 45% 45%;
+    --wood: 30 35% 72%;
+    --wood-dark: 25 35% 38%;
+    --forest: 150 25% 10%;
+    --forest-light: 150 20% 28%;
+    --sky: 80 25% 82%;
+    --water: 175 40% 40%;
 
-    --sidebar-background: 220 30% 10%;
-    --sidebar-foreground: 40 30% 85%;
-    --sidebar-primary: 40 30% 85%;
-    --sidebar-primary-foreground: 220 30% 12%;
-    --sidebar-accent: 220 20% 18%;
-    --sidebar-accent-foreground: 40 30% 85%;
-    --sidebar-border: 220 15% 22%;
-    --sidebar-ring: 40 30% 85%;
+    --sidebar-background: 150 25% 9%;
+    --sidebar-foreground: 40 28% 88%;
+    --sidebar-primary: 30 35% 72%;
+    --sidebar-primary-foreground: 150 25% 12%;
+    --sidebar-accent: 150 18% 16%;
+    --sidebar-accent-foreground: 40 28% 88%;
+    --sidebar-border: 150 14% 22%;
+    --sidebar-ring: 30 35% 72%;
 
     --font-heading: 'Playfair Display', Georgia, serif;
     --font-body: 'Source Sans 3', system-ui, sans-serif;
@@ -72,25 +73,25 @@
   }
 }
 
-/* Cream-themed pages (gallery, business listings & details) — override semantic tokens for light bg */
+/* Light nature-themed pages (gallery, business listings & details) — sage cream bg with forest text */
 .theme-cream {
-  --background: 36 45% 92%;
-  --foreground: 220 35% 18%;
-  --card: 0 0% 100%;
-  --card-foreground: 220 35% 18%;
-  --popover: 0 0% 100%;
-  --popover-foreground: 220 35% 18%;
-  --primary: 220 40% 22%;
-  --primary-foreground: 36 45% 96%;
-  --secondary: 36 30% 86%;
-  --secondary-foreground: 220 35% 18%;
-  --muted: 36 25% 88%;
-  --muted-foreground: 220 18% 38%;
-  --accent: 25 70% 42%;
-  --accent-foreground: 36 45% 96%;
-  --border: 30 25% 78%;
-  --input: 30 25% 82%;
-  --ring: 220 40% 22%;
+  --background: 80 25% 92%;
+  --foreground: 150 30% 14%;
+  --card: 60 30% 98%;
+  --card-foreground: 150 30% 14%;
+  --popover: 60 30% 98%;
+  --popover-foreground: 150 30% 14%;
+  --primary: 150 35% 22%;
+  --primary-foreground: 80 25% 95%;
+  --secondary: 80 20% 86%;
+  --secondary-foreground: 150 30% 14%;
+  --muted: 80 18% 88%;
+  --muted-foreground: 150 15% 32%;
+  --accent: 25 55% 38%;
+  --accent-foreground: 80 25% 95%;
+  --border: 80 18% 76%;
+  --input: 80 18% 82%;
+  --ring: 150 35% 22%;
   color: hsl(var(--foreground));
 }
 
