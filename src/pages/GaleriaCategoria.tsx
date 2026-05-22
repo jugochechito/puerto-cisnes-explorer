@@ -3,7 +3,6 @@ import { useParams } from "react-router-dom";
 import { supabase } from "@/integrations/supabase/client";
 import { motion, AnimatePresence } from "framer-motion";
 import { X, ChevronLeft, ChevronRight, Camera } from "lucide-react";
-import BackgroundLayout from "@/components/BackgroundLayout";
 import BackButton from "@/components/BackButton";
 
 export default function GaleriaCategoria() {
