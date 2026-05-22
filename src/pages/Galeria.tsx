@@ -53,12 +53,6 @@ export default function Galeria() {
     if (error) {
       toast.error("Error al guardar la foto");
     } else {
-      // Notificar al admin (best-effort, silencioso si falla por RLS)
-      await supabase.from("notificaciones_admin").insert({
-        tipo: "galeria",
-        titulo: "Nueva foto pendiente",
-        mensaje: `${nombre.trim() || "Un visitante"} envió una foto a la galería.`,
-      });
       toast.success("¡Foto enviada! Será revisada antes de publicarse.");
       setShowUpload(false);
       setFile(null); setNombre(""); setDescripcion(""); setCategoriaId("");
