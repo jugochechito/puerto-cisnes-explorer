@@ -112,7 +112,7 @@ export default function ExperienciaDetalle() {
   }
 
   return (
-    <div className="theme-cream min-h-screen bg-[#f5ede0]">
+    <div className="theme-cream min-h-screen bg-[#e8ecd9]">
       {/* Hero */}
       <div className="relative h-[50vh] md:h-[60vh] overflow-hidden">
         <img
@@ -120,7 +120,7 @@ export default function ExperienciaDetalle() {
           alt={item.nombre}
           className="w-full h-full object-cover"
         />
-        <div className="absolute inset-0 bg-gradient-to-t from-[#f5ede0] via-[#f5ede0]/70 to-transparent" />
+        <div className="absolute inset-0 bg-gradient-to-t from-[#e8ecd9] via-[#e8ecd9]/70 to-transparent" />
         <div className="absolute top-6 left-6 z-20">
           <BackButton />
         </div>
