@@ -171,9 +171,8 @@ export default function GalleryCategoryManager() {
                   <div>
                     <label className="text-xs text-muted-foreground block mb-1">Categoría</label>
                     <select
+                      data-foto={f.id}
                       defaultValue={f.categoria_id || ""}
-                      onChange={(e) => moderarFoto(f.id, "pendiente" as any, e.target.value).catch(() => {})}
-                      onBlur={(e) => { if (e.target.value && e.target.value !== f.categoria_id) moderarFoto(f.id, f.estado, e.target.value); }}
                       className="w-full px-2 py-1.5 rounded-md border border-input bg-background text-xs"
                     >
                       <option value="">Sin categoría</option>
@@ -185,8 +184,10 @@ export default function GalleryCategoryManager() {
                   <div className="flex gap-2 pt-1">
                     <button
                       onClick={() => {
-                        const sel = (document.querySelector(`select[data-foto="${f.id}"]`) as HTMLSelectElement);
-                        moderarFoto(f.id, "aprobada", sel?.value || f.categoria_id || undefined);
+                        const sel = document.querySelector(`select[data-foto="${f.id}"]`) as HTMLSelectElement | null;
+                        const catId = sel?.value || f.categoria_id || "";
+                        if (!catId) return toast.error("Asigna una categoría antes de aprobar");
+                        moderarFoto(f.id, "aprobada", catId);
                       }}
                       className="flex-1 flex items-center justify-center gap-1 bg-emerald-500/15 text-emerald-400 hover:bg-emerald-500/25 border border-emerald-500/20 rounded-md py-1.5 text-xs font-medium"
                     >
