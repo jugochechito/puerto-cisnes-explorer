@@ -6,31 +6,37 @@ import { toast } from "sonner";
 
 export default function Galeria() {
   const [fotos, setFotos] = useState<any[]>([]);
+  const [categorias, setCategorias] = useState<any[]>([]);
   const [loading, setLoading] = useState(true);
   const [showUpload, setShowUpload] = useState(false);
   const [uploading, setUploading] = useState(false);
   const [nombre, setNombre] = useState("");
   const [descripcion, setDescripcion] = useState("");
+  const [categoriaId, setCategoriaId] = useState<string>("");
   const [file, setFile] = useState<File | null>(null);
   const [selectedImg, setSelectedImg] = useState<string | null>(null);
 
-  const fetchFotos = async () => {
-    const { data } = await supabase
-      .from("galeria_fotos")
-      .select("*")
-      .eq("estado", "aprobada")
-      .order("created_at", { ascending: false });
-    setFotos(data || []);
+  const fetchData = async () => {
+    const [fotosRes, catsRes] = await Promise.all([
+      supabase.from("galeria_fotos").select("*").eq("estado", "aprobada").order("created_at", { ascending: false }),
+      supabase.from("galeria_categorias").select("id, nombre").order("orden", { ascending: true }),
+    ]);
+    setFotos(fotosRes.data || []);
+    setCategorias(catsRes.data || []);
     setLoading(false);
   };
 
-  useEffect(() => { fetchFotos(); }, []);
+  useEffect(() => { fetchData(); }, []);
 
   const handleUpload = async () => {
     if (!file) return toast.error("Selecciona una foto");
+    if (file.size > 10 * 1024 * 1024) return toast.error("La imagen no puede superar 10MB");
+    if (!file.type.startsWith("image/")) return toast.error("Solo se permiten imágenes");
+    if (!categoriaId) return toast.error("Selecciona una categoría");
+
     setUploading(true);
-    const ext = file.name.split(".").pop();
-    const path = `galeria/${Date.now()}.${ext}`;
+    const ext = (file.name.split(".").pop() || "jpg").toLowerCase();
+    const path = `galeria/${Date.now()}-${crypto.randomUUID()}.${ext}`;
     const { error: uploadErr } = await supabase.storage.from("fotos").upload(path, file);
     if (uploadErr) { toast.error("Error al subir la foto"); setUploading(false); return; }
 
@@ -38,13 +44,25 @@ export default function Galeria() {
 
     const { error } = await supabase.from("galeria_fotos").insert({
       foto_url: publicUrl,
-      nombre_usuario: nombre || "Anónimo",
-      descripcion: descripcion || null,
+      nombre_usuario: nombre.trim() || "Anónimo",
+      descripcion: descripcion.trim() || null,
+      categoria_id: categoriaId,
       estado: "pendiente",
     });
 
-    if (error) { toast.error("Error al guardar"); }
-    else { toast.success("¡Foto enviada! Será revisada antes de publicarse."); setShowUpload(false); setFile(null); setNombre(""); setDescripcion(""); }
+    if (error) {
+      toast.error("Error al guardar la foto");
+    } else {
+      // Notificar al admin (best-effort, silencioso si falla por RLS)
+      await supabase.from("notificaciones_admin").insert({
+        tipo: "galeria",
+        titulo: "Nueva foto pendiente",
+        mensaje: `${nombre.trim() || "Un visitante"} envió una foto a la galería.`,
+      });
+      toast.success("¡Foto enviada! Será revisada antes de publicarse.");
+      setShowUpload(false);
+      setFile(null); setNombre(""); setDescripcion(""); setCategoriaId("");
+    }
     setUploading(false);
   };
 
@@ -66,19 +84,29 @@ export default function Galeria() {
         {/* Upload modal */}
         {showUpload && (
           <div className="fixed inset-0 z-50 bg-foreground/50 flex items-center justify-center p-4" onClick={() => setShowUpload(false)}>
-            <div className="bg-card rounded-lg p-6 w-full max-w-md" onClick={(e) => e.stopPropagation()}>
+            <div className="bg-card rounded-lg p-6 w-full max-w-md shadow-2xl border border-border" onClick={(e) => e.stopPropagation()}>
               <div className="flex items-center justify-between mb-4">
                 <h3 className="font-heading text-xl font-semibold">Subir tu foto</h3>
                 <button onClick={() => setShowUpload(false)}><X className="w-5 h-5 text-muted-foreground" /></button>
               </div>
-              <div className="space-y-4">
-                <input type="text" placeholder="Tu nombre (opcional)" value={nombre} onChange={(e) => setNombre(e.target.value)}
+              <div className="space-y-3">
+                <input type="text" placeholder="Tu nombre (opcional)" value={nombre} maxLength={100}
+                  onChange={(e) => setNombre(e.target.value)}
                   className="w-full px-3 py-2 rounded-md border border-input bg-background text-sm" />
-                <textarea placeholder="Descripción (opcional)" value={descripcion} onChange={(e) => setDescripcion(e.target.value)}
+                <select value={categoriaId} onChange={(e) => setCategoriaId(e.target.value)}
+                  className="w-full px-3 py-2 rounded-md border border-input bg-background text-sm">
+                  <option value="">Selecciona una categoría...</option>
+                  {categorias.map((c) => (
+                    <option key={c.id} value={c.id}>{c.nombre}</option>
+                  ))}
+                </select>
+                <textarea placeholder="Descripción (opcional)" value={descripcion} maxLength={300}
+                  onChange={(e) => setDescripcion(e.target.value)}
                   className="w-full px-3 py-2 rounded-md border border-input bg-background text-sm" rows={2} />
                 <input type="file" accept="image/*" onChange={(e) => setFile(e.target.files?.[0] || null)}
                   className="w-full text-sm" />
-                <button onClick={handleUpload} disabled={uploading}
+                <p className="text-xs text-muted-foreground">Máx 10MB. Tu foto será revisada por el administrador antes de publicarse.</p>
+                <button onClick={handleUpload} disabled={uploading || !file || !categoriaId}
                   className="w-full bg-primary text-primary-foreground py-2 rounded-md font-medium text-sm hover:opacity-90 transition-opacity disabled:opacity-50">
                   {uploading ? "Subiendo..." : "Enviar para revisión"}
                 </button>
