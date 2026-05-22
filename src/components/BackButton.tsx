@@ -22,9 +22,9 @@ export default function BackButton({ label = "Volver", to, variant = "overlay" }
     return (
       <button
         onClick={handleClick}
-        className="group flex items-center gap-2 text-sm text-muted-foreground hover:text-foreground transition-all duration-300"
+        className="group inline-flex items-center gap-2.5 text-sm font-medium bg-[#f0ecd9]/95 backdrop-blur-md text-[#1e3a2a] pl-1.5 pr-4 py-1.5 rounded-full border border-white/40 shadow-lg shadow-black/20 hover:bg-white hover:shadow-xl transition-all duration-300"
       >
-        <span className="flex items-center justify-center w-8 h-8 rounded-full border border-border bg-card/50 group-hover:bg-primary group-hover:border-primary group-hover:text-primary-foreground transition-all duration-300">
+        <span className="flex items-center justify-center w-7 h-7 rounded-full bg-white/80 group-hover:bg-[#1e3a2a] group-hover:text-white transition-all duration-300">
           <ArrowLeft className="w-4 h-4" />
         </span>
         {label}
