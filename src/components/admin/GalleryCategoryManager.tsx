@@ -1,9 +1,12 @@
 import { useState, useEffect } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
-import { Plus, Trash2, Image, FolderOpen, ArrowLeft, Pencil, X } from "lucide-react";
+import { Plus, Trash2, Image, FolderOpen, ArrowLeft, Pencil, X, Check, Clock } from "lucide-react";
 
 export default function GalleryCategoryManager() {
+  const [view, setView] = useState<"categorias" | "pendientes">("categorias");
+  const [pendientes, setPendientes] = useState<any[]>([]);
+  const [pendientesCount, setPendientesCount] = useState(0);
   const [categorias, setCategorias] = useState<any[]>([]);
   const [selectedCat, setSelectedCat] = useState<string | null>(null);
   const [fotos, setFotos] = useState<any[]>([]);
@@ -25,12 +28,38 @@ export default function GalleryCategoryManager() {
   };
 
   const fetchFotos = async (catId: string) => {
-    const { data } = await supabase.from("galeria_fotos").select("*").eq("categoria_id", catId).order("created_at", { ascending: false });
+    const { data } = await supabase.from("galeria_fotos").select("*").eq("categoria_id", catId).eq("estado", "aprobada").order("created_at", { ascending: false });
     setFotos(data || []);
   };
 
-  useEffect(() => { fetchCategorias(); }, []);
+  const fetchPendientes = async () => {
+    const { data } = await supabase
+      .from("galeria_fotos")
+      .select("*, galeria_categorias(nombre)")
+      .eq("estado", "pendiente")
+      .order("created_at", { ascending: false });
+    setPendientes(data || []);
+    setPendientesCount((data || []).length);
+  };
+
+  useEffect(() => { fetchCategorias(); fetchPendientes(); }, []);
   useEffect(() => { if (selectedCat) fetchFotos(selectedCat); }, [selectedCat]);
+
+  const moderarFoto = async (id: string, estado: "aprobada" | "rechazada", categoria_id?: string) => {
+    const payload: any = { estado };
+    if (categoria_id) payload.categoria_id = categoria_id;
+    const { error } = await supabase.from("galeria_fotos").update(payload).eq("id", id);
+    if (error) return toast.error("Error al moderar");
+    toast.success(estado === "aprobada" ? "Foto aprobada" : "Foto rechazada");
+    fetchPendientes();
+  };
+
+  const eliminarPendiente = async (id: string) => {
+    if (!confirm("¿Eliminar esta foto pendiente?")) return;
+    await supabase.from("galeria_fotos").delete().eq("id", id);
+    toast.success("Foto eliminada");
+    fetchPendientes();
+  };
 
   const resetCatForm = () => {
     setCatName(""); setCatDesc(""); setCatCoverFile(null); setShowAddCat(false); setEditingCat(null);
@@ -103,9 +132,94 @@ export default function GalleryCategoryManager() {
     if (selectedCat) fetchFotos(selectedCat);
   };
 
+  // Tab switcher (always visible at top)
+  const TabSwitcher = () => (
+    <div className="flex gap-2 mb-4 border-b border-border">
+      <button
+        onClick={() => setView("categorias")}
+        className={`px-4 py-2 text-sm font-medium border-b-2 transition-colors ${view === "categorias" ? "border-primary text-foreground" : "border-transparent text-muted-foreground hover:text-foreground"}`}
+      >
+        Categorías
+      </button>
+      <button
+        onClick={() => { setView("pendientes"); setSelectedCat(null); fetchPendientes(); }}
+        className={`px-4 py-2 text-sm font-medium border-b-2 transition-colors flex items-center gap-2 ${view === "pendientes" ? "border-primary text-foreground" : "border-transparent text-muted-foreground hover:text-foreground"}`}
+      >
+        <Clock className="w-4 h-4" /> Pendientes de aprobación
+        {pendientesCount > 0 && (
+          <span className="bg-amber-500 text-amber-50 text-xs px-2 py-0.5 rounded-full">{pendientesCount}</span>
+        )}
+      </button>
+    </div>
+  );
+
+  if (view === "pendientes") {
+    return (
+      <div>
+        <TabSwitcher />
+        <h3 className="font-heading text-lg font-semibold mb-4">Fotos pendientes de aprobación</h3>
+        {pendientes.length === 0 ? (
+          <p className="text-center text-muted-foreground py-12">No hay fotos pendientes.</p>
+        ) : (
+          <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-4">
+            {pendientes.map((f) => (
+              <div key={f.id} className="bg-card border border-border rounded-lg overflow-hidden shadow-md">
+                <img src={f.foto_url} alt={f.descripcion || ""} className="w-full aspect-square object-cover" />
+                <div className="p-3 space-y-2">
+                  <p className="text-sm font-medium truncate">📷 {f.nombre_usuario || "Anónimo"}</p>
+                  {f.descripcion && <p className="text-xs text-muted-foreground line-clamp-2">{f.descripcion}</p>}
+                  <div>
+                    <label className="text-xs text-muted-foreground block mb-1">Categoría</label>
+                    <select
+                      data-foto={f.id}
+                      defaultValue={f.categoria_id || ""}
+                      className="w-full px-2 py-1.5 rounded-md border border-input bg-background text-xs"
+                    >
+                      <option value="">Sin categoría</option>
+                      {categorias.map((c) => (
+                        <option key={c.id} value={c.id}>{c.nombre}</option>
+                      ))}
+                    </select>
+                  </div>
+                  <div className="flex gap-2 pt-1">
+                    <button
+                      onClick={() => {
+                        const sel = document.querySelector(`select[data-foto="${f.id}"]`) as HTMLSelectElement | null;
+                        const catId = sel?.value || f.categoria_id || "";
+                        if (!catId) return toast.error("Asigna una categoría antes de aprobar");
+                        moderarFoto(f.id, "aprobada", catId);
+                      }}
+                      className="flex-1 flex items-center justify-center gap-1 bg-emerald-500/15 text-emerald-400 hover:bg-emerald-500/25 border border-emerald-500/20 rounded-md py-1.5 text-xs font-medium"
+                    >
+                      <Check className="w-3.5 h-3.5" /> Aprobar
+                    </button>
+                    <button
+                      onClick={() => moderarFoto(f.id, "rechazada")}
+                      className="flex-1 flex items-center justify-center gap-1 bg-muted hover:bg-muted/80 rounded-md py-1.5 text-xs font-medium"
+                    >
+                      Rechazar
+                    </button>
+                    <button
+                      onClick={() => eliminarPendiente(f.id)}
+                      className="p-1.5 bg-destructive/10 text-destructive rounded-md hover:bg-destructive/20"
+                      title="Eliminar"
+                    >
+                      <Trash2 className="w-3.5 h-3.5" />
+                    </button>
+                  </div>
+                </div>
+              </div>
+            ))}
+          </div>
+        )}
+      </div>
+    );
+  }
+
   if (!selectedCat) {
     return (
       <div>
+        <TabSwitcher />
         <div className="flex items-center justify-between mb-4">
           <h3 className="font-heading text-lg font-semibold">Categorías de Galería</h3>
           <button onClick={() => { resetCatForm(); setShowAddCat(!showAddCat); }} className="flex items-center gap-2 bg-primary text-primary-foreground px-4 py-2 rounded-lg text-sm font-medium hover:opacity-90">
