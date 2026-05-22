@@ -1,7 +1,7 @@
 import { useState, useEffect } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import DirectoryCard from "@/components/DirectoryCard";
-import { motion } from "framer-motion";
+import SectionHero from "@/components/SectionHero";
 
 const categories = [
   { value: "all", label: "Todas" },
@@ -28,13 +28,13 @@ export default function Experiencias() {
   }, [filter]);
 
   return (
-    <div className="theme-cream min-h-screen bg-[#cdd0b8] pt-20 section-padding">
-      <div className="container-narrow">
-        <motion.h1 initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} className="font-heading text-3xl md:text-4xl font-bold mb-2">
-          Experiencias
-        </motion.h1>
-        <p className="text-muted-foreground mb-8">Aventuras y actividades en la Patagonia</p>
-
+    <div className="theme-cream min-h-screen bg-[#cdd0b8]">
+      <SectionHero
+        title="Experiencias"
+        subtitle="Aventuras y actividades inolvidables en la Patagonia"
+        imageUrl="https://images.unsplash.com/photo-1464822759023-fed622ff2c3b?auto=format&fit=crop&w=1920&q=70"
+      />
+      <div className="container-narrow pb-20 pt-8 px-4 md:px-8 lg:px-16">
         <div className="flex flex-wrap gap-2 mb-8">
           {categories.map((c) => (
             <button
