@@ -52,7 +52,7 @@ function DetailPanel({ items, loading, onClose, title }: { items: any[]; loading
         initial={{ scale: 0.95, opacity: 0 }}
         animate={{ scale: 1, opacity: 1 }}
         exit={{ scale: 0.95, opacity: 0 }}
-        className="bg-card border border-border rounded-xl p-6 w-full max-w-3xl max-h-[80vh] overflow-y-auto"
+        className="bg-card border border-border rounded-xl p-6 w-full max-w-3xl max-h-[80vh] overflow-y-auto shadow-2xl shadow-black/40"
         onClick={(e) => e.stopPropagation()}
       >
         <div className="flex items-center justify-between mb-6">
@@ -68,7 +68,7 @@ function DetailPanel({ items, loading, onClose, title }: { items: any[]; loading
         ) : (
           <div className="grid gap-4">
             {items.map((item) => (
-              <div key={item.id} className="flex gap-4 p-4 rounded-lg border border-border bg-muted/20">
+              <div key={item.id} className="flex gap-4 p-4 rounded-lg border border-border bg-card shadow-md">
                 {item.foto_url && (
                   <img src={item.foto_url} alt={item.nombre} className="w-20 h-20 rounded-lg object-cover flex-shrink-0" />
                 )}
@@ -285,7 +285,7 @@ export default function HorizontalHome() {
             {galleryCats.map((cat, i) => (
               <motion.div key={cat.id} initial={{ opacity: 0, y: 20 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true }} transition={{ delay: i * 0.1 }}
                 onClick={() => navigate(`/galeria/${cat.id}`)}
-                className={`rounded-xl border border-border bg-card/50 backdrop-blur-sm overflow-hidden flex items-end p-5 cursor-pointer hover:border-primary/50 transition-colors relative ${!isMobile && i === 0 ? "row-span-2 min-h-[280px] md:min-h-[360px]" : "min-h-[130px] md:min-h-[170px]"}`}>
+                className={`rounded-xl border border-border bg-card/90 backdrop-blur-sm overflow-hidden flex items-end p-5 cursor-pointer hover:border-primary/60 transition-colors shadow-lg shadow-black/30 relative ${!isMobile && i === 0 ? "row-span-2 min-h-[280px] md:min-h-[360px]" : "min-h-[130px] md:min-h-[170px]"}`}>
                 {cat.foto_portada_url && <img src={cat.foto_portada_url} alt={cat.nombre} className="absolute inset-0 w-full h-full object-cover" />}
                 {cat.foto_portada_url && <div className="absolute inset-0 bg-background/40" />}
                 <h3 className="font-heading font-semibold text-foreground text-lg relative z-10">{cat.nombre}</h3>
@@ -310,7 +310,7 @@ export default function HorizontalHome() {
         {serviceCategories.map((s, i) => (
           <motion.div key={s.title} initial={{ opacity: 0, y: 20 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true }} transition={{ delay: i * 0.1 }}
             onClick={() => navigate(`/comercios/${s.filter}`)}
-            className="rounded-xl border border-border bg-card/30 p-6 md:p-8 text-center hover:border-primary/50 transition-colors cursor-pointer">
+            className="rounded-xl border border-border bg-card/85 backdrop-blur-sm p-6 md:p-8 text-center hover:border-primary/60 transition-colors cursor-pointer shadow-lg shadow-black/25">
             <s.icon className="w-7 h-7 md:w-8 md:h-8 mx-auto mb-3 md:mb-4 text-foreground" strokeWidth={1.5} />
             <h3 className="font-heading font-bold text-foreground text-base md:text-lg mb-1 md:mb-2">{s.title}</h3>
             <p className="text-xs md:text-sm text-muted-foreground">{s.desc}</p>
@@ -328,7 +328,7 @@ export default function HorizontalHome() {
         {transportCategories.map((t, i) => (
           <motion.div key={t.title} initial={{ opacity: 0, y: 20 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true }} transition={{ delay: i * 0.15 }}
             onClick={() => openTransportCategory(t.title)}
-            className="rounded-xl border border-border bg-card/30 p-8 md:p-10 text-center hover:border-primary/50 transition-colors cursor-pointer">
+            className="rounded-xl border border-border bg-card/85 backdrop-blur-sm p-8 md:p-10 text-center hover:border-primary/60 transition-colors cursor-pointer shadow-lg shadow-black/25">
             <t.icon className="w-8 h-8 mx-auto mb-4 text-foreground" strokeWidth={1.5} />
             <h3 className="font-heading font-bold text-foreground text-lg md:text-xl mb-3">{t.title}</h3>
             <p className="text-muted-foreground text-sm">{t.desc}</p>
@@ -349,7 +349,7 @@ export default function HorizontalHome() {
           {destinations.map((d, i) => (
             <motion.div key={d.id} initial={{ opacity: 0, y: 20 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true }} transition={{ delay: i * 0.1 }}
               onClick={() => navigate(`/experiencia/${d.id}`)}
-              className="rounded-xl border border-border bg-card/30 overflow-hidden cursor-pointer hover:border-primary/50 transition-colors">
+              className="rounded-xl border border-border bg-card/85 backdrop-blur-sm overflow-hidden cursor-pointer hover:border-primary/60 transition-colors shadow-lg shadow-black/25">
               {d.foto_url ? (
                 <img src={d.foto_url} alt={d.nombre} className="w-full h-32 object-cover" loading="lazy" />
               ) : (
@@ -373,7 +373,7 @@ export default function HorizontalHome() {
             {visibleDests.map((d, i) => (
               <motion.div key={d.id} initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: i * 0.1 }}
                 onClick={() => navigate(`/experiencia/${d.id}`)}
-                className="rounded-xl border border-border bg-card/30 overflow-hidden flex flex-col cursor-pointer hover:border-primary/50 transition-colors">
+                className="rounded-xl border border-border bg-card/85 backdrop-blur-sm overflow-hidden flex flex-col cursor-pointer hover:border-primary/60 transition-colors shadow-lg shadow-black/25">
                 {d.foto_url ? (
                   <img src={d.foto_url} alt={d.nombre} className="w-full h-40 md:h-52 object-cover" loading="lazy" />
                 ) : (
@@ -407,7 +407,7 @@ export default function HorizontalHome() {
           {serviciosTuristicos.map((d, i) => (
             <motion.div key={d.id} initial={{ opacity: 0, y: 20 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true }} transition={{ delay: i * 0.1 }}
               onClick={() => navigate(`/servicio-turistico/${d.id}`)}
-              className="rounded-xl border border-border bg-card/30 overflow-hidden cursor-pointer hover:border-primary/50 transition-colors">
+              className="rounded-xl border border-border bg-card/85 backdrop-blur-sm overflow-hidden cursor-pointer hover:border-primary/60 transition-colors shadow-lg shadow-black/25">
               {d.foto_url ? (
                 <img src={d.foto_url} alt={d.nombre} className="w-full h-32 object-cover" loading="lazy" />
               ) : (
@@ -432,7 +432,7 @@ export default function HorizontalHome() {
             {visibleSt.map((d, i) => (
               <motion.div key={d.id} initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: i * 0.1 }}
                 onClick={() => navigate(`/servicio-turistico/${d.id}`)}
-                className="rounded-xl border border-border bg-card/30 overflow-hidden flex flex-col cursor-pointer hover:border-primary/50 transition-colors">
+                className="rounded-xl border border-border bg-card/85 backdrop-blur-sm overflow-hidden flex flex-col cursor-pointer hover:border-primary/60 transition-colors shadow-lg shadow-black/25">
                 {d.foto_url ? (
                   <img src={d.foto_url} alt={d.nombre} className="w-full h-40 md:h-52 object-cover" loading="lazy" />
                 ) : (
@@ -466,7 +466,7 @@ export default function HorizontalHome() {
       <div className={`grid ${isMobile ? "grid-cols-2 gap-3" : "grid-cols-2 md:grid-cols-4 gap-4"} w-full max-w-4xl mt-6`}>
         {contactLinks.slice(0, 4).map((c, i) => (
           <motion.button key={c.label} initial={{ opacity: 0, y: 20 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true }} transition={{ delay: i * 0.1 }}
-            className="rounded-xl border border-border bg-card/30 p-5 md:p-6 text-center hover:border-primary/50 transition-colors">
+            className="rounded-xl border border-border bg-card/85 backdrop-blur-sm p-5 md:p-6 text-center hover:border-primary/60 transition-colors shadow-lg shadow-black/25">
             <c.icon className="w-5 h-5 md:w-6 md:h-6 mx-auto mb-2 md:mb-3 text-foreground" strokeWidth={1.5} />
             <span className="text-xs md:text-sm font-semibold text-foreground">{c.label}</span>
           </motion.button>
@@ -475,7 +475,7 @@ export default function HorizontalHome() {
       <div className={`grid grid-cols-2 gap-3 md:gap-4 w-full max-w-lg mt-4`}>
         {contactLinks.slice(4).map((c, i) => (
           <motion.button key={c.label} initial={{ opacity: 0, y: 20 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true }} transition={{ delay: (i + 4) * 0.1 }}
-            className="rounded-xl border border-border bg-card/30 p-5 md:p-6 text-center hover:border-primary/50 transition-colors">
+            className="rounded-xl border border-border bg-card/85 backdrop-blur-sm p-5 md:p-6 text-center hover:border-primary/60 transition-colors shadow-lg shadow-black/25">
             <c.icon className="w-5 h-5 md:w-6 md:h-6 mx-auto mb-2 md:mb-3 text-foreground" strokeWidth={1.5} />
             <span className="text-xs md:text-sm font-semibold text-foreground">{c.label}</span>
           </motion.button>
@@ -506,7 +506,7 @@ export default function HorizontalHome() {
     <div className={`${isMobile ? "min-h-screen overflow-y-auto" : "h-screen w-screen overflow-hidden"} relative`}>
       {/* Fixed background */}
       <img src={heroImg} alt="" className="fixed inset-0 w-full h-full object-cover z-0" aria-hidden="true" />
-      <div className="fixed inset-0 bg-background/70 z-0" />
+      <div className="fixed inset-0 bg-background/80 z-0" />
 
       {/* Navigation */}
       {isMobile ? (
@@ -553,7 +553,7 @@ export default function HorizontalHome() {
       {/* Upload Modal */}
       {showUpload && (
         <div className="fixed inset-0 z-[60] bg-background/80 backdrop-blur-sm flex items-center justify-center p-4" onClick={() => setShowUpload(false)}>
-          <div className="bg-card border border-border rounded-xl p-6 w-full max-w-md" onClick={(e) => e.stopPropagation()}>
+          <div className="bg-card border border-border rounded-xl p-6 w-full max-w-md shadow-2xl shadow-black/40" onClick={(e) => e.stopPropagation()}>
             <div className="flex items-center justify-between mb-4">
               <h3 className="font-heading text-xl font-semibold text-foreground">Subir tu foto</h3>
               <button onClick={() => setShowUpload(false)}><X className="w-5 h-5 text-muted-foreground" /></button>

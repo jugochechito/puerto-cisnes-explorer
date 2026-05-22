@@ -25,7 +25,7 @@ export default function SideNav({ activeSection, onNavigate }: SideNavProps) {
           <button
             key={s.id}
             onClick={() => onNavigate(s.id)}
-            className="relative group flex items-center justify-center w-10 h-10 md:w-12 md:h-12 rounded-full border border-border/60 bg-card/70 backdrop-blur-sm transition-all duration-300 hover:border-primary hover:bg-card/90"
+            className="relative group flex items-center justify-center w-10 h-10 md:w-12 md:h-12 rounded-full border border-border/80 bg-card/90 backdrop-blur-sm transition-all duration-300 hover:border-primary hover:bg-card shadow-md shadow-black/20"
             style={{
               borderColor: isActive ? "hsl(var(--primary))" : undefined,
               boxShadow: isActive ? "0 0 12px hsl(var(--primary) / 0.3)" : undefined,
