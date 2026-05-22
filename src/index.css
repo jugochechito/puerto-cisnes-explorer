@@ -72,6 +72,28 @@
   }
 }
 
+/* Cream-themed pages (gallery, business listings & details) — override semantic tokens for light bg */
+.theme-cream {
+  --background: 36 45% 92%;
+  --foreground: 220 35% 18%;
+  --card: 0 0% 100%;
+  --card-foreground: 220 35% 18%;
+  --popover: 0 0% 100%;
+  --popover-foreground: 220 35% 18%;
+  --primary: 220 40% 22%;
+  --primary-foreground: 36 45% 96%;
+  --secondary: 36 30% 86%;
+  --secondary-foreground: 220 35% 18%;
+  --muted: 36 25% 88%;
+  --muted-foreground: 220 18% 38%;
+  --accent: 25 70% 42%;
+  --accent-foreground: 36 45% 96%;
+  --border: 30 25% 78%;
+  --input: 30 25% 82%;
+  --ring: 220 40% 22%;
+  color: hsl(var(--foreground));
+}
+
 @layer components {
   .section-padding {
     @apply px-4 py-16 md:px-8 lg:px-16 lg:py-24;
