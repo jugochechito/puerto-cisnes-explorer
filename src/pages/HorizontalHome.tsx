@@ -506,7 +506,7 @@ export default function HorizontalHome() {
     <div className={`${isMobile ? "min-h-screen overflow-y-auto" : "h-screen w-screen overflow-hidden"} relative`}>
       {/* Fixed background */}
       <img src={heroImg} alt="" className="fixed inset-0 w-full h-full object-cover z-0" aria-hidden="true" />
-      <div className="fixed inset-0 bg-background/70 z-0" />
+      <div className="fixed inset-0 bg-background/80 z-0" />
 
       {/* Navigation */}
       {isMobile ? (
@@ -553,7 +553,7 @@ export default function HorizontalHome() {
       {/* Upload Modal */}
       {showUpload && (
         <div className="fixed inset-0 z-[60] bg-background/80 backdrop-blur-sm flex items-center justify-center p-4" onClick={() => setShowUpload(false)}>
-          <div className="bg-card border border-border rounded-xl p-6 w-full max-w-md" onClick={(e) => e.stopPropagation()}>
+          <div className="bg-card border border-border rounded-xl p-6 w-full max-w-md shadow-2xl shadow-black/40" onClick={(e) => e.stopPropagation()}>
             <div className="flex items-center justify-between mb-4">
               <h3 className="font-heading text-xl font-semibold text-foreground">Subir tu foto</h3>
               <button onClick={() => setShowUpload(false)}><X className="w-5 h-5 text-muted-foreground" /></button>
