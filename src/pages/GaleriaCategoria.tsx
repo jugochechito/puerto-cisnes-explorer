@@ -41,13 +41,14 @@ export default function GaleriaCategoria() {
         {/* Hero header */}
         <div className="relative overflow-hidden">
           {categoria.foto_portada_url ? (
-            <div className="relative h-[35vh] md:h-[45vh]">
+            <div className="relative h-[45vh] md:h-[55vh]">
               <img
                 src={categoria.foto_portada_url}
                 alt={categoria.nombre}
                 className="w-full h-full object-cover"
               />
-              <div className="absolute inset-0 bg-gradient-to-t from-background via-background/60 to-background/20" />
+              {/* Suave fade desde la imagen hacia el color del cuerpo, sin línea visible */}
+              <div className="absolute inset-x-0 bottom-0 h-2/3 bg-gradient-to-b from-transparent via-[#0e1216]/70 to-[#0e1216]" />
               <div className="absolute top-6 left-6 z-20">
                 <BackButton label="Galería" to="/" />
               </div>
