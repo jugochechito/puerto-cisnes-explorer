@@ -54,11 +54,10 @@ export default function ComerciosList() {
   }, [categoria]);
 
   return (
-    <BackgroundLayout>
-    <div className="min-h-screen">
+    <div className="min-h-screen bg-[#0e1216]">
       {/* Header */}
       <div className="relative h-[30vh] flex items-end overflow-hidden">
-        <div className="absolute inset-0 bg-gradient-to-b from-background/20 via-background/60 to-background" />
+        <div className="absolute inset-0 bg-gradient-to-b from-[#0e1216]/40 via-[#0e1216]/80 to-[#0e1216]" />
         <div className="relative z-10 w-full max-w-5xl mx-auto px-6 pb-8">
           <div className="mb-4">
             <BackButton label="Volver al inicio" to="/" variant="inline" />
