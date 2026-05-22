@@ -199,6 +199,6 @@ export default function GaleriaCategoria() {
           )}
         </AnimatePresence>
       </div>
-    </BackgroundLayout>
+    </div>
   );
 }
