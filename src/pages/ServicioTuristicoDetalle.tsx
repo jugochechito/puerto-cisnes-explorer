@@ -118,7 +118,10 @@ export default function ServicioTuristicoDetalle() {
           alt={item.nombre}
           className="w-full h-full object-cover"
         />
-        <div className="absolute inset-0 bg-gradient-to-t from-[#cdd0b8] via-[#cdd0b8]/70 to-transparent" />
+        <div
+          className="absolute inset-0"
+          style={{ background: "linear-gradient(to bottom, rgba(0,0,0,0.25) 0%, rgba(0,0,0,0.55) 60%, #cdd0b8 100%)" }}
+        />
         <div className="absolute top-6 left-6 z-20">
           <BackButton />
         </div>
@@ -126,19 +129,19 @@ export default function ServicioTuristicoDetalle() {
           <div className="container-narrow">
             <div className="flex flex-wrap gap-2 mb-3">
               {item.tipo_servicio && (
-                <span className="text-xs px-3 py-1.5 rounded-full bg-primary/20 text-primary font-medium">
+                <span className="text-xs px-3 py-1.5 rounded-full bg-white/95 text-primary font-medium shadow-sm">
                   <Compass className="w-3 h-3 inline mr-1" />
                   {tipoLabels[item.tipo_servicio] || item.tipo_servicio}
                 </span>
               )}
               {item.precio && (
-                <span className="text-xs px-3 py-1.5 rounded-full bg-secondary text-secondary-foreground font-medium">
+                <span className="text-xs px-3 py-1.5 rounded-full bg-white/95 text-foreground font-medium shadow-sm">
                   <DollarSign className="w-3 h-3 inline mr-1" />
                   {item.precio}
                 </span>
               )}
               {avgRating && (
-                <span className="text-xs px-3 py-1.5 rounded-full bg-accent/20 text-accent-foreground font-medium">
+                <span className="text-xs px-3 py-1.5 rounded-full bg-white/95 text-accent font-medium shadow-sm">
                   <Star className="w-3 h-3 inline mr-1 fill-current" />
                   {avgRating} ({comments.length})
                 </span>
@@ -147,12 +150,12 @@ export default function ServicioTuristicoDetalle() {
             <motion.h1
               initial={{ opacity: 0, y: 20 }}
               animate={{ opacity: 1, y: 0 }}
-              className="font-heading text-3xl md:text-5xl font-bold text-foreground"
+              className="font-heading text-3xl md:text-5xl font-bold text-white drop-shadow-[0_2px_8px_rgba(0,0,0,0.6)]"
             >
               {item.nombre}
             </motion.h1>
             {item.direccion && (
-              <p className="text-muted-foreground mt-2 flex items-center gap-1 text-sm">
+              <p className="text-white/90 mt-2 flex items-center gap-1 text-sm drop-shadow-[0_1px_4px_rgba(0,0,0,0.6)]">
                 <MapPin className="w-4 h-4" /> {item.direccion}
               </p>
             )}
