@@ -7,7 +7,7 @@
 @layer base {
   :root {
     /* Nature palette — deep forest greens with warm brown accents */
-    --background: 150 22% 10%;
+    --background: 150 18% 14%;
     --foreground: 40 30% 92%;
 
     --card: 150 18% 14%;
@@ -75,23 +75,23 @@
 
 /* Light nature-themed pages (gallery, business listings & details) — sage cream bg with forest text */
 .theme-cream {
-  --background: 80 25% 92%;
-  --foreground: 150 30% 14%;
-  --card: 60 30% 98%;
-  --card-foreground: 150 30% 14%;
-  --popover: 60 30% 98%;
-  --popover-foreground: 150 30% 14%;
-  --primary: 150 35% 22%;
-  --primary-foreground: 80 25% 95%;
-  --secondary: 80 20% 86%;
-  --secondary-foreground: 150 30% 14%;
-  --muted: 80 18% 88%;
-  --muted-foreground: 150 15% 32%;
-  --accent: 25 55% 38%;
-  --accent-foreground: 80 25% 95%;
-  --border: 80 18% 76%;
-  --input: 80 18% 82%;
-  --ring: 150 35% 22%;
+  --background: 70 16% 84%;
+  --foreground: 150 28% 16%;
+  --card: 60 22% 93%;
+  --card-foreground: 150 28% 16%;
+  --popover: 60 22% 93%;
+  --popover-foreground: 150 28% 16%;
+  --primary: 150 32% 24%;
+  --primary-foreground: 60 22% 95%;
+  --secondary: 70 14% 78%;
+  --secondary-foreground: 150 28% 16%;
+  --muted: 70 12% 80%;
+  --muted-foreground: 150 14% 30%;
+  --accent: 25 48% 36%;
+  --accent-foreground: 60 22% 95%;
+  --border: 70 14% 68%;
+  --input: 70 14% 74%;
+  --ring: 150 32% 24%;
   color: hsl(var(--foreground));
 }
 
