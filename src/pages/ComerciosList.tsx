@@ -142,6 +142,5 @@ export default function ComerciosList() {
         )}
       </div>
     </div>
-    </BackgroundLayout>
   );
 }
