@@ -110,7 +110,7 @@ export default function ServicioTuristicoDetalle() {
   }
 
   return (
-    <div className="min-h-screen bg-background">
+    <div className="min-h-screen bg-[#0e1216]">
       {/* Hero */}
       <div className="relative h-[50vh] md:h-[60vh] overflow-hidden">
         <img
@@ -118,7 +118,7 @@ export default function ServicioTuristicoDetalle() {
           alt={item.nombre}
           className="w-full h-full object-cover"
         />
-        <div className="absolute inset-0 bg-gradient-to-t from-background via-background/40 to-transparent" />
+        <div className="absolute inset-0 bg-gradient-to-t from-[#0e1216] via-[#0e1216]/70 to-transparent" />
         <div className="absolute top-6 left-6 z-20">
           <BackButton />
         </div>

@@ -112,7 +112,7 @@ export default function ComercioDetalle() {
     : null;
 
   return (
-    <div className="min-h-screen bg-background">
+    <div className="min-h-screen bg-[#0e1216]">
       <div className="relative h-[45vh] md:h-[55vh] overflow-hidden">
         {heroImage ? (
           <img src={heroImage} alt={comercio.nombre} className="w-full h-full object-cover" />
@@ -121,7 +121,7 @@ export default function ComercioDetalle() {
             🍽
           </div>
         )}
-        <div className="absolute inset-0 bg-gradient-to-t from-background via-background/50 to-transparent" />
+        <div className="absolute inset-0 bg-gradient-to-t from-[#0e1216] via-[#0e1216]/70 to-transparent" />
 
         <div className="absolute top-6 left-6 z-20">
           <BackButton />
