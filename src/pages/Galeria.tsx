@@ -3,6 +3,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { motion } from "framer-motion";
 import { Camera, Upload, X } from "lucide-react";
 import { toast } from "sonner";
+import SectionHero from "@/components/SectionHero";
 
 export default function Galeria() {
   const [fotos, setFotos] = useState<any[]>([]);
@@ -61,19 +62,20 @@ export default function Galeria() {
   };
 
   return (
-    <div className="theme-cream min-h-screen bg-[#d6d8c5] pt-20 section-padding">
-      <div className="container-narrow">
+    <div className="theme-cream min-h-screen bg-[#cdd0b8]">
+      <SectionHero
+        title="Galería Comunitaria"
+        subtitle="Fotos compartidas por nuestros visitantes y locales"
+        imageUrl="https://images.unsplash.com/photo-1500964757637-c85e8a162699?auto=format&fit=crop&w=1920&q=70"
+      />
+      <div className="container-narrow pb-20 pt-8 px-4 md:px-8 lg:px-16">
         <div className="flex items-center justify-between mb-8">
-          <div>
-            <motion.h1 initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} className="font-heading text-3xl md:text-4xl font-bold mb-2">
-              Galería Comunitaria
-            </motion.h1>
-            <p className="text-muted-foreground">Fotos compartidas por nuestros visitantes</p>
-          </div>
-          <button onClick={() => setShowUpload(true)} className="flex items-center gap-2 bg-primary text-primary-foreground px-4 py-2 rounded-lg text-sm font-medium hover:opacity-90 transition-opacity">
+          <p className="text-muted-foreground">Descubre la belleza de Puerto Cisnes a través de los ojos de la comunidad</p>
+          <button onClick={() => setShowUpload(true)} className="flex items-center gap-2 bg-primary text-primary-foreground px-4 py-2 rounded-lg text-sm font-medium hover:opacity-90 transition-opacity shadow-md">
             <Upload className="w-4 h-4" /> Subir Foto
           </button>
         </div>
+
 
         {/* Upload modal */}
         {showUpload && (

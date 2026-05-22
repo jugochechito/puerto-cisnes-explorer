@@ -75,23 +75,23 @@
 
 /* Light nature-themed pages (gallery, business listings & details) — sage cream bg with forest text */
 .theme-cream {
-  --background: 70 16% 84%;
-  --foreground: 150 28% 16%;
-  --card: 60 22% 93%;
-  --card-foreground: 150 28% 16%;
-  --popover: 60 22% 93%;
-  --popover-foreground: 150 28% 16%;
-  --primary: 150 32% 24%;
-  --primary-foreground: 60 22% 95%;
-  --secondary: 70 14% 78%;
-  --secondary-foreground: 150 28% 16%;
-  --muted: 70 12% 80%;
-  --muted-foreground: 150 14% 30%;
-  --accent: 25 48% 36%;
-  --accent-foreground: 60 22% 95%;
-  --border: 70 14% 68%;
-  --input: 70 14% 74%;
-  --ring: 150 32% 24%;
+  --background: 75 14% 80%;
+  --foreground: 150 32% 14%;
+  --card: 50 35% 96%;
+  --card-foreground: 150 32% 14%;
+  --popover: 50 35% 96%;
+  --popover-foreground: 150 32% 14%;
+  --primary: 150 35% 22%;
+  --primary-foreground: 50 35% 96%;
+  --secondary: 70 14% 74%;
+  --secondary-foreground: 150 32% 14%;
+  --muted: 70 12% 76%;
+  --muted-foreground: 150 16% 28%;
+  --accent: 25 55% 34%;
+  --accent-foreground: 50 35% 96%;
+  --border: 80 14% 58%;
+  --input: 70 14% 70%;
+  --ring: 150 35% 22%;
   color: hsl(var(--foreground));
 }
 
