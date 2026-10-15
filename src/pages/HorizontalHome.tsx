@@ -10,6 +10,7 @@ import {
 import SideNav from "@/components/SideNav";
 import MobileNav from "@/components/MobileNav";
 import PanelButton from "@/components/PanelButton";
+import AmbientBackground from "@/components/AmbientBackground";
 import heroImg from "@/assets/hero-cisnes.jpg";
 import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
@@ -507,6 +508,7 @@ export default function HorizontalHome() {
       {/* Fixed background */}
       <img src={heroImg} alt="" className="fixed inset-0 w-full h-full object-cover z-0" aria-hidden="true" />
       <div className="fixed inset-0 bg-background/80 z-0" />
+      <AmbientBackground />
 
       {/* Navigation */}
       {isMobile ? (
