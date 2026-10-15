@@ -6,52 +6,52 @@
 
 @layer base {
   :root {
-    /* Nature palette — deep forest greens with warm brown accents */
-    --background: 150 18% 14%;
-    --foreground: 40 30% 92%;
+    /* Nature palette — deep forest greens with rich coffee-brown accents */
+    --background: 150 24% 9%;
+    --foreground: 35 32% 93%;
 
-    --card: 150 18% 14%;
-    --card-foreground: 40 30% 92%;
+    --card: 145 20% 13%;
+    --card-foreground: 35 32% 93%;
 
-    --popover: 150 18% 14%;
-    --popover-foreground: 40 30% 92%;
+    --popover: 145 20% 13%;
+    --popover-foreground: 35 32% 93%;
 
-    --primary: 30 35% 72%;
-    --primary-foreground: 150 25% 12%;
+    --primary: 28 48% 60%;
+    --primary-foreground: 150 30% 10%;
 
-    --secondary: 150 15% 20%;
-    --secondary-foreground: 40 25% 88%;
+    --secondary: 150 16% 18%;
+    --secondary-foreground: 35 25% 90%;
 
-    --muted: 150 12% 20%;
-    --muted-foreground: 80 12% 72%;
+    --muted: 150 14% 17%;
+    --muted-foreground: 35 12% 68%;
 
-    --accent: 80 30% 55%;
-    --accent-foreground: 150 25% 12%;
+    --accent: 24 55% 36%;
+    --accent-foreground: 35 30% 95%;
 
     --destructive: 0 72% 51%;
     --destructive-foreground: 0 0% 100%;
 
-    --border: 150 14% 30%;
-    --input: 150 14% 22%;
-    --ring: 30 35% 72%;
+    --border: 150 15% 26%;
+    --input: 150 15% 19%;
+    --ring: 28 48% 60%;
 
     --radius: 0.75rem;
 
-    --wood: 30 35% 72%;
-    --wood-dark: 25 35% 38%;
-    --forest: 150 25% 10%;
-    --forest-light: 150 20% 28%;
+    --wood: 30 42% 66%;
+    --wood-dark: 22 45% 30%;
+    --forest: 150 30% 7%;
+    --forest-light: 150 20% 24%;
     --sky: 80 25% 82%;
     --water: 175 40% 40%;
 
-    --sidebar-background: 150 25% 9%;
-    --sidebar-foreground: 40 28% 88%;
-    --sidebar-primary: 30 35% 72%;
-    --sidebar-primary-foreground: 150 25% 12%;
-    --sidebar-accent: 150 18% 16%;
-    --sidebar-accent-foreground: 40 28% 88%;
-    --sidebar-border: 150 14% 22%;
-    --sidebar-ring: 30 35% 72%;
+    --sidebar-background: 150 28% 6%;
+    --sidebar-foreground: 35 28% 90%;
+    --sidebar-primary: 28 48% 60%;
+    --sidebar-primary-foreground: 150 30% 10%;
+    --sidebar-accent: 150 18% 14%;
+    --sidebar-accent-foreground: 35 28% 90%;
+    --sidebar-border: 150 15% 18%;
+    --sidebar-ring: 28 48% 60%;
 
     --font-heading: 'Playfair Display', Georgia, serif;
     --font-body: 'Source Sans 3', system-ui, sans-serif;
@@ -87,7 +87,7 @@
   --secondary-foreground: 150 32% 14%;
   --muted: 70 12% 76%;
   --muted-foreground: 150 16% 28%;
-  --accent: 25 55% 34%;
+  --accent: 24 55% 36%;
   --accent-foreground: 50 35% 96%;
   --border: 80 14% 58%;
   --input: 70 14% 70%;
