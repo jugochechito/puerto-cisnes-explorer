@@ -6,6 +6,7 @@ import {
   Truck, Anchor,
   Instagram, Facebook, Youtube, Users, Send, Shield, Globe,
   ChevronLeft, ChevronRight, Upload, X, Phone, MessageCircle, Rocket,
+  Leaf, Trees, Waves, Bird,
 } from "lucide-react";
 import SideNav from "@/components/SideNav";
 import MobileNav from "@/components/MobileNav";
@@ -253,22 +254,56 @@ export default function HorizontalHome() {
 
   const SectionInicio = (
     <section id="inicio" className={`${isMobile ? "min-h-screen" : "w-screen h-screen snap-start flex-shrink-0"} relative flex items-center justify-center overflow-hidden`}>
+      {/* soft nature glow behind the title */}
+      <div className="absolute inset-0 flex items-center justify-center pointer-events-none">
+        <div className="w-[90vw] h-[90vw] md:w-[55vw] md:h-[55vw] rounded-full bg-[radial-gradient(circle,hsl(var(--wood)/0.16),transparent_70%)] blur-2xl" />
+      </div>
+
       <div className="relative z-10 text-center px-4 max-w-3xl">
+        <motion.div initial={{ opacity: 0, y: -10 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.8 }}
+          className="inline-flex items-center gap-2 px-4 py-1.5 mb-6 rounded-full border border-wood/40 bg-forest/50 backdrop-blur-sm">
+          <Leaf className="w-3.5 h-3.5 text-wood" strokeWidth={1.5} />
+          <span className="text-[10px] md:text-xs tracking-[0.25em] uppercase text-wood font-medium">Patagonia · Región de Aysén</span>
+        </motion.div>
+
         <motion.h1 initial={{ opacity: 0, y: 30 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 1 }}
           className="font-heading text-5xl md:text-7xl lg:text-8xl font-bold text-foreground mb-6 tracking-wider uppercase">
           Puerto Cisnes
         </motion.h1>
+
         <motion.p initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 1, delay: 0.3 }}
           className="text-base md:text-lg text-muted-foreground mb-8 leading-relaxed max-w-2xl mx-auto">
           Donde los fiordos se encuentran con bosques siempreverdes. Un refugio de
           naturaleza indómita y gente cálida te espera a un costado de la Carretera Austral.
           <br />Descubre la magia de la Patagonia Aysén.
         </motion.p>
-        <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: 0.8 }} className="flex flex-col items-center gap-2">
+
+        <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.8, delay: 0.5 }}
+          className="flex flex-wrap items-center justify-center gap-2.5 md:gap-3 mb-10">
+          {[
+            { icon: Waves, label: "Fiordos" },
+            { icon: Trees, label: "Bosques nativos" },
+            { icon: Bird, label: "Cisnes de cuello negro" },
+          ].map((f) => (
+            <span key={f.label}
+              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full border border-border bg-card/60 backdrop-blur-sm text-xs md:text-sm text-foreground">
+              <f.icon className="w-3.5 h-3.5 text-wood" strokeWidth={1.5} />
+              {f.label}
+            </span>
+          ))}
+        </motion.div>
+
+        <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: 0.9 }} className="flex flex-col items-center gap-2">
           <span className="text-xs tracking-[0.3em] uppercase text-foreground font-medium">Explora</span>
-          <motion.span animate={{ y: [0, 6, 0] }} transition={{ repeat: Infinity, duration: 1.5 }} className="text-foreground text-lg">↓</motion.span>
+          <motion.span animate={{ y: [0, 6, 0] }} transition={{ repeat: Infinity, duration: 1.5 }}
+            className="flex items-center justify-center w-8 h-8 rounded-full border border-wood/40 text-foreground text-sm">↓</motion.span>
         </motion.div>
       </div>
+
+      {/* leafy wave divider at the base of the hero */}
+      <svg className="absolute bottom-0 left-0 w-full h-16 md:h-24 text-forest pointer-events-none" viewBox="0 0 1440 100" preserveAspectRatio="none" aria-hidden="true">
+        <path fill="currentColor" fillOpacity="0.55" d="M0,40 C240,90 480,0 720,30 C960,60 1200,10 1440,50 L1440,100 L0,100 Z" />
+      </svg>
     </section>
   );
 
@@ -507,7 +542,7 @@ export default function HorizontalHome() {
     <div className={`${isMobile ? "min-h-screen overflow-y-auto" : "h-screen w-screen overflow-hidden"} relative`}>
       {/* Fixed background */}
       <img src={heroImg} alt="" className="fixed inset-0 w-full h-full object-cover z-0" aria-hidden="true" />
-      <div className="fixed inset-0 bg-background/80 z-0" />
+      <div className="fixed inset-0 bg-gradient-to-b from-forest/85 via-background/80 to-background/95 z-0" />
       <AmbientBackground />
 
       {/* Navigation */}

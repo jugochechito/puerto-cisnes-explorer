@@ -6,24 +6,24 @@
 
 @layer base {
   :root {
-    /* Nature palette — deep forest greens with rich coffee-brown accents */
-    --background: 150 24% 9%;
+    /* Nature palette — rich moss & forest greens with coffee-brown and fjord-water accents */
+    --background: 152 38% 11%;
     --foreground: 35 32% 93%;
 
-    --card: 145 20% 13%;
+    --card: 150 30% 15%;
     --card-foreground: 35 32% 93%;
 
-    --popover: 145 20% 13%;
+    --popover: 150 30% 15%;
     --popover-foreground: 35 32% 93%;
 
     --primary: 28 48% 60%;
     --primary-foreground: 150 30% 10%;
 
-    --secondary: 150 16% 18%;
+    --secondary: 150 24% 19%;
     --secondary-foreground: 35 25% 90%;
 
-    --muted: 150 14% 17%;
-    --muted-foreground: 35 12% 68%;
+    --muted: 150 20% 18%;
+    --muted-foreground: 35 12% 70%;
 
     --accent: 24 55% 36%;
     --accent-foreground: 35 30% 95%;
@@ -31,16 +31,16 @@
     --destructive: 0 72% 51%;
     --destructive-foreground: 0 0% 100%;
 
-    --border: 150 15% 26%;
-    --input: 150 15% 19%;
+    --border: 150 22% 29%;
+    --input: 150 20% 20%;
     --ring: 28 48% 60%;
 
     --radius: 0.75rem;
 
     --wood: 30 42% 66%;
     --wood-dark: 22 45% 30%;
-    --forest: 150 30% 7%;
-    --forest-light: 150 20% 24%;
+    --forest: 152 48% 8%;
+    --forest-light: 148 28% 26%;
     --sky: 80 25% 82%;
     --water: 175 40% 40%;
 
