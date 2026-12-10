@@ -18,6 +18,9 @@ const comercioCategorias = [
   { value: "restaurantes", label: "Restaurantes" },
   { value: "hospedaje", label: "Cabañas / Hospedaje" },
   { value: "supermercados", label: "Supermercados" },
+  { value: "cafeteria", label: "Café / Pastelería" },
+  { value: "artesania", label: "Artesanía y souvenirs" },
+  { value: "arriendo", label: "Arriendo de vehículos y equipos" },
   { value: "otros", label: "Otros Servicios" },
 ];
 
@@ -307,7 +310,7 @@ function AddForm({ tab, editItem, defaultCategoria, onDone, onCancel }: { tab: s
       { key: "nombre", label: "Nombre" },
       { key: "descripcion", label: "Descripción" },
       { key: "slogan", label: "Slogan" },
-      { key: "categoria", label: "Categoría", type: "select", options: [{ v: "restaurantes", l: "Restaurantes" }, { v: "hospedaje", l: "Cabañas / Hospedaje" }, { v: "supermercados", l: "Supermercados" }, { v: "otros", l: "Otros Servicios" }] },
+      { key: "categoria", label: "Categoría", type: "select", options: [{ v: "restaurantes", l: "Restaurantes" }, { v: "hospedaje", l: "Cabañas / Hospedaje" }, { v: "supermercados", l: "Supermercados" }, { v: "cafeteria", l: "Café / Pastelería" }, { v: "artesania", l: "Artesanía y souvenirs" }, { v: "arriendo", l: "Arriendo de vehículos y equipos" }, { v: "otros", l: "Otros Servicios" }] },
       { key: "telefono", label: "Teléfono" },
       { key: "whatsapp", label: "WhatsApp" },
       { key: "direccion", label: "Dirección" },
@@ -325,7 +328,7 @@ function AddForm({ tab, editItem, defaultCategoria, onDone, onCancel }: { tab: s
     experiencias: [
       { key: "nombre", label: "Nombre" },
       { key: "descripcion", label: "Descripción" },
-      { key: "categoria", label: "Categoría", type: "select", options: [{ v: "trekking", l: "Trekking" }, { v: "lancha", l: "Lancha" }, { v: "pesca", l: "Pesca" }] },
+      { key: "categoria", label: "Categoría", type: "select", options: [{ v: "trekking", l: "Trekking" }, { v: "lancha", l: "Lancha" }, { v: "pesca", l: "Pesca" }, { v: "otro", l: "Otro" }] },
       { key: "dificultad", label: "Dificultad", type: "select", options: [{ v: "facil", l: "Fácil" }, { v: "moderado", l: "Moderado" }, { v: "dificil", l: "Difícil" }] },
       { key: "duracion", label: "Duración" },
       { key: "direccion", label: "Dirección" },

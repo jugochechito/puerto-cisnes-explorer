@@ -45,6 +45,9 @@ export const CATEGORIAS: Categoria[] = [
   { clave: "experiencias", titulo: "Qué hacer", emoji: "🥾", sinonimos: ["hacer", "trekking", "sendero", "excursion", "paseo", "mirador", "playa", "tour"] },
   { clave: "servicios", titulo: "Tours y guías", emoji: "🧭", sinonimos: ["guia", "tour", "operador", "kayak", "pesca", "navegacion", "arriendo"] },
   { clave: "supermercados", titulo: "Compras", emoji: "🛒", sinonimos: ["supermercado", "almacen", "minimarket", "compras", "botilleria", "farmacia"] },
+  { clave: "cafeteria", titulo: "Café y pastelería", emoji: "☕", sinonimos: ["cafe", "cafeteria", "pasteleria", "postre", "postres", "reposteria"] },
+  { clave: "artesania", titulo: "Artesanía y souvenirs", emoji: "🎁", sinonimos: ["artesania", "souvenir", "souvenirs", "recuerdo", "recuerdos", "regalo", "regalos", "manualidades"] },
+  { clave: "arriendo", titulo: "Arriendo de vehículos y equipos", emoji: "🚲", sinonimos: ["arriendo", "arrendar", "alquiler", "bicicleta", "bicicletas", "equipos"] },
   { clave: "transporte", titulo: "Cómo llegar", emoji: "🚌", sinonimos: ["bus", "transporte", "barcaza", "ferry", "taxi", "transfer", "llegar"] },
   { clave: "otros", titulo: "Otros servicios", emoji: "🏪", sinonimos: ["servicio", "mecanico", "lavanderia", "bencina", "combustible"] },
 ];

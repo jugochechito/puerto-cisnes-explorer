@@ -30,7 +30,7 @@ export default function EditorCarta({ comercioId, categoria }: { comercioId: str
   const [guardando, setGuardando] = useState(false);
 
   const secciones = [...new Set(items.map((i) => i.categoria_menu).filter(Boolean))] as string[];
-  const esComida = categoria === "restaurantes";
+  const esComida = categoria === "restaurantes" || categoria === "cafeteria";
 
   const agregar = async (e: FormEvent) => {
     e.preventDefault();

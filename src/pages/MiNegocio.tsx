@@ -2,7 +2,7 @@ import { useMemo, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
-import { BedDouble, ExternalLink, ShoppingBasket, Store, UtensilsCrossed } from "lucide-react";
+import { BedDouble, Car, Coffee, ExternalLink, Gift, ShoppingBasket, Store, UtensilsCrossed } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import ConMembresia from "@/components/panel/Requisitos";
 import EditorCarta from "@/components/negocio/EditorCarta";
@@ -14,9 +14,12 @@ import {
 import type { Session } from "@supabase/supabase-js";
 
 const CATEGORIAS = [
-  { value: "restaurantes", label: "Restaurante o cafetería", icon: UtensilsCrossed },
+  { value: "restaurantes", label: "Restaurante", icon: UtensilsCrossed },
   { value: "hospedaje", label: "Hospedaje o cabañas", icon: BedDouble },
   { value: "supermercados", label: "Almacén o supermercado", icon: ShoppingBasket },
+  { value: "cafeteria", label: "Café o pastelería", icon: Coffee },
+  { value: "artesania", label: "Artesanía o souvenirs", icon: Gift },
+  { value: "arriendo", label: "Arriendo de vehículos o equipos", icon: Car },
   { value: "otros", label: "Otro tipo de negocio", icon: Store },
 ];
 
@@ -133,7 +136,7 @@ function Editor({ comercio }: { comercio: any }) {
   const galeria = imagenes.filter((i: any) => (i.orden ?? 0) >= 0).map((i: any) => ({ id: i.id, url: i.foto_url }));
   const carta = imagenes.filter((i: any) => (i.orden ?? 0) < 0).sort((a: any, b: any) => b.orden - a.orden).map((i: any) => ({ id: i.id, url: i.foto_url, orden: i.orden }));
 
-  const esRestaurante = form.categoria === "restaurantes";
+  const esRestaurante = form.categoria === "restaurantes" || form.categoria === "cafeteria";
   const esHospedaje = form.categoria === "hospedaje";
   const hayCambios = hayDiferencias(form, original);
 
