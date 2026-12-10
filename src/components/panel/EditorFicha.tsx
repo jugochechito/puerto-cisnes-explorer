@@ -130,7 +130,7 @@ function Editor({ variante, userId, ficha }: { variante: Variante; userId: strin
 
   const cambiarPortada = async (archivo: File) => {
     setSubiendo(true);
-    const url = await subirFoto(`${cfg.carpeta}/${ficha.id}`, archivo);
+    const url = await subirFoto(`${userId}/${cfg.carpeta}/${ficha.id}`, archivo);
     if (url) await supabase.from(cfg.tabla).update({ foto_url: url } as any).eq("id", ficha.id);
     setSubiendo(false);
     if (!url) return void toast.error("No se pudo subir la foto");

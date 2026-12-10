@@ -166,7 +166,7 @@ function Editor({ comercio }: { comercio: any }) {
 
   const cambiarPortada = async (archivo: File) => {
     setSubiendo("portada");
-    const url = await subirFoto(`comercios/${comercio.id}`, archivo);
+    const url = await subirFoto(`${comercio.user_id}/comercios/${comercio.id}`, archivo);
     if (url) await supabase.from("comercios").update({ foto_url: url }).eq("id", comercio.id);
     setSubiendo("");
     if (!url) return toast.error("No se pudo subir la foto");
@@ -181,7 +181,7 @@ function Editor({ comercio }: { comercio: any }) {
     for (const [i, archivo] of archivos.entries()) {
       const orden = tipo === "carta" ? libres[i] : 0;
       if (orden === undefined) break;
-      const url = await subirFoto(`comercios/${comercio.id}`, archivo);
+      const url = await subirFoto(`${comercio.user_id}/comercios/${comercio.id}`, archivo);
       if (!url) { fallas++; continue; }
       await supabase.from("comercio_imagenes").insert({ comercio_id: comercio.id, foto_url: url, orden } as any);
     }
