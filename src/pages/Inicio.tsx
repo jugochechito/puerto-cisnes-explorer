@@ -1,12 +1,31 @@
 import { Link } from "react-router-dom";
+import { useQuery } from "@tanstack/react-query";
 import { ArrowRight } from "lucide-react";
 import heroImg from "@/assets/hero-cisnes.jpg";
+import { supabase } from "@/integrations/supabase/client";
 import Buscador from "@/components/turismo/Buscador";
 import TarjetaLugar from "@/components/turismo/TarjetaLugar";
 import PieDePagina from "@/components/turismo/PieDePagina";
 import AvisoDemo from "@/components/turismo/AvisoDemo";
 import { AccesoNegocios } from "@/components/turismo/Encabezado";
 import { CATEGORIAS, SUGERENCIAS, perteneceA, useDirectorio, type Lugar } from "@/lib/directorio";
+
+/** Últimas fotos aprobadas de la galería de la comunidad, para la fila "Mi Puerto Cisnes". */
+function useFotosComunidad() {
+  return useQuery({
+    queryKey: ["fotos-comunidad-inicio"],
+    queryFn: async () => {
+      const { data } = await supabase
+        .from("galeria_fotos")
+        .select("*")
+        .eq("estado", "aprobada")
+        .order("created_at", { ascending: false })
+        .limit(8);
+      return data || [];
+    },
+    staleTime: 5 * 60 * 1000,
+  });
+}
 
 /** Los mejor valorados primero; a igualdad, los que tienen más reseñas. */
 function destacados(lugares: Lugar[], filtro: (l: Lugar) => boolean, n = 4) {
@@ -35,9 +54,47 @@ function Fila({ titulo, verTodo, lugares, cargando }: { titulo: string; verTodo:
   );
 }
 
+/** Fotos que comparten los visitantes y vecinos (galería de la comunidad). */
+function FilaFotos({ fotos, cargando }: { fotos: { id: string; foto_url: string; nombre_usuario: string | null; descripcion: string | null }[]; cargando: boolean }) {
+  if (!cargando && fotos.length === 0) return null;
+  return (
+    <section className="max-w-6xl mx-auto px-4 py-8 md:py-10">
+      <div className="flex items-end justify-between gap-4 mb-5">
+        <div>
+          <h2 className="font-heading text-2xl md:text-3xl font-bold">Mi Puerto Cisnes</h2>
+          <p className="text-sm text-muted-foreground mt-1">Fotos que comparten los visitantes y vecinos del pueblo.</p>
+        </div>
+        <Link to="/galeria" className="shrink-0 inline-flex items-center gap-1 text-sm font-semibold text-primary hover:underline">
+          Ver todo <ArrowRight className="w-4 h-4" aria-hidden="true" />
+        </Link>
+      </div>
+      <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 md:gap-4">
+        {cargando
+          ? Array.from({ length: 4 }).map((_, i) => <div key={i} className="aspect-square rounded-2xl bg-muted animate-pulse" />)
+          : fotos.map((f) => (
+              <Link key={f.id} to="/galeria" className="group relative block aspect-square overflow-hidden rounded-2xl bg-muted">
+                <img
+                  src={f.foto_url}
+                  alt={f.descripcion || "Foto de Puerto Cisnes"}
+                  loading="lazy"
+                  className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-105"
+                />
+                {f.nombre_usuario && (
+                  <span className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/60 to-transparent px-3 pt-6 pb-2 text-xs text-white">
+                    📷 {f.nombre_usuario}
+                  </span>
+                )}
+              </Link>
+            ))}
+      </div>
+    </section>
+  );
+}
+
 export default function Inicio() {
   const { data, isLoading } = useDirectorio();
   const lugares = data?.lugares ?? [];
+  const { data: fotosComunidad = [], isLoading: cargandoFotos } = useFotosComunidad();
 
   return (
     <div className="theme-turismo min-h-screen">
@@ -86,15 +143,28 @@ export default function Inicio() {
                 <span className="text-sm font-semibold text-center leading-tight">{c.titulo}</span>
               </Link>
             ))}
+            <Link
+              to="/galeria"
+              className="flex flex-col items-center justify-center gap-2 rounded-2xl bg-card ring-1 ring-black/5 shadow-sm py-4 px-2 hover:ring-primary hover:shadow-md transition"
+            >
+              <span className="text-3xl" aria-hidden="true">📸</span>
+              <span className="text-sm font-semibold text-center leading-tight">Mi Puerto Cisnes</span>
+            </Link>
           </div>
         </section>
 
-        <Fila titulo="Dónde comer" verTodo="/buscar?cat=restaurantes" cargando={isLoading}
-          lugares={destacados(lugares, (l) => perteneceA(l, "restaurantes"))} />
-        <Fila titulo="Dónde dormir" verTodo="/buscar?cat=hospedaje" cargando={isLoading}
-          lugares={destacados(lugares, (l) => perteneceA(l, "hospedaje"))} />
-        <Fila titulo="Qué hacer" verTodo="/buscar?cat=experiencias" cargando={isLoading}
-          lugares={destacados(lugares, (l) => l.tipo === "experiencia" || l.tipo === "servicio")} />
+        {/* Una fila por categoría, solo se muestra cuando ya tiene algo publicado. */}
+        {CATEGORIAS.map((c) => (
+          <Fila
+            key={c.clave}
+            titulo={c.titulo}
+            verTodo={`/buscar?cat=${c.clave}`}
+            cargando={isLoading}
+            lugares={destacados(lugares, (l) => perteneceA(l, c.clave))}
+          />
+        ))}
+
+        <FilaFotos fotos={fotosComunidad} cargando={cargandoFotos} />
 
         {/* Llamado a dueños de locales */}
         <section className="max-w-6xl mx-auto px-4 py-10">
