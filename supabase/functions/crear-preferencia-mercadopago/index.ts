@@ -8,7 +8,7 @@ const corsHeaders = {
 
 // Server-enforced fixed monthly membership price (CLP).
 // Never trust client-supplied amounts.
-const MEMBERSHIP_AMOUNT_CLP = 1000
+const MEMBERSHIP_AMOUNT_CLP = 5000
 
 const BodySchema = z.object({
   comercio_id: z.string().uuid().nullable().optional(),
