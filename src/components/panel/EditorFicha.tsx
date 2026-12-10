@@ -55,6 +55,8 @@ const desdeFicha = (d: any) => ({
   telefono: d?.telefono ?? "",
   direccion: d?.direccion ?? "",
   sitio_web: d?.sitio_web ?? "",
+  instagram: d?.instagram ?? "",
+  facebook: d?.facebook ?? "",
   mapa_iframe: d?.mapa_iframe ?? "",
 });
 type Form = ReturnType<typeof desdeFicha>;
@@ -68,6 +70,8 @@ function aFila(v: Variante, f: Form) {
     whatsapp: n(f.whatsapp),
     telefono: n(f.telefono),
     sitio_web: n(f.sitio_web),
+    instagram: n(f.instagram),
+    facebook: n(f.facebook),
     mapa_iframe: n(f.mapa_iframe),
   };
   if (v === "transporte") return base;
@@ -192,7 +196,11 @@ function Editor({ variante, userId, ficha }: { variante: Variante; userId: strin
           <Texto id="telefono" etiqueta="Teléfono" opcional tipo="tel" valor={form.telefono} onCambio={set("telefono")} placeholder="+56 9 1234 5678" />
         </div>
         {esServicio && <Texto id="direccion" etiqueta="Punto de encuentro" opcional valor={form.direccion} onCambio={set("direccion")} placeholder="Ej: Muelle de Puerto Cisnes" />}
-        <Texto id="web" etiqueta="Sitio web o Instagram" opcional tipo="url" valor={form.sitio_web} onCambio={set("sitio_web")} placeholder="https://…" />
+        <Texto id="web" etiqueta="Sitio web" opcional tipo="url" valor={form.sitio_web} onCambio={set("sitio_web")} placeholder="https://…" />
+        <div className="grid sm:grid-cols-2 gap-4">
+          <Texto id="instagram" etiqueta="Instagram" opcional valor={form.instagram} onCambio={set("instagram")} placeholder="@tunegocio" />
+          <Texto id="facebook" etiqueta="Facebook" opcional valor={form.facebook} onCambio={set("facebook")} placeholder="tunegocio" />
+        </div>
         <CampoMapa valor={form.mapa_iframe} onCambio={set("mapa_iframe")} />
       </Seccion>
 

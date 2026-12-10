@@ -36,6 +36,8 @@ export default function TransporteDetalle() {
         whatsapp={item.whatsapp}
         telefono={item.telefono}
         web={item.sitio_web}
+        instagram={item.instagram}
+        facebook={item.facebook}
         datos={[{ icon: Phone, titulo: "Teléfono", valor: item.telefono }]}
       />
       <Indice secciones={indice} />

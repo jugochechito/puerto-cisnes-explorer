@@ -313,6 +313,8 @@ function AddForm({ tab, editItem, defaultCategoria, onDone, onCancel }: { tab: s
       { key: "categoria", label: "Categoría", type: "select", options: [{ v: "restaurantes", l: "Restaurantes" }, { v: "hospedaje", l: "Cabañas / Hospedaje" }, { v: "supermercados", l: "Supermercados" }, { v: "cafeteria", l: "Café / Pastelería" }, { v: "artesania", l: "Artesanía y souvenirs" }, { v: "arriendo", l: "Arriendo de vehículos y equipos" }, { v: "otros", l: "Otros Servicios" }] },
       { key: "telefono", label: "Teléfono" },
       { key: "whatsapp", label: "WhatsApp" },
+      { key: "instagram", label: "Instagram" },
+      { key: "facebook", label: "Facebook" },
       { key: "direccion", label: "Dirección" },
       { key: "horario", label: "Horario" },
       { key: "mapa_iframe", label: "Iframe de Google Maps (pegar código embed)" },
@@ -323,6 +325,8 @@ function AddForm({ tab, editItem, defaultCategoria, onDone, onCancel }: { tab: s
       { key: "telefono", label: "Teléfono" },
       { key: "whatsapp", label: "WhatsApp" },
       { key: "sitio_web", label: "Sitio Web" },
+      { key: "instagram", label: "Instagram" },
+      { key: "facebook", label: "Facebook" },
       { key: "mapa_iframe", label: "Iframe de Google Maps (pegar código embed)" },
     ],
     experiencias: [
@@ -347,6 +351,8 @@ function AddForm({ tab, editItem, defaultCategoria, onDone, onCancel }: { tab: s
       { key: "mapa_iframe", label: "Iframe de Google Maps (pegar código embed)" },
       { key: "telefono", label: "Teléfono" },
       { key: "whatsapp", label: "WhatsApp" },
+      { key: "instagram", label: "Instagram" },
+      { key: "facebook", label: "Facebook" },
     ],
   };
 

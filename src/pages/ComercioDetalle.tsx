@@ -105,6 +105,8 @@ export default function ComercioDetalle() {
         nombre={comercio.nombre}
         whatsapp={comercio.whatsapp}
         telefono={comercio.telefono}
+        instagram={comercio.instagram}
+        facebook={comercio.facebook}
         direccion={comercio.direccion}
         datos={[
           { icon: Clock, titulo: "Horario", valor: comercio.horario },
