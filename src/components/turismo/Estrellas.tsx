@@ -7,19 +7,22 @@ interface Props {
   size?: number;
 }
 
-/** Estrellas de solo lectura (admite medias estrellas visualmente redondeando). */
+/** Estrellas de solo lectura; la última se rellena en proporción (4.7 = 4 llenas y una al 70 %). */
 export default function Estrellas({ valor, className = "", size = 14 }: Props) {
-  const llenas = Math.round(valor);
   return (
-    <span className={`inline-flex items-center gap-0.5 ${className}`} aria-label={`${valor.toFixed(1)} de 5 estrellas`}>
-      {[1, 2, 3, 4, 5].map((i) => (
-        <Star
-          key={i}
-          style={{ width: size, height: size }}
-          className={i <= llenas ? "fill-amber-500 text-amber-500" : "text-foreground/25"}
-          aria-hidden="true"
-        />
-      ))}
+    <span className={`inline-flex items-center gap-0.5 ${className}`} role="img" aria-label={`${valor.toFixed(1)} de 5 estrellas`}>
+      {[1, 2, 3, 4, 5].map((i) => {
+        // Parte llena de esta estrella (0 a 1): con 4.7 la quinta queda llena al 70 %.
+        const llena = Math.min(1, Math.max(0, valor - (i - 1)));
+        return (
+          <span key={i} className="relative inline-block" style={{ width: size, height: size }} aria-hidden="true">
+            <Star style={{ width: size, height: size }} className="absolute inset-0 text-foreground/25" />
+            <span className="absolute inset-0 overflow-hidden" style={{ width: `${llena * 100}%` }}>
+              <Star style={{ width: size, height: size }} className="fill-amber-500 text-amber-500" />
+            </span>
+          </span>
+        );
+      })}
     </span>
   );
 }

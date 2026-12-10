@@ -11,6 +11,8 @@ import PieDePagina from "@/components/turismo/PieDePagina";
 import { ResumenCalificacion } from "@/components/turismo/Estrellas";
 import Resenas, { promedioResenas, type Resena } from "@/components/turismo/Resenas";
 import { nombreCategoria } from "@/lib/directorio";
+import { demoFicha } from "@/lib/directorio-demo";
+import AvisoDemo from "@/components/turismo/AvisoDemo";
 
 type MenuItem = { id: string; nombre: string; descripcion: string | null; precio: string | null; categoria_menu: string | null };
 
@@ -40,6 +42,7 @@ export default function ComercioDetalle() {
   const [menu, setMenu] = useState<MenuItem[]>([]);
   const [resenas, setResenas] = useState<Resena[]>([]);
   const [loading, setLoading] = useState(true);
+  const [esDemo, setEsDemo] = useState(false);
   /** Lista de imágenes abierta en pantalla completa y la posición actual. */
   const [visor, setVisor] = useState<{ fotos: string[]; i: number } | null>(null);
 
@@ -47,6 +50,18 @@ export default function ComercioDetalle() {
     if (!id) return;
     const load = async () => {
       setLoading(true);
+      // Solo en desarrollo: los lugares "demo-…" del modo de prueba muestran una ficha de ejemplo completa.
+      const demo = import.meta.env.DEV ? demoFicha(id) : null;
+      if (demo) {
+        setComercio(demo.comercio);
+        setImages(demo.imagenes);
+        setCartaImages([]);
+        setMenu(demo.menu);
+        setResenas(demo.resenas);
+        setEsDemo(true);
+        setLoading(false);
+        return;
+      }
       const [comercioRes, imageRes, commentRes, menuRes] = await Promise.all([
         supabase.from("comercios").select("*").eq("id", id).maybeSingle(),
         supabase.from("comercio_imagenes").select("*").eq("comercio_id", id).order("orden"),
@@ -107,6 +122,7 @@ export default function ComercioDetalle() {
   return (
     <div className="theme-turismo min-h-screen flex flex-col">
       <Encabezado />
+      {esDemo && <AvisoDemo />}
 
       <main className="flex-1 max-w-5xl w-full mx-auto px-4 pb-12">
         {/* Fotos: una grande y hasta 4 pequeñas, como en las apps de viaje. */}
@@ -120,6 +136,11 @@ export default function ComercioDetalle() {
                 aria-label={`Ver foto ${i + 1} de ${galeria.length}`}
               >
                 <img src={url} alt="" className="w-full h-full object-cover hover:opacity-90 transition" />
+                {i === 0 && galeria.length > 1 && (
+                  <span className="md:hidden absolute bottom-3 right-3 rounded-full bg-black/65 text-white text-xs font-semibold px-3 py-1.5">
+                    Ver {galeria.length} fotos
+                  </span>
+                )}
                 {i === 4 && galeria.length > 5 && (
                   <span className="absolute inset-0 bg-black/50 text-white font-semibold flex items-center justify-center">+{galeria.length - 5} fotos</span>
                 )}
