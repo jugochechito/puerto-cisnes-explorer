@@ -224,14 +224,34 @@ function DashboardView({ session }: { session: Session }) {
   const { data: membresia, isLoading: loadingMembresia } = useQuery({
     queryKey: ["mi-membresia", userId],
     queryFn: async () => {
-      const { data } = await (supabase.from("membresias").select("*") as any)
+      const buscarActiva = async () => {
+        const { data } = await (supabase.from("membresias").select("*") as any)
+          .eq("user_id", userId)
+          .eq("estado", "activa")
+          .gte("fecha_fin", new Date().toISOString())
+          .order("fecha_fin", { ascending: false })
+          .limit(1)
+          .maybeSingle();
+        return data;
+      };
+
+      const activa = await buscarActiva();
+      if (activa) return activa;
+
+      // Si hay un pago pendiente reciente, preguntamos a Mercado Pago si ya se autorizó
+      // (por si el aviso automático no llegó o el usuario salió antes de la confirmación).
+      const { data: pendiente } = await (supabase.from("membresias").select("id") as any)
         .eq("user_id", userId)
-        .eq("estado", "activa")
-        .gte("fecha_fin", new Date().toISOString())
-        .order("fecha_fin", { ascending: false })
+        .eq("estado", "pendiente")
+        .order("created_at", { ascending: false })
         .limit(1)
         .maybeSingle();
-      return data;
+      if (!pendiente) return null;
+
+      const { data: sync } = await supabase.functions.invoke("mercadopago-webhook", {
+        body: { action: "sync_membership", membership_id: pendiente.id },
+      });
+      return sync?.estado === "activa" ? await buscarActiva() : null;
     },
   });
 

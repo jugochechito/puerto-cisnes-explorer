@@ -10,6 +10,13 @@ export default function MembresiaResultado() {
   const navigate = useNavigate();
   const [checking, setChecking] = useState(true);
   const [status, setStatus] = useState<string>("pending");
+  const [demora, setDemora] = useState(false);
+
+  // Si la verificación tarda, ofrecemos ir al panel sin esperar.
+  useEffect(() => {
+    const t = setTimeout(() => setDemora(true), 12000);
+    return () => clearTimeout(t);
+  }, []);
 
   useEffect(() => {
     let cancelled = false;
@@ -111,6 +118,16 @@ export default function MembresiaResultado() {
             <Loader2 className="w-16 h-16 mx-auto text-primary animate-spin" />
             <h1 className="text-2xl font-bold text-foreground">Verificando tu pago...</h1>
             <p className="text-muted-foreground">Esto puede tardar unos segundos</p>
+            {demora && (
+              <div className="space-y-3 pt-2">
+                <p className="text-sm text-muted-foreground">
+                  Mercado Pago está tardando en confirmar. Tu pago no se pierde: la membresía se activará sola en tu panel.
+                </p>
+                <Button variant="outline" onClick={() => navigate("/dashboard")}>
+                  Ir a mi panel
+                </Button>
+              </div>
+            )}
           </CardContent>
         </Card>
       </div>
