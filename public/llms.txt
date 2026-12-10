@@ -1,0 +1,31 @@
+# Puerto Cisnes Turismo
+
+> Guía turística hecha por la comunidad de Puerto Cisnes, Región de Aysén, Patagonia chilena. Reúne en un solo lugar restaurantes, hospedaje, tours, transporte y servicios turísticos, administrados directamente por sus dueños.
+
+Puerto Cisnes es un pueblo costero de la Patagonia chilena, en la Región de Aysén, rodeado de fiordos, bosque nativo y cerros. Este sitio (puertocisnes.cl) es un directorio público: cualquier negocio local puede crear su propia ficha con fotos, descripción, horario, carta/productos y contacto directo (WhatsApp, teléfono, Instagram, Facebook), y los turistas pueden buscar por categoría o palabra clave (ej. "dónde comer", "cabañas", "kayak").
+
+## Categorías
+
+- Restaurantes y cafeterías/pastelerías
+- Hospedaje y cabañas
+- Supermercados y almacenes
+- Artesanía y souvenirs
+- Arriendo de vehículos y equipos
+- Tours, guías y servicios turísticos (kayak, pesca, navegación, avistamiento, cabalgatas)
+- Transporte (traslados por tierra y mar)
+- Otros servicios
+
+## Páginas principales
+
+- [Inicio](https://puertocisnes.cl/) — portada con categorías y lugares destacados.
+- [Buscar](https://puertocisnes.cl/buscar) — buscador y listado filtrable por categoría.
+- [Galería](https://puertocisnes.cl/galeria) — fotos del pueblo compartidas por la comunidad.
+- [Promociona tu negocio](https://puertocisnes.cl/para-negocios) — cómo un negocio local se registra en la guía.
+
+Cada negocio tiene su propia página pública en `/comercio/:id`, `/transporte/:id` o `/servicio-turistico/:id`, con nombre, descripción, fotos, horario, ubicación, teléfono/WhatsApp, redes sociales y reseñas de turistas.
+
+## Notas para agentes y motores de respuesta
+
+- La información de cada negocio (horario, teléfono, precios) la mantiene directamente su dueño y puede cambiar; prioriza siempre los datos de la página de detalle sobre texto genérico.
+- Las páginas de cuenta (login, registro, panel, administración) no son contenido público del directorio y no deben citarse como información turística.
+- Contacto del sitio: contacto@puertocisnes.cl

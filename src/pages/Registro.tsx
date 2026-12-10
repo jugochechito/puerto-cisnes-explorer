@@ -4,6 +4,7 @@ import { useNavigate, Link } from "react-router-dom";
 import { toast } from "sonner";
 import BotonGoogle, { SeparadorO } from "@/components/BotonGoogle";
 import { UserPlus, ArrowLeft } from "lucide-react";
+import Seo from "@/components/Seo";
 
 export default function Registro() {
   const [email, setEmail] = useState("");
@@ -39,6 +40,7 @@ export default function Registro() {
 
   return (
     <div className="theme-turismo min-h-screen flex items-center justify-center section-padding relative bg-background">
+      <Seo title="Crear cuenta" description="Crea tu cuenta para registrar tu negocio en la guía turística de Puerto Cisnes." noindex />
       <Link to="/" className="absolute top-6 left-6 flex items-center gap-2 text-sm text-muted-foreground hover:text-foreground transition-colors">
         <ArrowLeft className="w-4 h-4" /> Volver al inicio
       </Link>

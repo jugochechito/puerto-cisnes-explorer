@@ -3,6 +3,26 @@ import { Check, Camera, MessageSquareText, Search, PencilLine } from "lucide-rea
 import Encabezado from "@/components/turismo/Encabezado";
 import PieDePagina from "@/components/turismo/PieDePagina";
 import { precioFormateado } from "@/lib/membresia";
+import Seo, { JsonLd } from "@/components/Seo";
+
+const preguntas = [
+  {
+    pregunta: "¿Cómo promociono mi negocio en Puerto Cisnes?",
+    respuesta: "Creando una cuenta gratis, activando la membresía mensual y completando tu ficha con fotos, descripción, horario y contacto. Tu negocio queda visible de inmediato en el buscador del sitio.",
+  },
+  {
+    pregunta: "¿Cuánto cuesta aparecer en la guía?",
+    respuesta: `La membresía cuesta ${precioFormateado()} CLP al mes, con pago seguro por Mercado Pago. Puedes cancelarla cuando quieras.`,
+  },
+  {
+    pregunta: "¿Qué tipo de negocios pueden registrarse?",
+    respuesta: "Restaurantes, cafeterías, hospedaje, almacenes, artesanía, arriendo de equipos, transporte y servicios turísticos como tours, kayak o pesca.",
+  },
+  {
+    pregunta: "¿Puedo editar mi ficha después de publicarla?",
+    respuesta: "Sí, puedes cambiar fotos, descripción, horario, carta y datos de contacto cuando quieras desde tu panel, sin límite de ediciones.",
+  },
+];
 
 const beneficios = [
   { icon: Search, titulo: "Te encuentran al buscar", texto: "Si un turista busca “hamburguesas” o “cabañas”, tu local aparece, incluso por los platos de tu carta." },
@@ -28,6 +48,22 @@ const incluye = [
 export default function ParaNegocios() {
   return (
     <div className="theme-turismo min-h-screen flex flex-col">
+      <Seo
+        title="Promociona tu negocio en Puerto Cisnes"
+        description="Crea tu ficha en la guía turística de Puerto Cisnes: te encuentran por WhatsApp los turistas que buscan dónde comer, dormir o qué hacer. Membresía mensual con Mercado Pago."
+        path="/para-negocios"
+      />
+      <JsonLd
+        data={{
+          "@context": "https://schema.org",
+          "@type": "FAQPage",
+          mainEntity: preguntas.map((p) => ({
+            "@type": "Question",
+            name: p.pregunta,
+            acceptedAnswer: { "@type": "Answer", text: p.respuesta },
+          })),
+        }}
+      />
       <Encabezado conBuscador={false} />
 
       <main className="flex-1">
@@ -88,6 +124,18 @@ export default function ParaNegocios() {
             <Link to="/registro" className="flex items-center justify-center gap-2 rounded-full bg-primary text-primary-foreground font-semibold py-3 hover:opacity-90">
               <PencilLine className="w-4 h-4" aria-hidden="true" /> Empezar ahora
             </Link>
+          </div>
+        </section>
+
+        <section className="max-w-3xl mx-auto px-4 py-10">
+          <h2 className="font-heading text-2xl md:text-3xl font-bold mb-6">Preguntas frecuentes</h2>
+          <div className="space-y-5">
+            {preguntas.map((p) => (
+              <div key={p.pregunta} className="rounded-2xl bg-card ring-1 ring-black/5 p-5">
+                <h3 className="font-semibold text-lg mb-1.5">{p.pregunta}</h3>
+                <p className="text-muted-foreground">{p.respuesta}</p>
+              </div>
+            ))}
           </div>
         </section>
       </main>

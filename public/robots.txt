@@ -12,8 +12,40 @@ Allow: /
 User-agent: facebookexternalhit
 Allow: /
 
+# Crawlers de motores de respuesta con IA: permitidos a propósito (AEO).
+User-agent: GPTBot
+Allow: /
+
+User-agent: ChatGPT-User
+Allow: /
+
+User-agent: ClaudeBot
+Allow: /
+
+User-agent: Claude-Web
+Allow: /
+
+User-agent: anthropic-ai
+Allow: /
+
+User-agent: PerplexityBot
+Allow: /
+
+User-agent: Google-Extended
+Allow: /
+
 User-agent: *
 Allow: /
 Disallow: /admin
+Disallow: /login
+Disallow: /registro
+Disallow: /completar-perfil
+Disallow: /dashboard
+Disallow: /mi-negocio
+Disallow: /mi-transporte
+Disallow: /mi-servicio-turistico
+Disallow: /membresia
+Disallow: /membresia-resultado
+Disallow: /unsubscribe
 
 Sitemap: https://puertocisnes.cl/sitemap.xml

@@ -3,6 +3,7 @@ import { Link, useParams } from "react-router-dom";
 import { Phone } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { BarraContacto, Descripcion, EstadoFicha, Indice, Mapa, PaginaFicha, Portada, Seccion, Secciones, TarjetaEsencial } from "@/components/ficha/Ficha";
+import Seo, { JsonLd, SITE_URL, negocioJsonLd } from "@/components/Seo";
 
 export default function TransporteDetalle() {
   const { id } = useParams();
@@ -30,6 +31,25 @@ export default function TransporteDetalle() {
 
   return (
     <PaginaFicha>
+      <Seo
+        title={item.nombre}
+        description={item.descripcion || `${item.nombre} — transporte en Puerto Cisnes, Región de Aysén.`}
+        path={`/transporte/${item.id}`}
+        image={item.foto_url}
+      />
+      <JsonLd
+        data={negocioJsonLd({
+          tipo: "Service",
+          nombre: item.nombre,
+          descripcion: item.descripcion,
+          url: `${SITE_URL}/transporte/${item.id}`,
+          imagen: item.foto_url,
+          telefono: item.telefono || item.whatsapp,
+          sitioWeb: item.sitio_web,
+          instagram: item.instagram,
+          facebook: item.facebook,
+        })}
+      />
       <Portada refPortada={refPortada} foto={item.foto_url} nombre={item.nombre} etiqueta="Transporte" />
       <TarjetaEsencial
         nombre={item.nombre}

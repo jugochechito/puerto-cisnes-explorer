@@ -78,7 +78,7 @@ export function Portada({ foto, nombre, etiqueta, frase, promedio, totalResenas,
       {foto ? (
         <motion.img
           src={foto}
-          alt=""
+          alt={nombre}
           initial={{ scale: 1.08, opacity: 0.6 }}
           animate={{ scale: 1, opacity: 1 }}
           transition={{ duration: 1.4, ease: [0.16, 1, 0.3, 1] }}
@@ -305,7 +305,7 @@ export function Descripcion({ texto }: { texto: string }) {
 }
 
 /** Mosaico de fotos: la primera grande, las demás alrededor. */
-export function Mosaico({ fotos, onAbrir }: { fotos: string[]; onAbrir: (i: number) => void }) {
+export function Mosaico({ fotos, onAbrir, nombre }: { fotos: string[]; onAbrir: (i: number) => void; nombre?: string }) {
   const max = 7;
   return (
     <div className="grid grid-cols-2 md:grid-cols-4 auto-rows-[140px] md:auto-rows-[180px] gap-2.5 md:gap-3">
@@ -320,7 +320,7 @@ export function Mosaico({ fotos, onAbrir }: { fotos: string[]; onAbrir: (i: numb
           className={`group relative overflow-hidden rounded-2xl bg-muted ${i === 0 ? "col-span-2 row-span-2" : ""}`}
           aria-label={`Ver foto ${i + 1} de ${fotos.length}`}
         >
-          <img src={url} alt="" loading="lazy" className="w-full h-full object-cover transition-transform duration-700 ease-out group-hover:scale-110" />
+          <img src={url} alt={nombre ? `${nombre} — foto ${i + 1}` : ""} loading="lazy" className="w-full h-full object-cover transition-transform duration-700 ease-out group-hover:scale-110" />
           <span className="absolute inset-0 bg-black/0 group-hover:bg-black/10 transition-colors" />
           {i === max - 1 && fotos.length > max && (
             <span className="absolute inset-0 bg-[#0F2A22]/65 text-white font-semibold text-lg flex items-center justify-center">+{fotos.length - max} fotos</span>

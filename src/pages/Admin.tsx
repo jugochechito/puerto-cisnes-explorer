@@ -12,6 +12,7 @@ import AdminOverview from "@/components/admin/AdminOverview";
 import { cn } from "@/lib/utils";
 import { useQuery } from "@tanstack/react-query";
 import { useIsMobile } from "@/hooks/use-mobile";
+import Seo from "@/components/Seo";
 
 const comercioCategorias = [
   { value: "todos", label: "Todos" },
@@ -149,6 +150,7 @@ export default function Admin() {
 
   return (
     <div className="min-h-screen bg-background flex">
+      <Seo title="Panel de administración" description="Panel de administración de Puerto Cisnes Turismo." noindex />
       {/* Mobile overlay */}
       {isMobile && mobileSidebarOpen && (
         <div className="fixed inset-0 z-30 bg-background/60 backdrop-blur-sm" onClick={() => setMobileSidebarOpen(false)} />

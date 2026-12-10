@@ -6,6 +6,7 @@ import Resenas, { promedioResenas, type Resena } from "@/components/turismo/Rese
 import {
   BarraContacto, Descripcion, EstadoFicha, Indice, Mapa, Mosaico, PaginaFicha, Portada, Seccion, Secciones, TarjetaEsencial, Visor,
 } from "@/components/ficha/Ficha";
+import Seo, { JsonLd, SITE_URL, negocioJsonLd } from "@/components/Seo";
 
 const TIPOS: Record<string, string> = {
   tour: "Tour guiado",
@@ -61,6 +62,28 @@ export default function ServicioTuristicoDetalle() {
 
   return (
     <PaginaFicha>
+      <Seo
+        title={item.nombre}
+        description={item.descripcion || `${item.nombre} — ${TIPOS[item.tipo_servicio] ?? "servicio turístico"} en Puerto Cisnes, Patagonia chilena.`}
+        path={`/servicio-turistico/${item.id}`}
+        image={item.foto_url}
+      />
+      <JsonLd
+        data={negocioJsonLd({
+          tipo: "TouristAttraction",
+          nombre: item.nombre,
+          descripcion: item.descripcion,
+          url: `${SITE_URL}/servicio-turistico/${item.id}`,
+          imagen: item.foto_url,
+          telefono: item.telefono || item.whatsapp,
+          direccion: item.direccion,
+          sitioWeb: item.sitio_web,
+          instagram: item.instagram,
+          facebook: item.facebook,
+          promedio,
+          totalResenas: resenas.length,
+        })}
+      />
       <Portada
         refPortada={refPortada}
         foto={item.foto_url}
@@ -95,7 +118,7 @@ export default function ServicioTuristicoDetalle() {
         )}
         {fotos.length > 1 && (
           <Seccion key="fotos" id="fotos" titulo="Fotos">
-            <Mosaico fotos={fotos} onAbrir={(i) => setVisor({ fotos, i })} />
+            <Mosaico fotos={fotos} onAbrir={(i) => setVisor({ fotos, i })} nombre={item.nombre} />
           </Seccion>
         )}
         {hayUbicacion && (

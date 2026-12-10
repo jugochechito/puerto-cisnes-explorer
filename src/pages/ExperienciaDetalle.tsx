@@ -8,6 +8,7 @@ import {
   ArrowLeft, Phone, MessageCircle, Clock, Activity, MapPin,
   Star, ChevronLeft, ChevronRight, X, Camera,
 } from "lucide-react";
+import Seo, { JsonLd, SITE_URL, negocioJsonLd } from "@/components/Seo";
 
 const difficultyColors: Record<string, string> = {
   facil: "bg-primary/20 text-primary",
@@ -89,6 +90,25 @@ export default function ExperienciaDetalle() {
 
   return (
     <div className="theme-cream min-h-screen bg-[#cdd0b8]">
+      <Seo
+        title={item.nombre}
+        description={item.descripcion || `${item.nombre} — qué hacer en Puerto Cisnes, Patagonia chilena.`}
+        path={`/experiencia/${item.id}`}
+        image={item.foto_url}
+      />
+      <JsonLd
+        data={negocioJsonLd({
+          tipo: "TouristAttraction",
+          nombre: item.nombre,
+          descripcion: item.descripcion,
+          url: `${SITE_URL}/experiencia/${item.id}`,
+          imagen: item.foto_url,
+          telefono: item.telefono || item.whatsapp,
+          direccion: item.direccion,
+          promedio: avgRating ? Number(avgRating) : null,
+          totalResenas: comments.length,
+        })}
+      />
       {/* Hero */}
       <div className="relative h-[50vh] md:h-[60vh] overflow-hidden">
         <img
@@ -210,7 +230,7 @@ export default function ExperienciaDetalle() {
                 >
                   <img
                     src={img.foto_url}
-                    alt=""
+                    alt={`${item.nombre} — foto ${idx + 1}`}
                     className="w-full h-full object-cover transition-transform duration-300 group-hover:scale-105"
                     loading="lazy"
                   />
@@ -266,7 +286,7 @@ export default function ExperienciaDetalle() {
                   >
                     <img
                       src={img.foto_url}
-                      alt=""
+                      alt={`Foto de ${item.nombre} compartida por ${img.autor}`}
                       className="w-full h-full object-cover transition-transform duration-300 group-hover:scale-105"
                       loading="lazy"
                     />
@@ -326,7 +346,7 @@ export default function ExperienciaDetalle() {
             )}
             <img
               src={allImages[lightboxIdx].foto_url}
-              alt=""
+              alt={item.nombre}
               className="max-w-[90vw] max-h-[85vh] object-contain rounded-lg"
               onClick={(e) => e.stopPropagation()}
             />

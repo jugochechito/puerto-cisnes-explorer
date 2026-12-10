@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { Link, useSearchParams } from "react-router-dom";
 import { CheckCircle2, Clock, Loader2, XCircle } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
+import Seo from "@/components/Seo";
 
 type Estado = "verificando" | "aprobado" | "rechazado" | "pendiente";
 
@@ -65,6 +66,7 @@ export default function MembresiaResultado() {
 
   return (
     <div className="theme-turismo min-h-screen flex items-center justify-center p-4">
+      <Seo title="Resultado de tu pago" description="Resultado del pago de tu membresía en Puerto Cisnes Turismo." noindex />
       <div className="max-w-md w-full rounded-3xl bg-card ring-1 ring-black/5 shadow-md p-8 text-center">
         <v.icon className={`w-16 h-16 mx-auto mb-4 ${v.color}`} aria-hidden="true" />
         <h1 className="font-heading text-2xl font-bold mb-2">{v.titulo}</h1>
