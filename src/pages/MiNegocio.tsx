@@ -6,6 +6,7 @@ import { BedDouble, ExternalLink, ShoppingBasket, Store, UtensilsCrossed } from 
 import { supabase } from "@/integrations/supabase/client";
 import ConMembresia from "@/components/panel/Requisitos";
 import EditorCarta from "@/components/negocio/EditorCarta";
+import { SelectorHorario } from "@/components/panel/SelectorHorario";
 import {
   BarraGuardar, CampoMapa, Cargando, FotoPortada, GaleriaFotos, Opciones, PanelLayout, SaltarA, Seccion, Texto, ZonaEliminar,
   hayDiferencias, subirFoto,
@@ -216,7 +217,8 @@ function Editor({ comercio }: { comercio: any }) {
         partes={[
           { id: "parte-portada", texto: "Portada" },
           { id: "parte-basico", texto: "Lo básico" },
-          { id: "parte-contacto", texto: "Contacto y horario" },
+          { id: "parte-contacto", texto: "Contacto" },
+          { id: "parte-horario", texto: "Horario" },
           ...(esHospedaje ? [{ id: "parte-comodidades", texto: "Comodidades" }] : []),
           { id: "parte-fotos", texto: "Fotos" },
           ...(!esHospedaje ? [{ id: "parte-carta", texto: esRestaurante ? "Carta" : "Productos" }] : []),
@@ -241,14 +243,22 @@ function Editor({ comercio }: { comercio: any }) {
         />
       </Seccion>
 
-      <Seccion id="parte-contacto" titulo="Contacto y horario" descripcion="Los turistas te escriben directo por WhatsApp desde tu página.">
+      <Seccion id="parte-contacto" titulo="Contacto y ubicación" descripcion="Los turistas te escriben directo por WhatsApp desde tu página.">
         <div className="grid sm:grid-cols-2 gap-4">
           <Texto id="whatsapp" etiqueta="WhatsApp" tipo="tel" valor={form.whatsapp} onCambio={set("whatsapp")} placeholder="+56 9 1234 5678" />
           <Texto id="telefono" etiqueta="Teléfono" opcional tipo="tel" valor={form.telefono} onCambio={set("telefono")} placeholder="+56 9 1234 5678" />
         </div>
         <Texto id="direccion" etiqueta="Dirección" valor={form.direccion} onCambio={set("direccion")} placeholder="Ej: Av. Costanera 123" />
-        <Texto id="horario" etiqueta="Horario" valor={form.horario} onCambio={set("horario")} placeholder="Ej: Lunes a sábado, 12:00 a 22:00" />
         <CampoMapa valor={form.mapa_iframe} onCambio={set("mapa_iframe")} />
+      </Seccion>
+
+      <Seccion id="parte-horario" titulo="Horario" descripcion="Marca los días que abres y elige la hora. Los días sin marcar aparecerán como cerrados.">
+        <SelectorHorario
+          etiqueta="¿Cuándo abres?"
+          valor={form.horario}
+          onCambio={set("horario")}
+          ejemploNota={esHospedaje ? "Ej: Check-in desde las 15:00" : "Ej: Festivos cerrado"}
+        />
       </Seccion>
 
       {esHospedaje && (

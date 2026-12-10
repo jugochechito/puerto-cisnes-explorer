@@ -5,6 +5,7 @@ import { toast } from "sonner";
 import { ExternalLink } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import ConMembresia from "./Requisitos";
+import { SelectorHorario } from "./SelectorHorario";
 import {
   BarraGuardar, CampoMapa, Cargando, FotoPortada, Opciones, PanelLayout, Seccion, Texto, ZonaEliminar, hayDiferencias, subirFoto,
 } from "./Panel";
@@ -171,13 +172,19 @@ function Editor({ variante, userId, ficha }: { variante: Variante; userId: strin
         <Texto id="nombre" etiqueta="Nombre" valor={form.nombre} onCambio={set("nombre")} placeholder={cfg.ejemploNombre} maximo={120} />
         {esServicio && <Opciones id="tipo" etiqueta="Tipo de actividad" valor={form.tipo_servicio} onCambio={set("tipo_servicio")} opciones={TIPOS_SERVICIO} />}
         <Texto id="descripcion" etiqueta="Descripción" valor={form.descripcion} onCambio={set("descripcion")} lineas={5} placeholder={cfg.ejemploDescripcion} />
-        {esServicio && (
-          <div className="grid sm:grid-cols-2 gap-4">
-            <Texto id="precio" etiqueta="Precio" opcional valor={form.precio} onCambio={set("precio")} placeholder="Ej: $25.000 por persona" />
-            <Texto id="horario" etiqueta="Horario o temporada" opcional valor={form.horario} onCambio={set("horario")} placeholder="Ej: Todos los días, 10:00 y 15:00" />
-          </div>
-        )}
+        {esServicio && <Texto id="precio" etiqueta="Precio" opcional valor={form.precio} onCambio={set("precio")} placeholder="Ej: $25.000 por persona" />}
       </Seccion>
+
+      {esServicio && (
+        <Seccion titulo="Días y horario" descripcion="Marca los días que ofreces la actividad y en qué horario.">
+          <SelectorHorario
+            etiqueta="¿Cuándo atiendes?"
+            valor={form.horario}
+            onCambio={set("horario")}
+            ejemploNota="Ej: Solo de octubre a marzo, salidas 10:00 y 15:00"
+          />
+        </Seccion>
+      )}
 
       <Seccion titulo="Contacto" descripcion="Los turistas te escriben directo por WhatsApp desde tu página.">
         <div className="grid sm:grid-cols-2 gap-4">

@@ -63,7 +63,7 @@ export default function TarjetaLugar({ lugar, coincidenciaCarta }: { lugar: Luga
             <span className="inline-flex items-center gap-1"><MapPin className="w-3.5 h-3.5" aria-hidden="true" />{lugar.direccion}</span>
           )}
           {lugar.horario && (
-            <span className="inline-flex items-center gap-1"><Clock className="w-3.5 h-3.5" aria-hidden="true" />{lugar.horario}</span>
+            <span className="inline-flex items-center gap-1 min-w-0"><Clock className="w-3.5 h-3.5 shrink-0" aria-hidden="true" /><span className="truncate">{lugar.horario.split(" · ")[0]}</span></span>
           )}
         </div>
 

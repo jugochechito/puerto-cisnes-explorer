@@ -152,7 +152,11 @@ export function TarjetaEsencial({ datos, whatsapp, telefono, web, direccion, nom
                 </span>
                 <div className="min-w-0">
                   <dt className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">{d.titulo}</dt>
-                  <dd className="font-medium leading-snug">{d.valor}</dd>
+                  <dd className="font-medium leading-snug">
+                    {typeof d.valor === "string" && d.valor.includes(" · ")
+                      ? d.valor.split(" · ").map((linea) => <span key={linea} className="block">{linea}</span>)
+                      : d.valor}
+                  </dd>
                 </div>
               </div>
             ))}
