@@ -79,8 +79,9 @@ export function Portada({ foto, nombre, etiqueta, frase, promedio, totalResenas,
       ) : (
         <MontanasDecorativas />
       )}
-      {/* Degradado: oscurece abajo para que el texto se lea sobre cualquier foto. */}
-      <div className="absolute inset-0 bg-gradient-to-b from-black/25 via-black/10 to-[#0F2A22]/90" />
+      {/* Dos capas: un velo leve arriba y un degradado fuerte abajo, donde va el texto. */}
+      <div className="absolute inset-0 bg-black/15" />
+      <div className="absolute inset-0 bg-gradient-to-t from-[#0F2A22] from-5% via-[#0F2A22]/75 via-45% to-transparent to-80%" />
 
       <div className="absolute inset-x-0 bottom-0 pb-24 md:pb-28">
         <div className="max-w-6xl mx-auto px-4">
@@ -88,8 +89,8 @@ export function Portada({ foto, nombre, etiqueta, frase, promedio, totalResenas,
             <span className="inline-block rounded-full bg-white/90 text-[#0F2A22] text-xs font-bold uppercase tracking-wider px-3 py-1.5 mb-3">
               {etiqueta}
             </span>
-            <h1 className="font-heading text-4xl md:text-6xl font-bold text-white drop-shadow-[0_2px_12px_rgba(0,0,0,0.45)] max-w-4xl">{nombre}</h1>
-            {frase && <p className="text-white/90 text-lg md:text-xl mt-2 italic max-w-2xl">“{frase}”</p>}
+            <h1 className="font-heading text-4xl md:text-6xl font-bold text-white drop-shadow-[0_2px_16px_rgba(0,0,0,0.7)] max-w-4xl">{nombre}</h1>
+            {frase && <p className="text-white text-lg md:text-xl mt-2 italic max-w-2xl drop-shadow-[0_1px_8px_rgba(0,0,0,0.8)]">“{frase}”</p>}
             <div className="flex flex-wrap items-center gap-3 mt-4">
               {totalResenas !== undefined && (
                 <a href="#resenas" className="rounded-full bg-white/90 px-3 py-1.5 hover:bg-white transition">
