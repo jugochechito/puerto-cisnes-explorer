@@ -1,15 +1,13 @@
-import { useSearchParams, useNavigate } from "react-router-dom";
 import { useEffect, useState } from "react";
+import { Link, useSearchParams } from "react-router-dom";
+import { CheckCircle2, Clock, Loader2, XCircle } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
-import { Card, CardContent } from "@/components/ui/card";
-import { CheckCircle, XCircle, Clock, Loader2 } from "lucide-react";
-import { Button } from "@/components/ui/button";
+
+type Estado = "verificando" | "aprobado" | "rechazado" | "pendiente";
 
 export default function MembresiaResultado() {
-  const [searchParams] = useSearchParams();
-  const navigate = useNavigate();
-  const [checking, setChecking] = useState(true);
-  const [status, setStatus] = useState<string>("pending");
+  const [params] = useSearchParams();
+  const [estado, setEstado] = useState<Estado>("verificando");
   const [demora, setDemora] = useState(false);
 
   // Si la verificación tarda, ofrecemos ir al panel sin esperar.
@@ -19,136 +17,67 @@ export default function MembresiaResultado() {
   }, []);
 
   useEffect(() => {
-    let cancelled = false;
+    let cancelado = false;
+    const membershipId = params.get("membership_id");
+    const estadoUrl = params.get("status");
 
-    const checkMembership = async () => {
+    (async () => {
       try {
-        const membershipId = searchParams.get("membership_id");
-        const urlStatus = searchParams.get("status");
-
-        // Poll for membership activation. MercadoPago can redirect back before
-        // its webhook reaches Supabase, so we also ask the webhook function to
-        // sync directly against MercadoPago when we have the membership id.
-        for (let attempt = 0; attempt < 20 && !cancelled; attempt++) {
-          let currentEstado: string | null = null;
-
+        // Mercado Pago puede volver antes de que llegue su aviso: preguntamos varias veces.
+        for (let intento = 0; intento < 20 && !cancelado; intento++) {
+          let actual: string | null = null;
           if (membershipId) {
-            const { data: syncData } = await supabase.functions.invoke("mercadopago-webhook", {
-              body: {
-                action: "sync_membership",
-                membership_id: membershipId,
-              },
+            const { data } = await supabase.functions.invoke("mercadopago-webhook", {
+              body: { action: "sync_membership", membership_id: membershipId },
             });
-            currentEstado = syncData?.estado ?? null;
+            actual = data?.estado ?? null;
           }
-
-          if (!currentEstado) {
+          if (!actual) {
             const { data: { user } } = await supabase.auth.getUser();
             if (user) {
-              const { data } = await supabase
-                .from("membresias")
-                .select("estado")
-                .eq("user_id", user.id)
-                .order("created_at", { ascending: false })
-                .limit(1)
-                .maybeSingle();
-              currentEstado = data?.estado ?? null;
+              const { data } = await supabase.from("membresias").select("estado").eq("user_id", user.id)
+                .order("created_at", { ascending: false }).limit(1).maybeSingle();
+              actual = data?.estado ?? null;
             }
           }
-
-          if (currentEstado === "activa") {
-            if (!cancelled) setStatus("approved");
-            return;
-          }
-
-          if (currentEstado === "rechazada") {
-            if (!cancelled) setStatus("failure");
-            return;
-          }
-
-          await new Promise((resolve) => setTimeout(resolve, 3000));
+          if (actual === "activa") { if (!cancelado) setEstado("aprobado"); return; }
+          if (actual === "rechazada") { if (!cancelado) setEstado("rechazado"); return; }
+          await new Promise((r) => setTimeout(r, 3000));
         }
-
-        // Never show failure just because the webhook is delayed. Only show
-        // failure when MercadoPago/database explicitly reports rejection.
-        if (!cancelled) {
-          setStatus(urlStatus === "rejected" || urlStatus === "failure" ? "failure" : "pending");
-        }
+        if (!cancelado) setEstado(estadoUrl === "rejected" || estadoUrl === "failure" ? "rechazado" : "pendiente");
       } catch (err) {
-        console.error("Error checking membership:", err);
-        if (!cancelled) setStatus("pending");
-      } finally {
-        if (!cancelled) setChecking(false);
+        console.error("Error al verificar el pago:", err);
+        if (!cancelado) setEstado("pendiente");
       }
-    };
+    })();
 
-    checkMembership();
+    return () => { cancelado = true; };
+  }, [params]);
 
-    return () => {
-      cancelled = true;
-    };
-  }, [searchParams]);
-
-  const config: Record<string, { icon: typeof CheckCircle; title: string; desc: string; color: string }> = {
-    approved: {
-      icon: CheckCircle,
-      title: "¡Pago exitoso!",
-      desc: "Tu membresía ha sido activada. Ya puedes configurar tu negocio desde el panel.",
-      color: "text-green-500",
-    },
-    failure: {
-      icon: XCircle,
-      title: "Error en el pago",
-      desc: "No se pudo procesar tu pago. Intenta nuevamente desde tu panel.",
-      color: "text-red-500",
-    },
-    pending: {
-      icon: Clock,
-      title: "Pago pendiente",
-      desc: "Tu pago está siendo procesado. Esto puede tardar unos minutos. Revisa tu panel más tarde.",
-      color: "text-yellow-500",
-    },
-  };
-
-  if (checking) {
-    return (
-      <div className="min-h-screen bg-background flex items-center justify-center p-4">
-        <Card className="max-w-md w-full">
-          <CardContent className="pt-8 text-center space-y-4">
-            <Loader2 className="w-16 h-16 mx-auto text-primary animate-spin" />
-            <h1 className="text-2xl font-bold text-foreground">Verificando tu pago...</h1>
-            <p className="text-muted-foreground">Esto puede tardar unos segundos</p>
-            {demora && (
-              <div className="space-y-3 pt-2">
-                <p className="text-sm text-muted-foreground">
-                  Mercado Pago está tardando en confirmar. Tu pago no se pierde: la membresía se activará sola en tu panel.
-                </p>
-                <Button variant="outline" onClick={() => navigate("/dashboard")}>
-                  Ir a mi panel
-                </Button>
-              </div>
-            )}
-          </CardContent>
-        </Card>
-      </div>
-    );
-  }
-
-  const info = config[status] || config.pending;
-  const Icon = info.icon;
+  const vistas = {
+    verificando: { icon: Loader2, color: "text-primary animate-spin", titulo: "Verificando tu pago…", texto: "Esto toma unos segundos." },
+    aprobado: { icon: CheckCircle2, color: "text-primary", titulo: "¡Pago aprobado!", texto: "Tu membresía está activa. Ahora crea tu ficha con fotos y datos." },
+    pendiente: { icon: Clock, color: "text-accent", titulo: "Pago en proceso", texto: "Mercado Pago aún no lo confirma. Tu membresía se activará sola; revisa tu panel en unos minutos." },
+    rechazado: { icon: XCircle, color: "text-destructive", titulo: "El pago no se completó", texto: "No se hizo ningún cobro. Puedes intentarlo de nuevo desde tu panel." },
+  } as const;
+  const v = vistas[estado];
+  const mostrarBoton = estado !== "verificando" || demora;
 
   return (
-    <div className="min-h-screen bg-background flex items-center justify-center p-4">
-      <Card className="max-w-md w-full">
-        <CardContent className="pt-8 text-center space-y-4">
-          <Icon className={`w-16 h-16 mx-auto ${info.color}`} />
-          <h1 className="text-2xl font-bold text-foreground">{info.title}</h1>
-          <p className="text-muted-foreground">{info.desc}</p>
-          <Button onClick={() => navigate("/dashboard")} className="mt-4">
-            Ir a mi panel
-          </Button>
-        </CardContent>
-      </Card>
+    <div className="theme-turismo min-h-screen flex items-center justify-center p-4">
+      <div className="max-w-md w-full rounded-3xl bg-card ring-1 ring-black/5 shadow-md p-8 text-center">
+        <v.icon className={`w-16 h-16 mx-auto mb-4 ${v.color}`} aria-hidden="true" />
+        <h1 className="font-heading text-2xl font-bold mb-2">{v.titulo}</h1>
+        <p className="text-muted-foreground">{v.texto}</p>
+        {estado === "verificando" && demora && (
+          <p className="text-sm text-muted-foreground mt-3">Está tardando más de lo normal. Tu pago no se pierde: puedes ir a tu panel y la membresía se activará sola.</p>
+        )}
+        {mostrarBoton && (
+          <Link to="/dashboard" className="inline-block mt-6 rounded-full bg-primary text-primary-foreground font-semibold px-7 py-3 hover:opacity-90">
+            {estado === "aprobado" ? "Crear mi ficha" : "Ir a mi panel"}
+          </Link>
+        )}
+      </div>
     </div>
   );
 }

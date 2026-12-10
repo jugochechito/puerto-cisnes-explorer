@@ -1,203 +1,119 @@
-import { PRECIO_MEMBRESIA_CLP } from "@/lib/membresia";
-import { useState, useEffect } from "react";
-import { z } from "zod";
-import { supabase } from "@/integrations/supabase/client";
-import BackButton from "@/components/BackButton";
-import { Button } from "@/components/ui/button";
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
-import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
-import { Alert, AlertDescription } from "@/components/ui/alert";
-import { toast } from "sonner";
-import { CreditCard, CheckCircle, Store, AlertTriangle, Info } from "lucide-react";
+import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
+import { z } from "zod";
+import { toast } from "sonner";
+import { Check, Lock } from "lucide-react";
+import { supabase } from "@/integrations/supabase/client";
+import { Cargando, PanelLayout, Seccion, Texto, useSesion } from "@/components/panel/Panel";
+import { precioFormateado } from "@/lib/membresia";
+import { useMembresiaActiva } from "@/hooks/useMembresia";
 
-const MONTO_MEMBRESIA = PRECIO_MEMBRESIA_CLP;
+const correoValido = z.string().trim().email().max(255);
 
-const emailSchema = z
-  .string()
-  .trim()
-  .min(1, "Ingresa el correo de MercadoPago")
-  .email("Correo inválido")
-  .max(255, "Correo demasiado largo");
+const INCLUYE = [
+  "Tu propia página en la guía, con fotos y descripción",
+  "Botón directo a tu WhatsApp y teléfono",
+  "Carta o lista de productos con precios",
+  "Reseñas y estrellas de los turistas",
+];
 
 export default function Membresia() {
-  const [payerEmailMp, setPayerEmailMp] = useState("");
-  const [emailError, setEmailError] = useState<string | null>(null);
-  const [loading, setLoading] = useState(false);
   const navigate = useNavigate();
+  const { session, cargando } = useSesion();
+  const { data: activa, isLoading: cargandoMembresia } = useMembresiaActiva(session?.user.id);
+  const [correo, setCorreo] = useState("");
+  const [otroPagador, setOtroPagador] = useState(false);
+  const [enviando, setEnviando] = useState(false);
 
-  // Pre-llenar con el correo de la cuenta autenticada
   useEffect(() => {
-    supabase.auth.getUser().then(({ data: { user } }) => {
-      if (user?.email && !payerEmailMp) {
-        setPayerEmailMp(user.email);
-      }
-    });
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
+    if (session?.user.email) setCorreo(session.user.email);
+  }, [session]);
 
-  const validateEmail = (value: string) => {
-    const result = emailSchema.safeParse(value);
-    if (!result.success) {
-      setEmailError(result.error.issues[0]?.message || "Correo inválido");
-      return false;
+  // Si ya tiene una membresía activa, no tiene sentido pagar de nuevo.
+  useEffect(() => {
+    if (activa) {
+      toast.info("Tu membresía ya está activa");
+      navigate("/dashboard");
     }
-    setEmailError(null);
-    return true;
-  };
+  }, [activa, navigate]);
 
-  const isEmailValid = emailSchema.safeParse(payerEmailMp).success;
+  if (cargando || !session || cargandoMembresia) return <Cargando />;
 
-  const handlePagar = async () => {
-    if (!validateEmail(payerEmailMp)) {
-      toast.error("Revisa el correo de MercadoPago");
+  const valido = correoValido.safeParse(correo).success;
+
+  const pagar = async () => {
+    if (!valido) {
+      toast.error("Revisa el correo de Mercado Pago");
       return;
     }
-
-    const { data: { user } } = await supabase.auth.getUser();
-    if (!user) {
-      toast.error("Debes iniciar sesión para pagar");
-      navigate("/login");
-      return;
-    }
-
-    setLoading(true);
+    setEnviando(true);
     try {
-      const { data, error } = await supabase.functions.invoke(
-        "crear-preferencia-mercadopago",
-        {
-          body: {
-            payer_email_mp: payerEmailMp.trim(),
-          },
-        }
-      );
+      const { data, error } = await supabase.functions.invoke("crear-preferencia-mercadopago", {
+        body: { payer_email_mp: correo.trim() },
+      });
       if (error) throw error;
-      if (data?.init_point) {
-        window.location.href = data.init_point;
-      } else {
-        throw new Error("No se recibió el enlace de pago");
-      }
+      if (!data?.init_point) throw new Error("No se recibió el enlace de pago");
+      window.location.href = data.init_point;
     } catch (err: any) {
       console.error(err);
-      toast.error("Error al generar el pago: " + (err.message || "Intenta nuevamente"));
-    } finally {
-      setLoading(false);
+      toast.error("No se pudo abrir el pago: " + (err.message || "intenta nuevamente"));
+      setEnviando(false);
     }
   };
 
   return (
-    <div className="min-h-screen bg-background">
-      <div className="container mx-auto px-4 py-8 max-w-2xl">
-        <BackButton />
-
-        <div className="text-center mb-8">
-          <h1 className="text-3xl font-bold text-foreground mb-2">
-            Membresía para Comercios
-          </h1>
-          <p className="text-muted-foreground">
-            Activa tu membresía mensual para crear y publicar tu comercio en puertocisnes.cl
-          </p>
+    <PanelLayout titulo="Activa tu membresía" subtitulo="Un pago mensual para aparecer en la guía de Puerto Cisnes.">
+      <Seccion>
+        <div className="flex items-end gap-2">
+          <span className="font-heading text-5xl font-bold">{precioFormateado()}</span>
+          <span className="text-muted-foreground pb-1.5">CLP al mes</span>
         </div>
+        <ul className="space-y-2.5">
+          {INCLUYE.map((t) => (
+            <li key={t} className="flex gap-2.5">
+              <Check className="w-5 h-5 text-primary shrink-0" aria-hidden="true" /> {t}
+            </li>
+          ))}
+        </ul>
+        <p className="text-sm text-muted-foreground">Se cobra automáticamente cada mes. Puedes cancelar cuando quieras desde Mercado Pago.</p>
+      </Seccion>
 
-        <Card className="mb-6">
-          <CardHeader className="text-center">
-            <div className="mx-auto w-16 h-16 bg-primary/10 rounded-full flex items-center justify-center mb-4">
-              <Store className="w-8 h-8 text-primary" />
-            </div>
-            <CardTitle className="text-2xl">Plan Mensual</CardTitle>
-            <CardDescription>
-              Una vez activa, podrás crear tu comercio y aparecer en el directorio
-            </CardDescription>
-          </CardHeader>
-          <CardContent>
-            <div className="text-center mb-6">
-              <span className="text-4xl font-bold text-foreground">
-                ${MONTO_MEMBRESIA.toLocaleString("es-CL")}
-              </span>
-              <span className="text-muted-foreground">/mes</span>
-            </div>
-
-            <ul className="space-y-3 mb-8">
-              {[
-                "Crea tu comercio y aparece en el directorio",
-                "Perfil completo con fotos y menú",
-                "Contacto directo con turistas",
-                "Mapa de ubicación integrado",
-              ].map((item) => (
-                <li key={item} className="flex items-center gap-2">
-                  <CheckCircle className="w-5 h-5 text-green-500 shrink-0" />
-                  <span className="text-foreground">{item}</span>
-                </li>
-              ))}
-            </ul>
-
-            <div className="space-y-4">
-              <div>
-                <Label htmlFor="payer-email" className="text-sm font-medium text-foreground mb-2 block">
-                  Correo de MercadoPago del pagador
-                </Label>
-                <Input
-                  id="payer-email"
-                  type="email"
-                  value={payerEmailMp}
-                  onChange={(e) => {
-                    setPayerEmailMp(e.target.value);
-                    if (emailError) validateEmail(e.target.value);
-                  }}
-                  onBlur={(e) => validateEmail(e.target.value)}
-                  placeholder="ejemplo@correo.cl"
-                  maxLength={255}
-                  aria-invalid={!!emailError}
-                  className={emailError ? "border-destructive" : ""}
-                />
-                {emailError ? (
-                  <p className="text-xs text-destructive mt-1">{emailError}</p>
-                ) : (
-                  <p className="text-xs text-muted-foreground mt-1">
-                    Es el correo de la cuenta MercadoPago de quien va a pagar.
-                    Si otra persona pagará por ti (familiar, socio, etc.), escribe
-                    el correo de <strong>su</strong> cuenta MercadoPago.
-                  </p>
-                )}
-              </div>
-
-              <Alert className="border-yellow-500/50 bg-yellow-500/10">
-                <AlertTriangle className="h-4 w-4 text-yellow-600" />
-                <AlertDescription className="text-sm text-foreground">
-                  Para que el pago funcione, el pagador debe iniciar sesión en
-                  MercadoPago con <strong>exactamente este mismo correo</strong>.
-                  Si no coincide, el botón "Confirmar" quedará deshabilitado.
-                </AlertDescription>
-              </Alert>
-
-              {isEmailValid && (
-                <div className="flex items-start gap-2 text-xs text-muted-foreground bg-muted/50 rounded-md p-3">
-                  <Info className="h-4 w-4 shrink-0 mt-0.5" />
-                  <span>
-                    Pagarás <strong>CLP {MONTO_MEMBRESIA.toLocaleString("es-CL")}/mes</strong>{" "}
-                    con la cuenta MercadoPago: <strong>{payerEmailMp.trim()}</strong>
-                  </span>
-                </div>
-              )}
-
-              <Button
-                onClick={handlePagar}
-                disabled={!isEmailValid || loading}
-                className="w-full"
-                size="lg"
-              >
-                <CreditCard className="w-5 h-5 mr-2" />
-                {loading ? "Generando enlace de pago..." : "Pagar con MercadoPago"}
-              </Button>
-            </div>
-          </CardContent>
-        </Card>
-
-        <p className="text-center text-sm text-muted-foreground">
-          Pago seguro procesado por MercadoPago
+      <Seccion titulo="Pagar con Mercado Pago">
+        {!otroPagador ? (
+          <div className="rounded-xl bg-muted/50 p-4 text-sm">
+            <p>Pagarás con la cuenta de Mercado Pago de:</p>
+            <p className="font-semibold text-base mt-0.5 break-all">{correo}</p>
+            <button type="button" onClick={() => setOtroPagador(true)} className="mt-2 text-primary font-semibold hover:underline">
+              Usar otro correo
+            </button>
+          </div>
+        ) : (
+          <Texto
+            id="correo-mp"
+            etiqueta="Correo de la cuenta de Mercado Pago que pagará"
+            tipo="email"
+            valor={correo}
+            onCambio={setCorreo}
+            placeholder="ejemplo@correo.cl"
+            maximo={255}
+            ayuda="Útil si otra persona (un socio o familiar) paga por ti."
+          />
+        )}
+        <p className="text-sm text-muted-foreground">
+          <strong className="text-foreground">Importante:</strong> en Mercado Pago debes entrar con <strong className="text-foreground">ese mismo correo</strong>; si no, no te dejará confirmar.
         </p>
-      </div>
-    </div>
+        <button
+          type="button"
+          onClick={pagar}
+          disabled={!valido || enviando}
+          className="w-full rounded-full bg-primary text-primary-foreground font-semibold py-3.5 hover:opacity-90 disabled:opacity-50"
+        >
+          {enviando ? "Abriendo Mercado Pago…" : `Pagar ${precioFormateado()} con Mercado Pago`}
+        </button>
+        <p className="text-xs text-muted-foreground flex items-center justify-center gap-1.5">
+          <Lock className="w-3.5 h-3.5" aria-hidden="true" /> El pago se hace en la página segura de Mercado Pago.
+        </p>
+      </Seccion>
+    </PanelLayout>
   );
 }
