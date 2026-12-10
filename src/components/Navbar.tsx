@@ -28,12 +28,17 @@ export default function Navbar() {
   const goToPanel = async () => {
     if (!session) return;
     setOpen(false);
-    if (session.user.email === "admin@puertocisnes.cl") {
-      navigate("/admin");
-      return;
-    }
     const uid = session.user.id;
     try {
+      const { data: admin } = await supabase
+        .from("admin_users" as any)
+        .select("id")
+        .eq("user_id", uid)
+        .maybeSingle();
+      if (admin) {
+        navigate("/admin");
+        return;
+      }
       const [{ data: comercio }, { data: transporte }, { data: servicio }] = await Promise.all([
         supabase.from("comercios").select("id").eq("user_id", uid).maybeSingle(),
         supabase.from("transporte").select("id").eq("user_id", uid).maybeSingle(),

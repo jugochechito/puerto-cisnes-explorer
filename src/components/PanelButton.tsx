@@ -24,13 +24,18 @@ export default function PanelButton() {
     if (!session) return;
     const uid = session.user.id;
 
-    // Admin shortcut
-    if (session.user.email === "admin@puertocisnes.cl") {
-      navigate("/admin");
-      return;
-    }
-
     try {
+      // Admins (tabla admin_users) van directo al panel de administración
+      const { data: admin } = await supabase
+        .from("admin_users" as any)
+        .select("id")
+        .eq("user_id", uid)
+        .maybeSingle();
+      if (admin) {
+        navigate("/admin");
+        return;
+      }
+
       const [{ data: comercio }, { data: transporte }, { data: servicio }] = await Promise.all([
         supabase.from("comercios").select("id").eq("user_id", uid).maybeSingle(),
         supabase.from("transporte").select("id").eq("user_id", uid).maybeSingle(),
