@@ -1,262 +1,120 @@
-import { useState, useEffect } from "react";
-import Resenas from "@/components/turismo/Resenas";
-import { useParams, Link } from "react-router-dom";
+import { useEffect, useRef, useState } from "react";
+import { Link, useParams } from "react-router-dom";
+import { Clock, MapPin, Wallet } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
-import { motion, AnimatePresence } from "framer-motion";
+import Resenas, { promedioResenas, type Resena } from "@/components/turismo/Resenas";
 import {
-  Phone, MessageCircle, MapPin, Globe,
-  Clock, DollarSign, Camera, ChevronLeft, ChevronRight, X, Compass,
-  Star,
-} from "lucide-react";
-import BackButton from "@/components/BackButton";
+  BarraContacto, Descripcion, EstadoFicha, Indice, Mapa, Mosaico, PaginaFicha, Portada, Seccion, Secciones, TarjetaEsencial, Visor,
+} from "@/components/ficha/Ficha";
 
-const tipoLabels: Record<string, string> = {
+const TIPOS: Record<string, string> = {
   tour: "Tour guiado",
   kayak: "Kayak",
   cabalgata: "Cabalgata",
   pesca: "Pesca deportiva",
   navegacion: "Navegación",
-  avistamiento: "Avistamiento",
-  otro: "Otro",
+  avistamiento: "Avistamiento de fauna",
+  otro: "Experiencia",
 };
 
 export default function ServicioTuristicoDetalle() {
   const { id } = useParams<{ id: string }>();
   const [item, setItem] = useState<any>(null);
-  const [images, setImages] = useState<any[]>([]);
-  const [comments, setComments] = useState<any[]>([]);
-  const [loading, setLoading] = useState(true);
-  const [lightboxIdx, setLightboxIdx] = useState<number | null>(null);
-
-  // Comment form
+  const [fotosGaleria, setFotosGaleria] = useState<string[]>([]);
+  const [resenas, setResenas] = useState<Resena[]>([]);
+  const [cargando, setCargando] = useState(true);
+  const [visor, setVisor] = useState<{ fotos: string[]; i: number } | null>(null);
+  const refPortada = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     if (!id) return;
-    const load = async () => {
-      setLoading(true);
-      const [srvRes, imgRes, comRes] = await Promise.all([
-        supabase.from("servicios_turisticos").select("*").eq("id", id).single(),
+    (async () => {
+      setCargando(true);
+      const [srv, img, com] = await Promise.all([
+        supabase.from("servicios_turisticos").select("*").eq("id", id).maybeSingle(),
         supabase.from("servicio_turistico_imagenes").select("*").eq("servicio_id", id).order("orden"),
         supabase.from("servicio_turistico_comentarios" as any).select("*").eq("servicio_id", id).order("created_at", { ascending: false }),
       ]);
-      setItem(srvRes.data);
-      setImages(imgRes.data || []);
-      setComments((comRes as any).data || []);
-      setLoading(false);
-    };
-    load();
+      setItem(srv.data);
+      setFotosGaleria((img.data || []).map((x: any) => x.foto_url));
+      setResenas(((com as any).data || []) as Resena[]);
+      setCargando(false);
+    })();
   }, [id]);
 
-
-  const communityImages = comments
-    .filter((c) => c.imagenes && c.imagenes.length > 0)
-    .flatMap((c) =>
-      (c.imagenes as string[]).map((url, i) => ({
-        foto_url: url,
-        id: `comment-${c.id}-${i}`,
-        autor: c.nombre_usuario,
-      }))
-    );
-
-  const allImages = [
-    ...(item?.foto_url ? [{ foto_url: item.foto_url, id: "hero" }] : []),
-    ...images,
-    ...communityImages,
-  ];
-
-  const avgRating = comments.length > 0
-    ? (comments.reduce((s: number, c: any) => s + c.calificacion, 0) / comments.length).toFixed(1)
-    : null;
-
-  if (loading) {
-    return (
-      <div className="min-h-screen bg-background flex items-center justify-center">
-        <div className="animate-pulse text-muted-foreground">Cargando...</div>
-      </div>
-    );
-  }
-
+  if (cargando) return <EstadoFicha texto="Cargando…" />;
   if (!item) {
-    return (
-      <div className="min-h-screen bg-background flex flex-col items-center justify-center gap-4">
-        <p className="text-muted-foreground">Servicio no encontrado</p>
-        <Link to="/" className="text-primary underline">Volver al inicio</Link>
-      </div>
-    );
+    return <EstadoFicha texto="No encontramos este servicio." enlace={<Link to="/buscar" className="text-primary font-semibold hover:underline">Ver todos los lugares</Link>} />;
   }
+
+  const fotos = [item.foto_url, ...fotosGaleria].filter(Boolean) as string[];
+  const fotosVisitantes = resenas.flatMap((r) => r.imagenes ?? []);
+  const promedio = promedioResenas(resenas);
+  const hayUbicacion = !!(item.mapa_iframe || item.direccion);
+
+  const indice = [
+    item.descripcion && { id: "sobre", titulo: "La experiencia" },
+    fotos.length > 1 && { id: "fotos", titulo: "Fotos" },
+    hayUbicacion && { id: "ubicacion", titulo: "Punto de encuentro" },
+    { id: "resenas", titulo: "Reseñas" },
+  ].filter(Boolean) as { id: string; titulo: string }[];
 
   return (
-    <div className="theme-cream min-h-screen bg-[#cdd0b8]">
-      {/* Hero */}
-      <div className="relative h-[50vh] md:h-[60vh] overflow-hidden">
-        <img
-          src={item.foto_url || "/placeholder.svg"}
-          alt={item.nombre}
-          className="w-full h-full object-cover"
-        />
-        <div
-          className="absolute inset-0"
-          style={{ background: "linear-gradient(to bottom, rgba(0,0,0,0.25) 0%, rgba(0,0,0,0.55) 60%, #cdd0b8 100%)" }}
-        />
-        <div className="absolute top-6 left-6 z-20">
-          <BackButton />
-        </div>
-        <div className="absolute bottom-0 left-0 right-0 p-6 md:p-10">
-          <div className="container-narrow">
-            <div className="flex flex-wrap gap-2 mb-3">
-              {item.tipo_servicio && (
-                <span className="text-xs px-3 py-1.5 rounded-full bg-white/95 text-primary font-medium shadow-sm">
-                  <Compass className="w-3 h-3 inline mr-1" />
-                  {tipoLabels[item.tipo_servicio] || item.tipo_servicio}
-                </span>
-              )}
-              {item.precio && (
-                <span className="text-xs px-3 py-1.5 rounded-full bg-white/95 text-foreground font-medium shadow-sm">
-                  <DollarSign className="w-3 h-3 inline mr-1" />
-                  {item.precio}
-                </span>
-              )}
-              {avgRating && (
-                <span className="text-xs px-3 py-1.5 rounded-full bg-white/95 text-accent font-medium shadow-sm">
-                  <Star className="w-3 h-3 inline mr-1 fill-current" />
-                  {avgRating} ({comments.length})
-                </span>
-              )}
-            </div>
-            <motion.h1
-              initial={{ opacity: 0, y: 20 }}
-              animate={{ opacity: 1, y: 0 }}
-              className="font-heading text-3xl md:text-5xl font-bold text-white drop-shadow-[0_2px_8px_rgba(0,0,0,0.6)]"
-            >
-              {item.nombre}
-            </motion.h1>
-            {item.direccion && (
-              <p className="text-white/90 mt-2 flex items-center gap-1 text-sm drop-shadow-[0_1px_4px_rgba(0,0,0,0.6)]">
-                <MapPin className="w-4 h-4" /> {item.direccion}
-              </p>
-            )}
-          </div>
-        </div>
-      </div>
+    <PaginaFicha>
+      <Portada
+        refPortada={refPortada}
+        foto={item.foto_url}
+        nombre={item.nombre}
+        etiqueta={TIPOS[item.tipo_servicio] ?? "Servicio turístico"}
+        promedio={promedio}
+        totalResenas={resenas.length}
+        totalFotos={fotos.length}
+        onVerFotos={() => setVisor({ fotos, i: 0 })}
+      />
+      <TarjetaEsencial
+        nombre={item.nombre}
+        whatsapp={item.whatsapp}
+        telefono={item.telefono}
+        web={item.sitio_web}
+        direccion={item.direccion}
+        datos={[
+          { icon: Wallet, titulo: "Precio", valor: item.precio },
+          { icon: Clock, titulo: "Horario", valor: item.horario },
+          { icon: MapPin, titulo: "Punto de encuentro", valor: item.direccion },
+        ]}
+      />
+      <Indice secciones={indice} />
 
-      <div className="container-narrow section-padding">
-        {/* Description */}
+      <Secciones>
         {item.descripcion && (
-          <motion.section initial={{ opacity: 0, y: 20 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true }} className="mb-12">
-            <h2 className="font-heading text-2xl font-semibold mb-4">Sobre este servicio</h2>
-            <p className="text-muted-foreground leading-relaxed whitespace-pre-line text-base">{item.descripcion}</p>
-          </motion.section>
+          <Seccion key="sobre" id="sobre" titulo="La experiencia">
+            <Descripcion texto={item.descripcion} />
+          </Seccion>
         )}
-
-        {/* Horario */}
-        {item.horario && (
-          <motion.section initial={{ opacity: 0, y: 20 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true }} className="mb-12">
-            <h2 className="font-heading text-2xl font-semibold mb-4">Horario</h2>
-            <p className="text-muted-foreground flex items-center gap-2">
-              <Clock className="w-4 h-4" /> {item.horario}
-            </p>
-          </motion.section>
+        {fotos.length > 1 && (
+          <Seccion key="fotos" id="fotos" titulo="Fotos">
+            <Mosaico fotos={fotos} onAbrir={(i) => setVisor({ fotos, i })} />
+          </Seccion>
         )}
-
-        {/* Contact */}
-        {(item.telefono || item.whatsapp || item.sitio_web) && (
-          <motion.section initial={{ opacity: 0, y: 20 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true }} className="mb-12">
-            <h2 className="font-heading text-2xl font-semibold mb-4">Contacto</h2>
-            <div className="flex flex-wrap gap-3">
-              {item.telefono && (
-                <a href={`tel:${item.telefono}`} className="flex items-center gap-2 bg-primary text-primary-foreground px-5 py-3 rounded-lg hover:opacity-90 transition-opacity text-sm font-medium">
-                  <Phone className="w-4 h-4" /> {item.telefono}
-                </a>
-              )}
-              {item.whatsapp && (
-                <a href={`https://wa.me/${encodeURIComponent(item.whatsapp)}`} target="_blank" rel="noopener noreferrer" className="flex items-center gap-2 bg-forest text-primary-foreground px-5 py-3 rounded-lg hover:opacity-90 transition-opacity text-sm font-medium">
-                  <MessageCircle className="w-4 h-4" /> WhatsApp
-                </a>
-              )}
-              {item.sitio_web && (
-                <a href={item.sitio_web} target="_blank" rel="noopener noreferrer" className="flex items-center gap-2 bg-secondary text-secondary-foreground px-5 py-3 rounded-lg hover:opacity-90 transition-opacity text-sm font-medium">
-                  <Globe className="w-4 h-4" /> Sitio Web
-                </a>
-              )}
-            </div>
-          </motion.section>
+        {hayUbicacion && (
+          <Seccion key="ubicacion" id="ubicacion" titulo="Punto de encuentro">
+            <Mapa iframe={item.mapa_iframe} direccion={item.direccion} />
+          </Seccion>
         )}
+        <Seccion key="resenas" id="bloque-resenas">
+          <Resenas
+            sinBorde
+            tipo="servicio"
+            idLugar={item.id}
+            nombreLugar={item.nombre}
+            resenas={resenas}
+            onAbrirImagen={(url) => setVisor({ fotos: fotosVisitantes, i: Math.max(0, fotosVisitantes.indexOf(url)) })}
+          />
+        </Seccion>
+      </Secciones>
 
-        {/* Gallery */}
-        {allImages.length > 1 && (
-          <motion.section initial={{ opacity: 0, y: 20 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true }} className="mb-12">
-            <h2 className="font-heading text-2xl font-semibold mb-4">
-              <Camera className="w-5 h-5 inline mr-2" />Galería
-            </h2>
-            <div className="grid grid-cols-2 md:grid-cols-3 gap-3">
-              {allImages.filter(img => !img.id.startsWith("comment-")).map((img, idx) => (
-                <button key={img.id} onClick={() => setLightboxIdx(allImages.indexOf(img))} className="aspect-[4/3] rounded-lg overflow-hidden group relative">
-                  <img src={img.foto_url} alt="" className="w-full h-full object-cover transition-transform duration-300 group-hover:scale-105" loading="lazy" />
-                  <div className="absolute inset-0 bg-background/0 group-hover:bg-background/20 transition-colors" />
-                </button>
-              ))}
-            </div>
-          </motion.section>
-        )}
-
-        {/* Map */}
-        {item.mapa_iframe && (
-          <motion.section initial={{ opacity: 0, y: 20 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true }} className="mb-12">
-            <h2 className="font-heading text-2xl font-semibold mb-4">
-              <MapPin className="w-5 h-5 inline mr-2" />Ubicación
-            </h2>
-            <div className="rounded-lg overflow-hidden border border-border h-[300px] md:h-[400px] [&>iframe]:w-full [&>iframe]:h-full [&>iframe]:border-0" dangerouslySetInnerHTML={{ __html: item.mapa_iframe }} />
-          </motion.section>
-        )}
-
-        {/* Community photo gallery */}
-        {communityImages.length > 0 && (
-          <motion.section initial={{ opacity: 0, y: 20 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true }} className="mb-12">
-            <h2 className="font-heading text-2xl font-semibold mb-2">
-              <Camera className="w-5 h-5 inline mr-2" />Fotos de la comunidad
-            </h2>
-            <p className="text-sm text-muted-foreground mb-4">Fotos compartidas por visitantes</p>
-            <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-3">
-              {communityImages.map((img) => {
-                const globalIdx = allImages.findIndex((a) => a.id === img.id);
-                return (
-                  <button key={img.id} onClick={() => setLightboxIdx(globalIdx)} className="aspect-square rounded-xl overflow-hidden group relative border border-border">
-                    <img src={img.foto_url} alt="" className="w-full h-full object-cover transition-transform duration-300 group-hover:scale-105" loading="lazy" />
-                    <div className="absolute inset-0 bg-gradient-to-t from-background/70 via-transparent to-transparent opacity-0 group-hover:opacity-100 transition-opacity flex items-end p-2">
-                      <span className="text-xs font-medium text-foreground truncate">📷 {img.autor}</span>
-                    </div>
-                  </button>
-                );
-              })}
-            </div>
-          </motion.section>
-        )}
-
-        {/* Comments */}
-        <Resenas
-          tipo="servicio"
-          idLugar={id!}
-          nombreLugar={item.nombre}
-          resenas={comments}
-          onAbrirImagen={(url) => setLightboxIdx(Math.max(0, allImages.findIndex((img: any) => img.foto_url === url)))}
-        />
-      </div>
-
-      {/* Lightbox */}
-      <AnimatePresence>
-        {lightboxIdx !== null && (
-          <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} className="fixed inset-0 z-50 bg-background/95 flex items-center justify-center" onClick={() => setLightboxIdx(null)}>
-            <button onClick={() => setLightboxIdx(null)} className="absolute top-4 right-4 p-2 bg-card rounded-full z-10"><X className="w-5 h-5" /></button>
-            {lightboxIdx > 0 && (
-              <button onClick={(e) => { e.stopPropagation(); setLightboxIdx(lightboxIdx - 1); }} className="absolute left-4 p-2 bg-card rounded-full z-10"><ChevronLeft className="w-5 h-5" /></button>
-            )}
-            {lightboxIdx < allImages.length - 1 && (
-              <button onClick={(e) => { e.stopPropagation(); setLightboxIdx(lightboxIdx + 1); }} className="absolute right-4 p-2 bg-card rounded-full z-10"><ChevronRight className="w-5 h-5" /></button>
-            )}
-            <img src={allImages[lightboxIdx].foto_url} alt="" className="max-w-[90vw] max-h-[85vh] object-contain rounded-lg" onClick={(e) => e.stopPropagation()} />
-          </motion.div>
-        )}
-      </AnimatePresence>
-    </div>
+      <BarraContacto nombre={item.nombre} whatsapp={item.whatsapp} telefono={item.telefono} refPortada={refPortada} />
+      <Visor fotos={visor?.fotos ?? []} indice={visor?.i ?? null} onCerrar={() => setVisor(null)} onCambiar={(i) => setVisor((v) => v && { ...v, i })} />
+    </PaginaFicha>
   );
 }

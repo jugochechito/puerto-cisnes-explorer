@@ -133,3 +133,8 @@
   display: none;
 }
 .scrollbar-hide { scrollbar-width: none; }
+
+/* Desplazamiento suave al saltar entre secciones (salvo que el sistema pida menos movimiento). */
+@media (prefers-reduced-motion: no-preference) {
+  html { scroll-behavior: smooth; }
+}

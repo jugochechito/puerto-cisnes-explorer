@@ -1,104 +1,59 @@
-import { useState, useEffect } from "react";
-import { useParams, useNavigate } from "react-router-dom";
+import { useEffect, useRef, useState } from "react";
+import { Link, useParams } from "react-router-dom";
+import { Phone } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
-import { motion } from "framer-motion";
-import { Phone, MessageCircle, MapPin, Globe } from "lucide-react";
-import BackButton from "@/components/BackButton";
+import { BarraContacto, Descripcion, EstadoFicha, Indice, Mapa, PaginaFicha, Portada, Seccion, Secciones, TarjetaEsencial } from "@/components/ficha/Ficha";
 
 export default function TransporteDetalle() {
   const { id } = useParams();
-  const navigate = useNavigate();
   const [item, setItem] = useState<any>(null);
-  const [loading, setLoading] = useState(true);
+  const [cargando, setCargando] = useState(true);
+  const refPortada = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     if (!id) return;
-    supabase.from("transporte").select("*").eq("id", id).single()
-      .then(({ data }) => { setItem(data); setLoading(false); });
+    supabase.from("transporte").select("*").eq("id", id).maybeSingle().then(({ data }) => {
+      setItem(data);
+      setCargando(false);
+    });
   }, [id]);
 
-  if (loading) return <div className="min-h-screen bg-background flex items-center justify-center text-muted-foreground">Cargando...</div>;
-  if (!item) return <div className="min-h-screen bg-background flex items-center justify-center text-muted-foreground">No encontrado</div>;
+  if (cargando) return <EstadoFicha texto="Cargando…" />;
+  if (!item) {
+    return <EstadoFicha texto="No encontramos este transporte." enlace={<Link to="/buscar?cat=transporte" className="text-primary font-semibold hover:underline">Ver transportes</Link>} />;
+  }
+
+  const indice = [
+    item.descripcion && { id: "sobre", titulo: "Sobre el servicio" },
+    item.mapa_iframe && { id: "ubicacion", titulo: "Ubicación" },
+  ].filter(Boolean) as { id: string; titulo: string }[];
 
   return (
-    <div className="theme-cream min-h-screen bg-[#cdd0b8]">
-      {/* Hero */}
-      <div className="relative h-[45vh] md:h-[55vh] overflow-hidden">
-        {item.foto_url ? (
-          <img src={item.foto_url} alt={item.nombre} className="w-full h-full object-cover" />
-        ) : (
-          <div className="w-full h-full bg-muted/20 flex items-center justify-center text-muted-foreground/20 text-[8rem] font-heading">🚌</div>
-        )}
-        <div
-          className="absolute inset-0"
-          style={{ background: "linear-gradient(to bottom, rgba(0,0,0,0.25) 0%, rgba(0,0,0,0.55) 60%, #cdd0b8 100%)" }}
-        />
+    <PaginaFicha>
+      <Portada refPortada={refPortada} foto={item.foto_url} nombre={item.nombre} etiqueta="Transporte" />
+      <TarjetaEsencial
+        nombre={item.nombre}
+        whatsapp={item.whatsapp}
+        telefono={item.telefono}
+        web={item.sitio_web}
+        datos={[{ icon: Phone, titulo: "Teléfono", valor: item.telefono }]}
+      />
+      <Indice secciones={indice} />
 
-        <div className="absolute top-6 left-6 z-20">
-          <BackButton />
-        </div>
-
-        <div className="absolute bottom-0 left-0 right-0 z-10 p-6 md:p-10 max-w-5xl mx-auto">
-          <motion.h1 initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} className="font-heading text-4xl md:text-6xl font-bold text-white drop-shadow-[0_2px_8px_rgba(0,0,0,0.6)]">
-            {item.nombre}
-          </motion.h1>
-        </div>
-      </div>
-
-      <div className="max-w-5xl mx-auto px-6 pb-20">
-        {/* Info bar */}
-        <motion.div initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.15 }} className="flex flex-wrap gap-4 py-6 border-b border-border">
-          {item.telefono && (
-            <a href={`tel:${item.telefono}`} className="flex items-center gap-2 text-sm text-muted-foreground hover:text-foreground transition-colors">
-              <Phone className="w-4 h-4 text-accent" /> {item.telefono}
-            </a>
-          )}
-          {item.whatsapp && (
-            <a href={`https://wa.me/${item.whatsapp}`} target="_blank" rel="noopener noreferrer" className="flex items-center gap-2 text-sm text-muted-foreground hover:text-foreground transition-colors">
-              <MessageCircle className="w-4 h-4 text-accent" /> WhatsApp
-            </a>
-          )}
-          {item.sitio_web && (
-            <a href={item.sitio_web} target="_blank" rel="noopener noreferrer" className="flex items-center gap-2 text-sm text-muted-foreground hover:text-foreground transition-colors">
-              <Globe className="w-4 h-4 text-accent" /> Sitio web
-            </a>
-          )}
-        </motion.div>
-
-        {/* Description */}
+      <Secciones>
         {item.descripcion && (
-          <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: 0.2 }} className="py-8">
-            <h2 className="font-heading text-xl font-semibold text-foreground mb-3">Sobre nosotros</h2>
-            <p className="text-muted-foreground leading-relaxed">{item.descripcion}</p>
-          </motion.div>
+          <Seccion key="sobre" id="sobre" titulo="Sobre el servicio">
+            <Descripcion texto={item.descripcion} />
+          </Seccion>
         )}
-
-        {/* Contact CTA */}
-        <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: 0.25 }} className="flex flex-wrap gap-3 pb-8">
-          {item.whatsapp && (
-            <a href={`https://wa.me/${item.whatsapp}?text=Hola, me gustaría consultar sobre sus servicios de transporte`} target="_blank" rel="noopener noreferrer"
-              className="inline-flex items-center gap-2 bg-accent text-accent-foreground px-6 py-3 rounded-full text-sm font-semibold hover:opacity-90 transition-opacity">
-              <MessageCircle className="w-4 h-4" /> Consultar por WhatsApp
-            </a>
-          )}
-          {item.telefono && (
-            <a href={`tel:${item.telefono}`} className="inline-flex items-center gap-2 border border-border text-foreground px-6 py-3 rounded-full text-sm font-medium hover:bg-muted/50 transition-colors">
-              <Phone className="w-4 h-4" /> Llamar
-            </a>
-          )}
-        </motion.div>
-
-        {/* Map */}
         {item.mapa_iframe && (
-          <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: 0.3 }} className="py-8 border-t border-border">
-            <h2 className="font-heading text-2xl font-bold text-foreground mb-6">
-              <MapPin className="w-5 h-5 inline mr-2" />Ubicación
-            </h2>
-            <div className="rounded-lg overflow-hidden border border-border h-[300px] md:h-[400px] [&>iframe]:w-full [&>iframe]:h-full [&>iframe]:border-0"
-              dangerouslySetInnerHTML={{ __html: item.mapa_iframe }} />
-          </motion.div>
+          <Seccion key="ubicacion" id="ubicacion" titulo="Ubicación">
+            <Mapa iframe={item.mapa_iframe} />
+          </Seccion>
         )}
-      </div>
-    </div>
+      </Secciones>
+
+      <BarraContacto nombre={item.nombre} whatsapp={item.whatsapp} telefono={item.telefono} refPortada={refPortada} />
+    </PaginaFicha>
   );
 }

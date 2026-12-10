@@ -33,6 +33,8 @@ interface Props {
   nombreLugar: string;
   resenas: Resena[];
   onAbrirImagen?: (url: string) => void;
+  /** Sin borde ni márgenes propios, para ir dentro de una sección que ya los pone. */
+  sinBorde?: boolean;
 }
 
 /**
@@ -40,7 +42,7 @@ interface Props {
  * moderado por el administrador) y lista. Va en la ficha con id="resenas"
  * para que el botón "Escribir reseña" de arriba pueda saltar hasta aquí.
  */
-export default function Resenas({ tipo, idLugar, nombreLugar, resenas, onAbrirImagen }: Props) {
+export default function Resenas({ tipo, idLugar, nombreLugar, resenas, onAbrirImagen, sinBorde }: Props) {
   const [calificacion, setCalificacion] = useState(0);
   const [hover, setHover] = useState(0);
   const [nombre, setNombre] = useState("");
@@ -78,8 +80,8 @@ export default function Resenas({ tipo, idLugar, nombreLugar, resenas, onAbrirIm
   };
 
   return (
-    <section id="resenas" className="scroll-mt-24 py-8 border-t border-border" aria-labelledby="titulo-resenas">
-      <h2 id="titulo-resenas" className="font-heading text-2xl md:text-3xl font-bold mb-6">Reseñas</h2>
+    <section id="resenas" className={sinBorde ? "scroll-mt-32" : "scroll-mt-24 py-8 border-t border-border"} aria-labelledby="titulo-resenas">
+      <h2 id="titulo-resenas" className={`font-heading font-bold mb-6 ${sinBorde ? "text-3xl md:text-4xl" : "text-2xl md:text-3xl"}`}>Reseñas</h2>
 
       <div className="grid md:grid-cols-[minmax(0,1fr)_minmax(0,1.4fr)] gap-6 md:gap-10 mb-8">
         {/* Resumen */}
