@@ -76,6 +76,8 @@ export default function ServicioTuristicoDetalle() {
         whatsapp={item.whatsapp}
         telefono={item.telefono}
         web={item.sitio_web}
+        instagram={item.instagram}
+        facebook={item.facebook}
         direccion={item.direccion}
         datos={[
           { icon: Wallet, titulo: "Precio", valor: item.precio },

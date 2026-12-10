@@ -156,9 +156,11 @@ export type Database = {
           created_at: string
           descripcion: string | null
           direccion: string | null
+          facebook: string | null
           foto_url: string | null
           horario: string | null
           id: string
+          instagram: string | null
           mapa_iframe: string | null
           nombre: string
           slogan: string | null
@@ -172,9 +174,11 @@ export type Database = {
           created_at?: string
           descripcion?: string | null
           direccion?: string | null
+          facebook?: string | null
           foto_url?: string | null
           horario?: string | null
           id?: string
+          instagram?: string | null
           mapa_iframe?: string | null
           nombre: string
           slogan?: string | null
@@ -188,9 +192,11 @@ export type Database = {
           created_at?: string
           descripcion?: string | null
           direccion?: string | null
+          facebook?: string | null
           foto_url?: string | null
           horario?: string | null
           id?: string
+          instagram?: string | null
           mapa_iframe?: string | null
           nombre?: string
           slogan?: string | null
@@ -679,9 +685,11 @@ export type Database = {
           created_at: string
           descripcion: string | null
           direccion: string | null
+          facebook: string | null
           foto_url: string | null
           horario: string | null
           id: string
+          instagram: string | null
           latitud: number | null
           longitud: number | null
           mapa_iframe: string | null
@@ -697,9 +705,11 @@ export type Database = {
           created_at?: string
           descripcion?: string | null
           direccion?: string | null
+          facebook?: string | null
           foto_url?: string | null
           horario?: string | null
           id?: string
+          instagram?: string | null
           latitud?: number | null
           longitud?: number | null
           mapa_iframe?: string | null
@@ -715,9 +725,11 @@ export type Database = {
           created_at?: string
           descripcion?: string | null
           direccion?: string | null
+          facebook?: string | null
           foto_url?: string | null
           horario?: string | null
           id?: string
+          instagram?: string | null
           latitud?: number | null
           longitud?: number | null
           mapa_iframe?: string | null
@@ -756,8 +768,10 @@ export type Database = {
         Row: {
           created_at: string
           descripcion: string | null
+          facebook: string | null
           foto_url: string | null
           id: string
+          instagram: string | null
           mapa_iframe: string | null
           nombre: string
           sitio_web: string | null
@@ -768,8 +782,10 @@ export type Database = {
         Insert: {
           created_at?: string
           descripcion?: string | null
+          facebook?: string | null
           foto_url?: string | null
           id?: string
+          instagram?: string | null
           mapa_iframe?: string | null
           nombre: string
           sitio_web?: string | null
@@ -780,8 +796,10 @@ export type Database = {
         Update: {
           created_at?: string
           descripcion?: string | null
+          facebook?: string | null
           foto_url?: string | null
           id?: string
+          instagram?: string | null
           mapa_iframe?: string | null
           nombre?: string
           sitio_web?: string | null

@@ -105,6 +105,8 @@ const desdeComercio = (c: any) => ({
   descripcion: c.descripcion ?? "",
   whatsapp: c.whatsapp ?? "",
   telefono: c.telefono ?? "",
+  instagram: c.instagram ?? "",
+  facebook: c.facebook ?? "",
   direccion: c.direccion ?? "",
   horario: c.horario ?? "",
   mapa_iframe: c.mapa_iframe ?? "",
@@ -154,6 +156,8 @@ function Editor({ comercio }: { comercio: any }) {
       descripcion: vacioANull(form.descripcion),
       whatsapp: vacioANull(form.whatsapp),
       telefono: vacioANull(form.telefono),
+      instagram: vacioANull(form.instagram),
+      facebook: vacioANull(form.facebook),
       direccion: vacioANull(form.direccion),
       horario: vacioANull(form.horario),
       mapa_iframe: vacioANull(form.mapa_iframe),
@@ -252,6 +256,10 @@ function Editor({ comercio }: { comercio: any }) {
           <Texto id="telefono" etiqueta="Teléfono" opcional tipo="tel" valor={form.telefono} onCambio={set("telefono")} placeholder="+56 9 1234 5678" />
         </div>
         <Texto id="direccion" etiqueta="Dirección" valor={form.direccion} onCambio={set("direccion")} placeholder="Ej: Av. Costanera 123" />
+        <div className="grid sm:grid-cols-2 gap-4">
+          <Texto id="instagram" etiqueta="Instagram" opcional valor={form.instagram} onCambio={set("instagram")} placeholder="@tunegocio" />
+          <Texto id="facebook" etiqueta="Facebook" opcional valor={form.facebook} onCambio={set("facebook")} placeholder="tunegocio" />
+        </div>
         <CampoMapa valor={form.mapa_iframe} onCambio={set("mapa_iframe")} />
       </Seccion>
 

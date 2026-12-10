@@ -1,6 +1,6 @@
 import { Children, cloneElement, isValidElement, useEffect, useRef, useState, type ReactNode } from "react";
 import { AnimatePresence, MotionConfig, motion } from "framer-motion";
-import { Camera, ChevronLeft, ChevronRight, Globe, MapPin, MessageCircle, Navigation, Phone, X, type LucideIcon } from "lucide-react";
+import { Camera, ChevronLeft, ChevronRight, Facebook, Globe, Instagram, MapPin, MessageCircle, Navigation, Phone, X, type LucideIcon } from "lucide-react";
 import Encabezado from "@/components/turismo/Encabezado";
 import PieDePagina from "@/components/turismo/PieDePagina";
 import { ResumenCalificacion } from "@/components/turismo/Estrellas";
@@ -27,6 +27,14 @@ export function enlaceComoLlegar(direccion?: string | null) {
   return direccion
     ? `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(`${direccion}, Puerto Cisnes, Chile`)}`
     : null;
+}
+
+/** Acepta un @usuario, un usuario suelto o una URL completa, y devuelve siempre un link usable. */
+export function enlaceRedSocial(red: "instagram" | "facebook", valor: string) {
+  const v = valor.trim().replace(/^@/, "");
+  if (/^https?:\/\//i.test(v)) return v;
+  const base = red === "instagram" ? "https://instagram.com/" : "https://facebook.com/";
+  return `${base}${v}`;
 }
 
 /** Contenedor de la página: encabezado, contenido y pie. Respeta "reducir movimiento" del sistema. */
@@ -125,11 +133,13 @@ function MontanasDecorativas() {
 export type Dato = { icon: LucideIcon; titulo: string; valor: ReactNode };
 
 /** Tarjeta blanca que se monta sobre el borde de la portada: datos clave y botones de contacto. */
-export function TarjetaEsencial({ datos, whatsapp, telefono, web, direccion, nombre }: {
+export function TarjetaEsencial({ datos, whatsapp, telefono, web, instagram, facebook, direccion, nombre }: {
   datos: Dato[];
   whatsapp?: string | null;
   telefono?: string | null;
   web?: string | null;
+  instagram?: string | null;
+  facebook?: string | null;
   direccion?: string | null;
   nombre: string;
 }) {
@@ -181,6 +191,16 @@ export function TarjetaEsencial({ datos, whatsapp, telefono, web, direccion, nom
           {web && (
             <a href={web.startsWith("http") ? web : `https://${web}`} target="_blank" rel="noopener noreferrer" className="flex-1 inline-flex items-center justify-center gap-2 rounded-full ring-1 ring-black/10 font-semibold px-5 py-3 hover:ring-primary hover:-translate-y-0.5 transition">
               <Globe className="w-4 h-4" aria-hidden="true" /> Sitio web
+            </a>
+          )}
+          {instagram && (
+            <a href={enlaceRedSocial("instagram", instagram)} target="_blank" rel="noopener noreferrer" className="flex-1 inline-flex items-center justify-center gap-2 rounded-full ring-1 ring-black/10 font-semibold px-5 py-3 hover:ring-primary hover:-translate-y-0.5 transition">
+              <Instagram className="w-4 h-4" aria-hidden="true" /> Instagram
+            </a>
+          )}
+          {facebook && (
+            <a href={enlaceRedSocial("facebook", facebook)} target="_blank" rel="noopener noreferrer" className="flex-1 inline-flex items-center justify-center gap-2 rounded-full ring-1 ring-black/10 font-semibold px-5 py-3 hover:ring-primary hover:-translate-y-0.5 transition">
+              <Facebook className="w-4 h-4" aria-hidden="true" /> Facebook
             </a>
           )}
         </div>
