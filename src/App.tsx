@@ -26,6 +26,7 @@ import Membresia from "./pages/Membresia";
 import MembresiaResultado from "./pages/MembresiaResultado";
 import NotFound from "./pages/NotFound";
 import Unsubscribe from "./pages/Unsubscribe";
+import { Privacidad, Terminos } from "./pages/Legal";
 
 const queryClient = new QueryClient();
 
@@ -53,6 +54,8 @@ function Layout() {
       <Route path="/mi-servicio-turistico" element={<MiServicioTuristico />} />
       <Route path="/admin" element={<Admin />} />
       <Route path="/unsubscribe" element={<Unsubscribe />} />
+      <Route path="/privacidad" element={<Privacidad />} />
+      <Route path="/terminos" element={<Terminos />} />
       <Route path="*" element={<NotFound />} />
     </Routes>
   );

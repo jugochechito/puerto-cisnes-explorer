@@ -10,6 +10,8 @@ export default function PieDePagina() {
           <Link to="/galeria" className="hover:text-foreground">Galería de fotos</Link>
           <Link to="/para-negocios" className="hover:text-foreground">Para negocios</Link>
           <Link to="/login" className="hover:text-foreground">Iniciar sesión</Link>
+          <Link to="/privacidad" className="hover:text-foreground">Privacidad</Link>
+          <Link to="/terminos" className="hover:text-foreground">Términos</Link>
         </nav>
       </div>
     </footer>
