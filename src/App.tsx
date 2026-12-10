@@ -1,5 +1,5 @@
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import { BrowserRouter, Route, Routes } from "react-router-dom";
+import { BrowserRouter, Navigate, Route, Routes, useParams } from "react-router-dom";
 import { Toaster as Sonner } from "@/components/ui/sonner";
 import { Toaster } from "@/components/ui/toaster";
 import { TooltipProvider } from "@/components/ui/tooltip";
@@ -17,7 +17,6 @@ import MiTransporte from "./pages/MiTransporte";
 import MiServicioTuristico from "./pages/MiServicioTuristico";
 
 import GaleriaCategoria from "./pages/GaleriaCategoria";
-import ComerciosList from "./pages/ComerciosList";
 import ComercioDetalle from "./pages/ComercioDetalle";
 import ExperienciaDetalle from "./pages/ExperienciaDetalle";
 import ServicioTuristicoDetalle from "./pages/ServicioTuristicoDetalle";
@@ -27,6 +26,12 @@ import MembresiaResultado from "./pages/MembresiaResultado";
 import NotFound from "./pages/NotFound";
 import Unsubscribe from "./pages/Unsubscribe";
 import { Privacidad, Terminos } from "./pages/Legal";
+
+/** Enlaces antiguos (/comercios/restaurantes) llevan al buscador nuevo con esa categoría. */
+function RedirigirCategoria() {
+  const { categoria } = useParams();
+  return <Navigate to={categoria ? `/buscar?cat=${encodeURIComponent(categoria)}` : "/buscar"} replace />;
+}
 
 const queryClient = new QueryClient();
 
@@ -38,7 +43,7 @@ function Layout() {
       <Route path="/para-negocios" element={<ParaNegocios />} />
       <Route path="/galeria" element={<Galeria />} />
       <Route path="/galeria/:id" element={<GaleriaCategoria />} />
-      <Route path="/comercios/:categoria" element={<ComerciosList />} />
+      <Route path="/comercios/:categoria" element={<RedirigirCategoria />} />
       <Route path="/comercio/:id" element={<ComercioDetalle />} />
       <Route path="/experiencia/:id" element={<ExperienciaDetalle />} />
       <Route path="/servicio-turistico/:id" element={<ServicioTuristicoDetalle />} />

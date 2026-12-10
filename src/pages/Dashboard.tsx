@@ -1,7 +1,7 @@
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { useQuery } from "@tanstack/react-query";
-import { Bus, Check, CheckCircle2, ChevronRight, Compass, ExternalLink, ImageIcon, PencilLine, Store } from "lucide-react";
+import { Bus, Check, CheckCircle2, ChevronRight, Circle, Compass, ExternalLink, ImageIcon, PencilLine, Share2, Store } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { Cargando, PanelLayout, Seccion, useSesion } from "@/components/panel/Panel";
 import { fechaLarga, useMembresiaActiva } from "@/hooks/useMembresia";
@@ -147,11 +147,28 @@ function ElegirTipo() {
 /** La ficha del negocio: resumen, qué le falta y accesos para editar y ver. */
 function MiFicha({ tipo, datos }: { tipo: keyof typeof TIPOS; datos: any }) {
   const info = TIPOS[tipo];
-  const pendientes = [
-    !datos.foto_url && "Sube una foto de portada",
-    !datos.descripcion && "Escribe una descripción",
-    !(datos.whatsapp || datos.telefono) && "Agrega un WhatsApp o teléfono",
-  ].filter(Boolean) as string[];
+  // Lo que hace que una ficha atraiga turistas. Solo se cuenta lo que ese tipo de ficha tiene.
+  const pasos = [
+    { hecho: !!datos.foto_url, texto: "Foto de portada" },
+    { hecho: !!datos.descripcion, texto: "Descripción" },
+    { hecho: !!(datos.whatsapp || datos.telefono), texto: "WhatsApp o teléfono" },
+    "direccion" in datos && { hecho: !!datos.direccion, texto: "Dirección" },
+    "horario" in datos && { hecho: !!datos.horario, texto: "Horario" },
+  ].filter(Boolean) as { hecho: boolean; texto: string }[];
+  const listos = pasos.filter((p) => p.hecho).length;
+  const completa = listos === pasos.length;
+  const [copiado, setCopiado] = useState(false);
+  const enlace = `${window.location.origin}${info.publica}${datos.id}`;
+
+  const compartir = async () => {
+    if (navigator.share) {
+      try { await navigator.share({ title: datos.nombre, url: enlace }); } catch { /* cancelado */ }
+      return;
+    }
+    await navigator.clipboard.writeText(enlace);
+    setCopiado(true);
+    setTimeout(() => setCopiado(false), 2500);
+  };
 
   return (
     <Seccion>
@@ -172,14 +189,28 @@ function MiFicha({ tipo, datos }: { tipo: keyof typeof TIPOS; datos: any }) {
         </div>
       </div>
 
-      {pendientes.length > 0 && (
-        <div className="rounded-xl bg-accent/10 p-4">
-          <p className="text-sm font-semibold mb-1.5">Para que más turistas te elijan:</p>
-          <ul className="text-sm space-y-1">
-            {pendientes.map((p) => <li key={p}>• {p}</li>)}
-          </ul>
+      <div className={`rounded-xl p-4 ${completa ? "bg-primary/10" : "bg-accent/10"}`}>
+        <div className="flex items-center justify-between gap-3 mb-2">
+          <p className="text-sm font-semibold">{completa ? "¡Tu ficha está completa!" : "Completa tu ficha para que más turistas te elijan"}</p>
+          <span className="text-sm font-semibold tabular-nums shrink-0">{listos} de {pasos.length}</span>
         </div>
-      )}
+        <div className="h-2 rounded-full bg-black/10 overflow-hidden" role="progressbar" aria-valuemin={0} aria-valuemax={pasos.length} aria-valuenow={listos} aria-label="Avance de tu ficha">
+          <div className="h-full rounded-full bg-primary transition-all duration-700" style={{ width: `${(listos / pasos.length) * 100}%` }} />
+        </div>
+        {!completa && (
+          <ul className="mt-3 grid sm:grid-cols-2 gap-x-4 gap-y-1.5 text-sm">
+            {pasos.map((p) => (
+              <li key={p.texto} className={`flex items-center gap-2 ${p.hecho ? "text-muted-foreground line-through" : "font-medium"}`}>
+                {p.hecho
+                  ? <CheckCircle2 className="w-4 h-4 text-primary shrink-0" aria-hidden="true" />
+                  : <Circle className="w-4 h-4 text-accent shrink-0" aria-hidden="true" />}
+                {p.texto}
+                <span className="sr-only">{p.hecho ? "(listo)" : "(falta)"}</span>
+              </li>
+            ))}
+          </ul>
+        )}
+      </div>
 
       <div className="flex flex-col sm:flex-row gap-2.5">
         <Link to={info.editar} className="inline-flex items-center justify-center gap-2 rounded-full bg-primary text-primary-foreground font-semibold px-6 py-3 hover:opacity-90">
@@ -192,6 +223,13 @@ function MiFicha({ tipo, datos }: { tipo: keyof typeof TIPOS; datos: any }) {
         >
           <ExternalLink className="w-4 h-4" aria-hidden="true" /> Ver mi página
         </Link>
+        <button
+          onClick={compartir}
+          className="inline-flex items-center justify-center gap-2 rounded-full ring-1 ring-black/10 bg-card font-semibold px-6 py-3 hover:ring-primary"
+        >
+          {copiado ? <Check className="w-4 h-4 text-primary" aria-hidden="true" /> : <Share2 className="w-4 h-4" aria-hidden="true" />}
+          {copiado ? "Enlace copiado" : "Compartir"}
+        </button>
       </div>
     </Seccion>
   );

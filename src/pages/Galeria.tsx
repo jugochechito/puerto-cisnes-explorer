@@ -1,9 +1,12 @@
-import { useState, useEffect } from "react";
+import { useState, useEffect, useMemo } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { motion } from "framer-motion";
 import { Camera, Upload, X } from "lucide-react";
 import { toast } from "sonner";
-import SectionHero from "@/components/SectionHero";
+import Encabezado from "@/components/turismo/Encabezado";
+import PieDePagina from "@/components/turismo/PieDePagina";
+import { Visor } from "@/components/ficha/Ficha";
+import { claseCampo } from "@/components/panel/Panel";
 
 export default function Galeria() {
   const [fotos, setFotos] = useState<any[]>([]);
@@ -15,7 +18,7 @@ export default function Galeria() {
   const [descripcion, setDescripcion] = useState("");
   const [categoriaId, setCategoriaId] = useState<string>("");
   const [file, setFile] = useState<File | null>(null);
-  const [selectedImg, setSelectedImg] = useState<string | null>(null);
+  const [selectedImg, setSelectedImg] = useState<number | null>(null);
 
   const fetchData = async () => {
     const [fotosRes, catsRes] = await Promise.all([
@@ -61,84 +64,135 @@ export default function Galeria() {
     setUploading(false);
   };
 
+  const urls = fotos.map((f) => f.foto_url as string);
+  const vistaPrevia = useMemo(() => (file ? URL.createObjectURL(file) : null), [file]);
+  useEffect(() => () => { if (vistaPrevia) URL.revokeObjectURL(vistaPrevia); }, [vistaPrevia]);
+
   return (
-    <div className="theme-cream min-h-screen bg-[#cdd0b8]">
-      <SectionHero
-        title="Galería Comunitaria"
-        subtitle="Fotos compartidas por nuestros visitantes y locales"
-        imageUrl="https://images.unsplash.com/photo-1500964757637-c85e8a162699?auto=format&fit=crop&w=1920&q=70"
-      />
-      <div className="container-narrow pb-20 pt-8 px-4 md:px-8 lg:px-16">
-        <div className="flex items-center justify-between mb-8">
-          <p className="text-muted-foreground">Descubre la belleza de Puerto Cisnes a través de los ojos de la comunidad</p>
-          <button onClick={() => setShowUpload(true)} className="flex items-center gap-2 bg-primary text-primary-foreground px-4 py-2 rounded-lg text-sm font-medium hover:opacity-90 transition-opacity shadow-md">
-            <Upload className="w-4 h-4" /> Subir Foto
-          </button>
-        </div>
+    <div className="theme-turismo min-h-screen flex flex-col">
+      <Encabezado />
 
+      <main className="flex-1">
+        {/* Cabecera breve con el llamado a compartir */}
+        <section className="bg-[#E7EFE8]">
+          <div className="max-w-6xl mx-auto px-4 py-10 md:py-14 flex flex-col md:flex-row md:items-end justify-between gap-6">
+            <div>
+              <p className="text-sm font-semibold text-primary mb-2">Galería de la comunidad</p>
+              <h1 className="font-heading text-3xl md:text-5xl font-bold">Puerto Cisnes en fotos</h1>
+              <p className="text-muted-foreground mt-3 max-w-xl">
+                Imágenes compartidas por visitantes y vecinos. ¿Tienes una buena foto del pueblo? Compártela.
+              </p>
+            </div>
+            <button
+              onClick={() => setShowUpload(true)}
+              className="shrink-0 inline-flex items-center justify-center gap-2 rounded-full bg-primary text-primary-foreground font-semibold px-6 py-3 shadow-sm hover:opacity-90"
+            >
+              <Upload className="w-4 h-4" aria-hidden="true" /> Compartir una foto
+            </button>
+          </div>
+        </section>
 
-        {/* Upload modal */}
-        {showUpload && (
-          <div className="fixed inset-0 z-50 bg-foreground/50 flex items-center justify-center p-4" onClick={() => setShowUpload(false)}>
-            <div className="bg-card rounded-lg p-6 w-full max-w-md shadow-2xl border border-border" onClick={(e) => e.stopPropagation()}>
-              <div className="flex items-center justify-between mb-4">
-                <h3 className="font-heading text-xl font-semibold">Subir tu foto</h3>
-                <button onClick={() => setShowUpload(false)}><X className="w-5 h-5 text-muted-foreground" /></button>
-              </div>
-              <div className="space-y-3">
-                <input type="text" placeholder="Tu nombre (opcional)" value={nombre} maxLength={100}
-                  onChange={(e) => setNombre(e.target.value)}
-                  className="w-full px-3 py-2 rounded-md border border-input bg-background text-sm" />
-                <select value={categoriaId} onChange={(e) => setCategoriaId(e.target.value)}
-                  className="w-full px-3 py-2 rounded-md border border-input bg-background text-sm">
-                  <option value="">Selecciona una categoría...</option>
-                  {categorias.map((c) => (
-                    <option key={c.id} value={c.id}>{c.nombre}</option>
-                  ))}
+        <section className="max-w-6xl mx-auto px-4 py-8 md:py-12">
+          {loading ? (
+            <div className="columns-2 md:columns-3 lg:columns-4 gap-3 space-y-3">
+              {Array.from({ length: 8 }).map((_, i) => (
+                <div key={i} className={`rounded-2xl bg-muted animate-pulse ${i % 3 === 0 ? "h-64" : "h-44"}`} />
+              ))}
+            </div>
+          ) : fotos.length === 0 ? (
+            <div className="text-center py-20">
+              <Camera className="w-12 h-12 mx-auto mb-4 text-primary/40" aria-hidden="true" />
+              <p className="text-lg font-semibold mb-1">Todavía no hay fotos</p>
+              <p className="text-muted-foreground">Sé el primero en compartir cómo se ve Puerto Cisnes.</p>
+            </div>
+          ) : (
+            <div className="columns-2 md:columns-3 lg:columns-4 gap-3 space-y-3">
+              {fotos.map((f, i) => (
+                <motion.button
+                  key={f.id}
+                  initial={{ opacity: 0, y: 12 }}
+                  whileInView={{ opacity: 1, y: 0 }}
+                  viewport={{ once: true }}
+                  transition={{ duration: 0.4 }}
+                  onClick={() => setSelectedImg(i)}
+                  className="group relative block w-full break-inside-avoid overflow-hidden rounded-2xl bg-muted text-left"
+                  aria-label={f.descripcion || "Ver foto"}
+                >
+                  <img src={f.foto_url} alt={f.descripcion || "Foto de Puerto Cisnes"} loading="lazy" className="w-full transition-transform duration-700 group-hover:scale-105" />
+                  {f.nombre_usuario && (
+                    <span className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/60 to-transparent px-3 pt-6 pb-2 text-xs text-white">
+                      📷 {f.nombre_usuario}
+                    </span>
+                  )}
+                </motion.button>
+              ))}
+            </div>
+          )}
+        </section>
+      </main>
+
+      {/* Formulario para compartir una foto */}
+      {showUpload && (
+        <div className="fixed inset-0 z-50 bg-black/50 flex items-end sm:items-center justify-center sm:p-4" onClick={() => setShowUpload(false)}>
+          <div
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="titulo-subir"
+            className="bg-background w-full sm:max-w-md rounded-t-3xl sm:rounded-3xl p-6 shadow-2xl max-h-[92vh] overflow-y-auto"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <div className="flex items-center justify-between mb-5">
+              <h2 id="titulo-subir" className="font-heading text-2xl font-bold">Comparte tu foto</h2>
+              <button onClick={() => setShowUpload(false)} className="w-9 h-9 rounded-full hover:bg-muted flex items-center justify-center" aria-label="Cerrar">
+                <X className="w-5 h-5" aria-hidden="true" />
+              </button>
+            </div>
+            <div className="space-y-4">
+              <label className="flex flex-col items-center justify-center gap-2 rounded-2xl border-2 border-dashed border-primary/30 bg-primary/5 hover:bg-primary/10 cursor-pointer p-6 text-center transition">
+                {vistaPrevia ? (
+                  <>
+                    <img src={vistaPrevia} alt="" className="max-h-40 rounded-xl" />
+                    <span className="text-sm font-semibold text-primary">Cambiar foto</span>
+                  </>
+                ) : (
+                  <>
+                    <Camera className="w-8 h-8 text-primary" aria-hidden="true" />
+                    <span className="font-semibold">Elige una foto</span>
+                    <span className="text-xs text-muted-foreground">Hasta 10 MB</span>
+                  </>
+                )}
+                <input type="file" accept="image/*" className="sr-only" onChange={(e) => setFile(e.target.files?.[0] || null)} />
+              </label>
+              <label className="block">
+                <span className="text-sm font-semibold">¿De qué es la foto?</span>
+                <select value={categoriaId} onChange={(e) => setCategoriaId(e.target.value)} className={claseCampo + " mt-1.5"}>
+                  <option value="">Elige una opción…</option>
+                  {categorias.map((c) => <option key={c.id} value={c.id}>{c.nombre}</option>)}
                 </select>
-                <textarea placeholder="Descripción (opcional)" value={descripcion} maxLength={300}
-                  onChange={(e) => setDescripcion(e.target.value)}
-                  className="w-full px-3 py-2 rounded-md border border-input bg-background text-sm" rows={2} />
-                <input type="file" accept="image/*" onChange={(e) => setFile(e.target.files?.[0] || null)}
-                  className="w-full text-sm" />
-                <p className="text-xs text-muted-foreground">Máx 10MB. Tu foto será revisada por el administrador antes de publicarse.</p>
-                <button onClick={handleUpload} disabled={uploading || !file || !categoriaId}
-                  className="w-full bg-primary text-primary-foreground py-2 rounded-md font-medium text-sm hover:opacity-90 transition-opacity disabled:opacity-50">
-                  {uploading ? "Subiendo..." : "Enviar para revisión"}
-                </button>
-              </div>
+              </label>
+              <label className="block">
+                <span className="text-sm font-semibold">Tu nombre <span className="font-normal text-muted-foreground">(opcional)</span></span>
+                <input type="text" value={nombre} maxLength={100} onChange={(e) => setNombre(e.target.value)} className={claseCampo + " mt-1.5"} />
+              </label>
+              <label className="block">
+                <span className="text-sm font-semibold">Descripción <span className="font-normal text-muted-foreground">(opcional)</span></span>
+                <textarea value={descripcion} maxLength={300} rows={2} onChange={(e) => setDescripcion(e.target.value)} className={claseCampo + " mt-1.5"} />
+              </label>
+              <p className="text-xs text-muted-foreground">La revisamos antes de publicarla.</p>
+              <button
+                onClick={handleUpload}
+                disabled={uploading || !file || !categoriaId}
+                className="w-full rounded-full bg-primary text-primary-foreground font-semibold py-3 hover:opacity-90 disabled:opacity-50"
+              >
+                {uploading ? "Enviando…" : "Enviar foto"}
+              </button>
             </div>
           </div>
-        )}
+        </div>
+      )}
 
-        {/* Lightbox */}
-        {selectedImg && (
-          <div className="fixed inset-0 z-50 bg-foreground/80 flex items-center justify-center p-4" onClick={() => setSelectedImg(null)}>
-            <img src={selectedImg} alt="" className="max-w-full max-h-[90vh] rounded-lg" />
-          </div>
-        )}
-
-        {loading ? (
-          <div className="text-center py-12 text-muted-foreground">Cargando...</div>
-        ) : fotos.length === 0 ? (
-          <div className="text-center py-20 text-muted-foreground">
-            <Camera className="w-12 h-12 mx-auto mb-4 opacity-40" />
-            <p>Aún no hay fotos. ¡Sé el primero en compartir!</p>
-          </div>
-        ) : (
-          <div className="columns-2 md:columns-3 lg:columns-4 gap-4 space-y-4">
-            {fotos.map((f) => (
-              <motion.div key={f.id} initial={{ opacity: 0 }} whileInView={{ opacity: 1 }} viewport={{ once: true }}
-                className="break-inside-avoid cursor-pointer" onClick={() => setSelectedImg(f.foto_url)}>
-                <img src={f.foto_url} alt={f.descripcion || "Foto de visitante"} className="w-full rounded-lg" loading="lazy" />
-                {f.nombre_usuario && (
-                  <p className="text-xs text-muted-foreground mt-1">📷 {f.nombre_usuario}</p>
-                )}
-              </motion.div>
-            ))}
-          </div>
-        )}
-      </div>
+      <Visor fotos={urls} indice={selectedImg} onCerrar={() => setSelectedImg(null)} onCambiar={setSelectedImg} />
+      <PieDePagina />
     </div>
   );
 }

@@ -71,8 +71,13 @@ export default function Buscar() {
           <p className="py-16 text-center text-muted-foreground">No pudimos cargar los lugares. Revisa tu conexión e inténtalo de nuevo.</p>
         ) : resultados.length === 0 ? (
           <div className="py-16 text-center">
-            <p className="text-lg font-semibold mb-2">No encontramos nada para “{q}”{cat ? ` en ${nombreCategoria(cat)}` : ""}.</p>
-            <p className="text-muted-foreground mb-6">Prueba con otra palabra o mira estas ideas:</p>
+            <p className="text-4xl mb-3" aria-hidden="true">🔎</p>
+            <p className="text-lg font-semibold mb-2">
+              {q
+                ? <>No encontramos nada para “{q}”{cat ? ` en ${nombreCategoria(cat)}` : ""}.</>
+                : <>Todavía no hay lugares en {cat ? nombreCategoria(cat) : "la guía"}.</>}
+            </p>
+            <p className="text-muted-foreground mb-6">{q ? "Prueba con otra palabra o mira estas ideas:" : "Estamos sumando negocios. Mientras tanto, mira estas ideas:"}</p>
             <div className="flex flex-wrap justify-center gap-2">
               {SUGERENCIAS.map((s) => (
                 <Link key={s} to={`/buscar?q=${encodeURIComponent(s)}`} className="rounded-full bg-card ring-1 ring-black/10 px-4 py-2 text-sm hover:ring-primary">
@@ -80,8 +85,8 @@ export default function Buscar() {
                 </Link>
               ))}
               {cat && (
-                <Link to={enlaceCategoria(null)} className="rounded-full bg-primary text-primary-foreground px-4 py-2 text-sm font-semibold">
-                  Buscar en todas las categorías
+                <Link to={q ? enlaceCategoria(null) : "/buscar"} className="rounded-full bg-primary text-primary-foreground px-4 py-2 text-sm font-semibold">
+                  Ver todas las categorías
                 </Link>
               )}
             </div>

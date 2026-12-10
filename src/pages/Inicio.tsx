@@ -1,11 +1,11 @@
 import { Link } from "react-router-dom";
-import { ArrowRight, Store } from "lucide-react";
+import { ArrowRight } from "lucide-react";
 import heroImg from "@/assets/hero-cisnes.jpg";
 import Buscador from "@/components/turismo/Buscador";
 import TarjetaLugar from "@/components/turismo/TarjetaLugar";
 import PieDePagina from "@/components/turismo/PieDePagina";
 import AvisoDemo from "@/components/turismo/AvisoDemo";
-import PanelButton from "@/components/PanelButton";
+import { AccesoNegocios } from "@/components/turismo/Encabezado";
 import { CATEGORIAS, SUGERENCIAS, perteneceA, useDirectorio, type Lugar } from "@/lib/directorio";
 
 /** Los mejor valorados primero; a igualdad, los que tienen más reseñas. */
@@ -48,9 +48,7 @@ export default function Inicio() {
         <div className="relative max-w-6xl mx-auto px-4">
           <nav className="h-16 flex items-center justify-between text-white">
             <span className="font-heading text-xl font-bold">Puerto Cisnes</span>
-            <Link to="/para-negocios" className="inline-flex items-center gap-1.5 text-sm font-semibold hover:underline">
-              <Store className="w-4 h-4" aria-hidden="true" /> ¿Tienes un negocio?
-            </Link>
+            <AccesoNegocios claro />
           </nav>
           <div className="py-16 md:py-28 max-w-2xl mx-auto text-center">
             <p className="text-white/85 text-sm md:text-base font-medium tracking-wide mb-3">Patagonia · Región de Aysén</p>
@@ -115,7 +113,6 @@ export default function Inicio() {
       </main>
 
       <PieDePagina />
-      <PanelButton />
     </div>
   );
 }

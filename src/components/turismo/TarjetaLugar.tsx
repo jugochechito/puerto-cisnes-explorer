@@ -2,6 +2,7 @@ import { Link } from "react-router-dom";
 import { Clock, MapPin, MessageCircle, UtensilsCrossed } from "lucide-react";
 import { CATEGORIAS, rutaLugar, type Lugar } from "@/lib/directorio";
 import { ResumenCalificacion } from "./Estrellas";
+import { enlaceWhatsapp } from "@/components/ficha/Ficha";
 
 const etiquetaTipo: Record<Lugar["tipo"], string> = {
   comercio: "",
@@ -21,8 +22,6 @@ function emoji(l: Lugar) {
   if (l.tipo === "transporte") return "🚌";
   return CATEGORIAS.find((c) => c.clave === l.categoria)?.emoji ?? "📍";
 }
-
-const soloDigitos = (s: string) => s.replace(/\D/g, "");
 
 export default function TarjetaLugar({ lugar, coincidenciaCarta }: { lugar: Lugar; coincidenciaCarta?: string }) {
   return (
@@ -70,7 +69,7 @@ export default function TarjetaLugar({ lugar, coincidenciaCarta }: { lugar: Luga
 
         {lugar.whatsapp && (
           <a
-            href={`https://wa.me/${soloDigitos(lugar.whatsapp)}`}
+            href={enlaceWhatsapp(lugar.whatsapp, lugar.nombre)}
             target="_blank"
             rel="noopener noreferrer"
             className="relative z-10 mt-2 inline-flex items-center justify-center gap-1.5 rounded-full bg-[#25D366] text-white text-sm font-semibold py-2 hover:opacity-90"

@@ -95,14 +95,15 @@ export function PanelLayout({
 }
 
 /** Tarjeta blanca con título: cada bloque del panel o del editor. */
-export function Seccion({ titulo, descripcion, children, className = "" }: {
+export function Seccion({ id, titulo, descripcion, children, className = "" }: {
+  id?: string;
   titulo?: string;
   descripcion?: ReactNode;
   children: ReactNode;
   className?: string;
 }) {
   return (
-    <section className={`rounded-2xl bg-card ring-1 ring-black/5 shadow-sm p-5 sm:p-6 ${className}`}>
+    <section id={id} className={`scroll-mt-24 rounded-2xl bg-card ring-1 ring-black/5 shadow-sm p-5 sm:p-6 ${className}`}>
       {titulo && <h2 className="font-heading text-xl font-bold">{titulo}</h2>}
       {descripcion && <p className="text-sm text-muted-foreground mt-1">{descripcion}</p>}
       <div className={titulo || descripcion ? "mt-5 space-y-4" : "space-y-4"}>{children}</div>
@@ -380,4 +381,23 @@ export function ZonaEliminar({ nombre, onEliminar }: { nombre: string; onElimina
 /** true si el formulario cambió respecto de lo guardado. */
 export function hayDiferencias<T extends Record<string, unknown>>(actual: T, original: T) {
   return Object.keys(actual).some((k) => JSON.stringify(actual[k]) !== JSON.stringify(original[k]));
+}
+
+/** Accesos rápidos a cada parte de un formulario largo. */
+export function SaltarA({ partes }: { partes: { id: string; texto: string }[] }) {
+  return (
+    <nav aria-label="Ir a una parte de la ficha" className="-mx-4 px-4 overflow-x-auto scrollbar-hide">
+      <div className="flex gap-2 w-max pb-1">
+        {partes.map((p) => (
+          <a
+            key={p.id}
+            href={`#${p.id}`}
+            className="rounded-full bg-card ring-1 ring-black/10 px-3.5 py-1.5 text-sm font-medium whitespace-nowrap hover:ring-primary hover:text-primary transition"
+          >
+            {p.texto}
+          </a>
+        ))}
+      </div>
+    </nav>
+  );
 }

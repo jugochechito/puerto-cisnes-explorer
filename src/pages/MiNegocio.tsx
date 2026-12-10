@@ -7,7 +7,7 @@ import { supabase } from "@/integrations/supabase/client";
 import ConMembresia from "@/components/panel/Requisitos";
 import EditorCarta from "@/components/negocio/EditorCarta";
 import {
-  BarraGuardar, CampoMapa, Cargando, FotoPortada, GaleriaFotos, Opciones, PanelLayout, Seccion, Texto, ZonaEliminar,
+  BarraGuardar, CampoMapa, Cargando, FotoPortada, GaleriaFotos, Opciones, PanelLayout, SaltarA, Seccion, Texto, ZonaEliminar,
   hayDiferencias, subirFoto,
 } from "@/components/panel/Panel";
 import type { Session } from "@supabase/supabase-js";
@@ -212,11 +212,22 @@ function Editor({ comercio }: { comercio: any }) {
         </Link>
       }
     >
-      <Seccion titulo="Foto de portada" descripcion="Es lo primero que ven los turistas. Usa una foto horizontal y luminosa.">
+      <SaltarA
+        partes={[
+          { id: "parte-portada", texto: "Portada" },
+          { id: "parte-basico", texto: "Lo básico" },
+          { id: "parte-contacto", texto: "Contacto y horario" },
+          ...(esHospedaje ? [{ id: "parte-comodidades", texto: "Comodidades" }] : []),
+          { id: "parte-fotos", texto: "Fotos" },
+          ...(!esHospedaje ? [{ id: "parte-carta", texto: esRestaurante ? "Carta" : "Productos" }] : []),
+        ]}
+      />
+
+      <Seccion id="parte-portada" titulo="Foto de portada" descripcion="Es lo primero que ven los turistas. Usa una foto horizontal y luminosa.">
         <FotoPortada url={comercio.foto_url} onElegir={cambiarPortada} subiendo={subiendo === "portada"} />
       </Seccion>
 
-      <Seccion titulo="Lo básico">
+      <Seccion id="parte-basico" titulo="Lo básico">
         <Texto id="nombre" etiqueta="Nombre" valor={form.nombre} onCambio={set("nombre")} maximo={120} />
         <Opciones id="categoria" etiqueta="Tipo de negocio" valor={form.categoria} onCambio={set("categoria")} opciones={CATEGORIAS} />
         <Texto id="slogan" etiqueta="Frase corta" opcional valor={form.slogan} onCambio={set("slogan")} placeholder="Ej: La mejor vista de la bahía" maximo={120} />
@@ -230,7 +241,7 @@ function Editor({ comercio }: { comercio: any }) {
         />
       </Seccion>
 
-      <Seccion titulo="Contacto y horario" descripcion="Los turistas te escriben directo por WhatsApp desde tu página.">
+      <Seccion id="parte-contacto" titulo="Contacto y horario" descripcion="Los turistas te escriben directo por WhatsApp desde tu página.">
         <div className="grid sm:grid-cols-2 gap-4">
           <Texto id="whatsapp" etiqueta="WhatsApp" tipo="tel" valor={form.whatsapp} onCambio={set("whatsapp")} placeholder="+56 9 1234 5678" />
           <Texto id="telefono" etiqueta="Teléfono" opcional tipo="tel" valor={form.telefono} onCambio={set("telefono")} placeholder="+56 9 1234 5678" />
@@ -241,7 +252,7 @@ function Editor({ comercio }: { comercio: any }) {
       </Seccion>
 
       {esHospedaje && (
-        <Seccion titulo="Comodidades" descripcion="Marca lo que ofreces.">
+        <Seccion id="parte-comodidades" titulo="Comodidades" descripcion="Marca lo que ofreces.">
           <div className="flex flex-wrap gap-2">
             {AMENIDADES.map((a) => {
               const activa = form.amenidades.includes(a);
@@ -261,14 +272,14 @@ function Editor({ comercio }: { comercio: any }) {
         </Seccion>
       )}
 
-      <Seccion titulo="Más fotos" descripcion="El interior, los platos, las habitaciones, la vista… Se guardan al instante.">
+      <Seccion id="parte-fotos" titulo="Más fotos" descripcion="El interior, los platos, las habitaciones, la vista… Se guardan al instante.">
         <GaleriaFotos fotos={galeria} onAgregar={(f) => agregarFotos(f, "galeria")} onQuitar={quitarFoto} subiendo={subiendo === "galeria"} />
       </Seccion>
 
-      {!esHospedaje && <EditorCarta comercioId={comercio.id} categoria={form.categoria} />}
+      {!esHospedaje && <div id="parte-carta" className="scroll-mt-24"><EditorCarta comercioId={comercio.id} categoria={form.categoria} /></div>}
 
       {esRestaurante && (
-        <Seccion titulo="Fotos de tu carta impresa" descripcion="Opcional: hasta 4 fotos de tu menú. Se guardan al instante.">
+        <Seccion id="parte-carta-impresa" titulo="Fotos de tu carta impresa" descripcion="Opcional: hasta 4 fotos de tu menú. Se guardan al instante.">
           <GaleriaFotos fotos={carta} maximo={4} textoAgregar={`Agregar (${carta.length}/4)`} onAgregar={(f) => agregarFotos(f, "carta")} onQuitar={quitarFoto} subiendo={subiendo === "carta"} />
         </Seccion>
       )}
