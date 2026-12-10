@@ -7,11 +7,12 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import MultiImageUploader from "@/components/MultiImageUploader";
+import EditorCarta from "@/components/negocio/EditorCarta";
 import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle, AlertDialogTrigger } from "@/components/ui/alert-dialog";
 import {
   ArrowLeft, Store, CreditCard, LogOut, Save, Plus, Trash2, ImagePlus,
   CheckCircle, XCircle, Clock, Edit, MapPin, Info, UtensilsCrossed,
-  FileText, Phone, Image as ImageIcon, Tag
+  FileText, Phone, Image as ImageIcon, Tag, Eye, ExternalLink
 } from "lucide-react";
 
 // Componente reutilizable: instrucciones para obtener el iframe de Google Maps
@@ -581,6 +582,16 @@ function EditComercioForm({ comercio, onUpdated, onDeleted }: { comercio: any; o
 
   return (
     <div className="space-y-6">
+      {/* Acceso directo a la ficha pública, para ver cómo la ven los turistas. */}
+      <Link
+        to={`/comercio/${comercio.id}`}
+        target="_blank"
+        className="flex items-center justify-between gap-3 rounded-lg border border-primary/40 bg-primary/10 px-4 py-3 text-sm font-semibold text-foreground hover:bg-primary/15"
+      >
+        <span className="flex items-center gap-2"><Eye className="w-4 h-4" aria-hidden="true" /> Ver mi página como la ven los turistas</span>
+        <ExternalLink className="w-4 h-4" aria-hidden="true" />
+      </Link>
+
       {/* Main info */}
       <Card>
         <CardHeader>
@@ -719,8 +730,8 @@ function EditComercioForm({ comercio, onUpdated, onDeleted }: { comercio: any; o
               {images.map((img: any) => (
                 <div key={img.id} className="relative group">
                   <img src={img.foto_url} alt="" className="w-20 h-20 object-cover rounded" />
-                  <button onClick={() => handleDeleteImage(img.id)}
-                    className="absolute -top-1 -right-1 bg-destructive text-destructive-foreground rounded-full p-0.5 opacity-0 group-hover:opacity-100 transition-opacity">
+                  <button onClick={() => handleDeleteImage(img.id)} aria-label="Eliminar foto"
+                    className="absolute -top-1 -right-1 bg-destructive text-destructive-foreground rounded-full p-0.5">
                     <Trash2 className="w-3 h-3" />
                   </button>
                 </div>
@@ -735,6 +746,9 @@ function EditComercioForm({ comercio, onUpdated, onDeleted }: { comercio: any; o
           </label>
         </CardContent>
       </Card>
+
+      {/* Carta / productos en texto: se muestra en la ficha y alimenta el buscador. */}
+      {!isHospedaje && <EditorCarta comercioId={comercio.id} categoria={form.categoria} />}
 
       {/* Menu / Carta as images for restaurants */}
       {isRestaurante && (
@@ -751,8 +765,8 @@ function EditComercioForm({ comercio, onUpdated, onDeleted }: { comercio: any; o
                 {menuImages.map((img: any) => (
                   <div key={img.id} className="relative group">
                     <img src={img.foto_url} alt="Imagen de carta" className="w-full h-32 object-cover rounded border border-border" />
-                    <button onClick={() => handleDeleteImage(img.id)}
-                      className="absolute -top-1 -right-1 bg-destructive text-destructive-foreground rounded-full p-1 opacity-0 group-hover:opacity-100 transition-opacity">
+                    <button onClick={() => handleDeleteImage(img.id)} aria-label="Eliminar foto"
+                      className="absolute -top-1 -right-1 bg-destructive text-destructive-foreground rounded-full p-1">
                       <Trash2 className="w-3 h-3" />
                     </button>
                   </div>

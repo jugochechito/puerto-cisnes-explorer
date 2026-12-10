@@ -95,6 +95,29 @@
   color: hsl(var(--foreground));
 }
 
+/* Tema claro para el sitio público de turismo: fondo blanco cálido, verde bosque como color principal. */
+.theme-turismo {
+  --background: 40 33% 98%;
+  --foreground: 155 30% 12%;
+  --card: 0 0% 100%;
+  --card-foreground: 155 30% 12%;
+  --popover: 0 0% 100%;
+  --popover-foreground: 155 30% 12%;
+  --primary: 155 45% 24%;
+  --primary-foreground: 0 0% 100%;
+  --secondary: 150 20% 93%;
+  --secondary-foreground: 155 30% 12%;
+  --muted: 40 20% 93%;
+  --muted-foreground: 155 10% 35%;
+  --accent: 24 55% 40%;
+  --accent-foreground: 0 0% 100%;
+  --border: 40 15% 85%;
+  --input: 40 15% 85%;
+  --ring: 155 45% 24%;
+  background-color: hsl(var(--background));
+  color: hsl(var(--foreground));
+}
+
 @layer components {
   .section-padding {
     @apply px-4 py-16 md:px-8 lg:px-16 lg:py-24;
@@ -109,26 +132,4 @@
 .scrollbar-hide::-webkit-scrollbar {
   display: none;
 }
-
-/* Ambient background motion: falling leaves, fireflies and gliding swans */
-@keyframes leaf-fall {
-  0% { transform: translateY(-10vh) translateX(0) rotate(0deg); opacity: 0; }
-  10% { opacity: 0.55; }
-  50% { transform: translateY(50vh) translateX(30px) rotate(170deg); }
-  90% { opacity: 0.55; }
-  100% { transform: translateY(112vh) translateX(-20px) rotate(340deg); opacity: 0; }
-}
-
-@keyframes firefly-float {
-  0%, 100% { transform: translate(0, 0); opacity: 0.2; }
-  25% { transform: translate(14px, -18px); opacity: 0.9; }
-  50% { transform: translate(-8px, -32px); opacity: 0.35; }
-  75% { transform: translate(-18px, -8px); opacity: 0.8; }
-}
-
-@keyframes swan-glide {
-  0% { transform: translateX(-15vw) translateY(0); opacity: 0; }
-  8% { opacity: 0.35; }
-  92% { opacity: 0.35; }
-  100% { transform: translateX(115vw) translateY(-18px); opacity: 0; }
-}
+.scrollbar-hide { scrollbar-width: none; }

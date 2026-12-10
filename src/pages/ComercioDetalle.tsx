@@ -1,480 +1,279 @@
 import { useState, useEffect } from "react";
-import { useParams } from "react-router-dom";
+import { useParams, Link } from "react-router-dom";
 import { supabase } from "@/integrations/supabase/client";
-import { motion, AnimatePresence } from "framer-motion";
-import BackButton from "@/components/BackButton";
-import MultiImageUploader from "@/components/MultiImageUploader";
 import {
-  Phone, MessageCircle, MapPin, Clock, X, ChevronLeft, ChevronRight,
-  Wifi, Tv, Flame, UtensilsCrossed, Car, Dog, Sunrise, TreePine,
-  Bath, BedDouble, Shirt, Coffee, Star, Send, Camera,
+  Phone, MessageCircle, MapPin, Clock, X, ChevronLeft, ChevronRight, Navigation, PencilLine,
+  Wifi, Tv, Flame, UtensilsCrossed, Car, Dog, Sunrise, TreePine, Bath, BedDouble, Shirt, Coffee,
+  type LucideIcon,
 } from "lucide-react";
+import Encabezado from "@/components/turismo/Encabezado";
+import PieDePagina from "@/components/turismo/PieDePagina";
+import { ResumenCalificacion } from "@/components/turismo/Estrellas";
+import Resenas, { promedioResenas, type Resena } from "@/components/turismo/Resenas";
+import { nombreCategoria } from "@/lib/directorio";
 
-type ComercioComment = {
-  id: string;
-  nombre_usuario: string;
-  comentario: string;
-  calificacion: number;
-  created_at: string;
-  imagenes: string[] | null;
+type MenuItem = { id: string; nombre: string; descripcion: string | null; precio: string | null; categoria_menu: string | null };
+
+const ICONOS_AMENIDAD: Record<string, LucideIcon> = {
+  WiFi: Wifi, TV: Tv, Calefacción: Flame, "Cocina equipada": UtensilsCrossed, Estacionamiento: Car,
+  "Mascotas permitidas": Dog, "Vista al mar": Sunrise, Jardín: TreePine, Tinaja: Bath,
+  "Ropa de cama": BedDouble, Lavadora: Shirt, "Desayuno incluido": Coffee,
 };
 
-type DisplayImage = {
-  id: string;
-  foto_url: string;
-  autor?: string;
-};
+const soloDigitos = (s: string) => s.replace(/\D/g, "");
+
+/** Agrupa la carta por sección ("Sándwiches", "Bebidas"…) manteniendo el orden. */
+function agruparCarta(items: MenuItem[]) {
+  const grupos = new Map<string, MenuItem[]>();
+  for (const it of items) {
+    const k = it.categoria_menu?.trim() || "Carta";
+    grupos.set(k, [...(grupos.get(k) ?? []), it]);
+  }
+  return [...grupos.entries()];
+}
 
 export default function ComercioDetalle() {
   const { id } = useParams();
   const [comercio, setComercio] = useState<any>(null);
   const [images, setImages] = useState<any[]>([]);
   const [cartaImages, setCartaImages] = useState<string[]>([]);
-  const [comments, setComments] = useState<ComercioComment[]>([]);
+  const [menu, setMenu] = useState<MenuItem[]>([]);
+  const [resenas, setResenas] = useState<Resena[]>([]);
   const [loading, setLoading] = useState(true);
-  const [lightbox, setLightbox] = useState<number | null>(null);
-  const [cartaLightbox, setCartaLightbox] = useState<number | null>(null);
-  const [nombre, setNombre] = useState("");
-  const [comentario, setComentario] = useState("");
-  const [calificacion, setCalificacion] = useState(5);
-  const [hoverStar, setHoverStar] = useState(0);
-  const [commentImages, setCommentImages] = useState<string[]>([]);
-  const [sending, setSending] = useState(false);
-  const [sent, setSent] = useState(false);
+  /** Lista de imágenes abierta en pantalla completa y la posición actual. */
+  const [visor, setVisor] = useState<{ fotos: string[]; i: number } | null>(null);
 
   useEffect(() => {
     if (!id) return;
     const load = async () => {
       setLoading(true);
-      const [comercioRes, imageRes, commentRes] = await Promise.all([
-        supabase.from("comercios").select("*").eq("id", id).single(),
+      const [comercioRes, imageRes, commentRes, menuRes] = await Promise.all([
+        supabase.from("comercios").select("*").eq("id", id).maybeSingle(),
         supabase.from("comercio_imagenes").select("*").eq("comercio_id", id).order("orden"),
-        supabase.from("comercio_comentarios" as any).select("*").eq("comercio_id", id).order("created_at", { ascending: false }),
+        supabase.from("comercio_comentarios").select("*").eq("comercio_id", id).order("created_at", { ascending: false }),
+        supabase.from("comercio_menu_items").select("*").eq("comercio_id", id).order("orden"),
       ]);
-
       setComercio(comercioRes.data);
       const allImgs = imageRes.data || [];
-      setCartaImages(
-        allImgs
-          .filter((img: any) => (img.orden ?? 0) < 0)
-          .sort((a: any, b: any) => (a.orden ?? 0) - (b.orden ?? 0))
-          .map((img: any) => img.foto_url)
-      );
-      setImages(allImgs.filter((img: any) => (img.orden ?? 0) >= 0));
-      setComments((commentRes as any).data || []);
+      // Las imágenes con orden negativo son fotos de la carta (convención del panel del dueño).
+      setCartaImages(allImgs.filter((img) => (img.orden ?? 0) < 0).sort((a, b) => (a.orden ?? 0) - (b.orden ?? 0)).map((img) => img.foto_url));
+      setImages(allImgs.filter((img) => (img.orden ?? 0) >= 0));
+      setResenas(commentRes.data || []);
+      setMenu(menuRes.data || []);
       setLoading(false);
     };
-
     load();
   }, [id]);
 
-  const submitComment = async () => {
-    if (!id || !nombre.trim() || !comentario.trim()) return;
-    setSending(true);
-    await supabase.from("comercio_comentarios" as any).insert({
-      comercio_id: id,
-      nombre_usuario: nombre.trim(),
-      comentario: comentario.trim(),
-      calificacion,
-      imagenes: commentImages,
-    });
-    setSending(false);
-    setSent(true);
-    setNombre("");
-    setComentario("");
-    setCalificacion(5);
-    setCommentImages([]);
-  };
+  useEffect(() => {
+    if (!visor) return;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape") setVisor(null);
+      if (e.key === "ArrowRight") setVisor((v) => v && { ...v, i: Math.min(v.fotos.length - 1, v.i + 1) });
+      if (e.key === "ArrowLeft") setVisor((v) => v && { ...v, i: Math.max(0, v.i - 1) });
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [visor]);
 
-  if (loading) return <div className="min-h-screen bg-background flex items-center justify-center text-muted-foreground">Cargando...</div>;
-  if (!comercio) return <div className="min-h-screen bg-background flex items-center justify-center text-muted-foreground">No encontrado</div>;
-
-  const heroImage = comercio.foto_url || images[0]?.foto_url;
-
-  const communityImages: DisplayImage[] = comments
-    .filter((c) => c.imagenes && c.imagenes.length > 0)
-    .flatMap((c) =>
-      (c.imagenes || []).map((url, index) => ({
-        id: `comment-${c.id}-${index}`,
-        foto_url: url,
-        autor: c.nombre_usuario,
-      }))
+  if (loading) {
+    return (
+      <div className="theme-turismo min-h-screen">
+        <Encabezado />
+        <p className="text-center text-muted-foreground py-24">Cargando…</p>
+      </div>
     );
-
-  const allImages: DisplayImage[] = [
-    ...(comercio.foto_url ? [{ id: "hero", foto_url: comercio.foto_url }] : []),
-    ...images.map((img: any, index: number) => ({ id: img.id || `gallery-${index}`, foto_url: img.foto_url })),
-    ...communityImages,
-  ];
-
-  const avgRating = comments.length > 0
-    ? (comments.reduce((sum, current) => sum + current.calificacion, 0) / comments.length).toFixed(1)
-    : null;
-
-  return (
-    <div className="theme-cream min-h-screen bg-[#cdd0b8]">
-      <div className="relative h-[45vh] md:h-[55vh] overflow-hidden">
-        {heroImage ? (
-          <img src={heroImage} alt={comercio.nombre} className="w-full h-full object-cover" />
-        ) : (
-          <div className="w-full h-full bg-muted/20 flex items-center justify-center text-muted-foreground/20 text-[8rem] font-heading">
-            🍽
-          </div>
-        )}
-        <div
-          className="absolute inset-0"
-          style={{ background: "linear-gradient(to bottom, rgba(0,0,0,0.25) 0%, rgba(0,0,0,0.55) 60%, #cdd0b8 100%)" }}
-        />
-
-        <div className="absolute top-6 left-6 z-20">
-          <BackButton />
-        </div>
-
-        <div className="absolute bottom-0 left-0 right-0 z-10 p-6 md:p-10 max-w-5xl mx-auto">
-          <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }}>
-            {comercio.slogan && (
-              <p className="text-white/95 text-sm italic mb-2 drop-shadow-[0_1px_4px_rgba(0,0,0,0.6)]">
-                "{comercio.slogan}"
-              </p>
-            )}
-            <div className="flex flex-wrap items-center gap-2 mb-3">
-              {comercio.categoria && (
-                <span className="text-xs px-3 py-1.5 rounded-full bg-white/95 text-primary font-medium capitalize shadow-sm">
-                  {comercio.categoria === "hospedaje" ? "Cabañas / Hospedaje" : comercio.categoria}
-                </span>
-              )}
-              {avgRating && (
-                <span className="text-xs px-3 py-1.5 rounded-full bg-white/95 text-accent font-medium shadow-sm">
-                  <Star className="w-3 h-3 inline mr-1 fill-current" />
-                  {avgRating} ({comments.length})
-                </span>
-              )}
-            </div>
-            <h1 className="font-heading text-4xl md:text-6xl font-bold text-white drop-shadow-[0_2px_8px_rgba(0,0,0,0.6)]">
-              {comercio.nombre}
-            </h1>
-          </motion.div>
+  }
+  if (!comercio) {
+    return (
+      <div className="theme-turismo min-h-screen">
+        <Encabezado />
+        <div className="text-center py-24">
+          <p className="text-lg font-semibold mb-3">No encontramos este lugar.</p>
+          <Link to="/buscar" className="text-primary font-semibold hover:underline">Ver todos los lugares</Link>
         </div>
       </div>
+    );
+  }
 
-      <div className="max-w-5xl mx-auto px-6 pb-20">
-        <motion.div
-          initial={{ opacity: 0, y: 10 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ delay: 0.15 }}
-          className="flex flex-wrap gap-4 py-6 border-b border-border"
-        >
-          {comercio.direccion && (
-            <span className="flex items-center gap-2 text-sm text-muted-foreground">
-              <MapPin className="w-4 h-4 text-accent" /> {comercio.direccion}
-            </span>
-          )}
-          {comercio.horario && (
-            <span className="flex items-center gap-2 text-sm text-muted-foreground">
-              <Clock className="w-4 h-4 text-accent" /> {comercio.horario}
-            </span>
-          )}
-          {comercio.telefono && (
-            <a href={`tel:${comercio.telefono}`} className="flex items-center gap-2 text-sm text-muted-foreground hover:text-foreground transition-colors">
-              <Phone className="w-4 h-4 text-accent" /> {comercio.telefono}
+  const galeria: string[] = [comercio.foto_url, ...images.map((img) => img.foto_url)].filter(Boolean);
+  const promedio = promedioResenas(resenas);
+  const mapsUrl = comercio.direccion
+    ? `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(`${comercio.direccion}, Puerto Cisnes, Chile`)}`
+    : null;
+
+  const boton = "inline-flex items-center justify-center gap-2 rounded-full px-5 py-3 font-semibold text-sm transition";
+
+  return (
+    <div className="theme-turismo min-h-screen flex flex-col">
+      <Encabezado />
+
+      <main className="flex-1 max-w-5xl w-full mx-auto px-4 pb-12">
+        {/* Fotos: una grande y hasta 4 pequeñas, como en las apps de viaje. */}
+        {galeria.length > 0 ? (
+          <div className="mt-4 grid grid-cols-4 grid-rows-2 gap-2 h-[240px] md:h-[400px] rounded-2xl overflow-hidden">
+            {galeria.slice(0, 5).map((url, i) => (
+              <button
+                key={url + i}
+                onClick={() => setVisor({ fotos: galeria, i })}
+                className={`relative bg-muted ${i === 0 ? "col-span-4 row-span-2 md:col-span-2" : "hidden md:block"}`}
+                aria-label={`Ver foto ${i + 1} de ${galeria.length}`}
+              >
+                <img src={url} alt="" className="w-full h-full object-cover hover:opacity-90 transition" />
+                {i === 4 && galeria.length > 5 && (
+                  <span className="absolute inset-0 bg-black/50 text-white font-semibold flex items-center justify-center">+{galeria.length - 5} fotos</span>
+                )}
+              </button>
+            ))}
+          </div>
+        ) : null}
+
+        {/* Lo esencial arriba: nombre, estrellas y cómo contactar. */}
+        <div className="pt-6 pb-6 border-b border-border">
+          <p className="text-sm font-semibold text-primary mb-1">{nombreCategoria(comercio.categoria)}</p>
+          <h1 className="font-heading text-3xl md:text-5xl font-bold mb-2">{comercio.nombre}</h1>
+          {comercio.slogan && <p className="text-muted-foreground italic mb-3">“{comercio.slogan}”</p>}
+          <a href="#resenas" className="inline-block hover:underline">
+            <ResumenCalificacion promedio={promedio} total={resenas.length} />
+          </a>
+
+          <div className="flex flex-wrap gap-x-5 gap-y-2 mt-4 text-sm text-muted-foreground">
+            {comercio.direccion && <span className="inline-flex items-center gap-1.5"><MapPin className="w-4 h-4" aria-hidden="true" />{comercio.direccion}</span>}
+            {comercio.horario && <span className="inline-flex items-center gap-1.5"><Clock className="w-4 h-4" aria-hidden="true" />{comercio.horario}</span>}
+          </div>
+
+          <div className="flex flex-wrap gap-2.5 mt-5">
+            {comercio.whatsapp && (
+              <a href={`https://wa.me/${soloDigitos(comercio.whatsapp)}`} target="_blank" rel="noopener noreferrer" className={`${boton} bg-[#25D366] text-white hover:opacity-90`}>
+                <MessageCircle className="w-4 h-4" aria-hidden="true" /> WhatsApp
+              </a>
+            )}
+            {comercio.telefono && (
+              <a href={`tel:${comercio.telefono}`} className={`${boton} bg-primary text-primary-foreground hover:opacity-90`}>
+                <Phone className="w-4 h-4" aria-hidden="true" /> Llamar
+              </a>
+            )}
+            {mapsUrl && (
+              <a href={mapsUrl} target="_blank" rel="noopener noreferrer" className={`${boton} bg-card ring-1 ring-black/10 hover:ring-primary`}>
+                <Navigation className="w-4 h-4" aria-hidden="true" /> Cómo llegar
+              </a>
+            )}
+            <a href="#resenas" className={`${boton} bg-card ring-1 ring-black/10 hover:ring-primary`}>
+              <PencilLine className="w-4 h-4" aria-hidden="true" /> Escribir reseña
             </a>
-          )}
-          {comercio.whatsapp && (
-            <a
-              href={`https://wa.me/${encodeURIComponent(comercio.whatsapp)}`}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="flex items-center gap-2 text-sm text-muted-foreground hover:text-foreground transition-colors"
-            >
-              <MessageCircle className="w-4 h-4 text-accent" /> WhatsApp
-            </a>
-          )}
-        </motion.div>
+          </div>
+        </div>
 
         {comercio.descripcion && (
-          <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: 0.2 }} className="py-8">
-            <h2 className="font-heading text-xl font-semibold text-foreground mb-3">Sobre nosotros</h2>
-            <p className="text-muted-foreground leading-relaxed whitespace-pre-line">{comercio.descripcion}</p>
-          </motion.div>
+          <section className="py-8">
+            <h2 className="font-heading text-2xl font-bold mb-3">Sobre el lugar</h2>
+            <p className="text-foreground/85 leading-relaxed whitespace-pre-line max-w-3xl">{comercio.descripcion}</p>
+          </section>
         )}
-
-        <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: 0.25 }} className="flex flex-wrap gap-3 pb-8">
-          {comercio.whatsapp && (
-            <a
-              href={`https://wa.me/${encodeURIComponent(comercio.whatsapp)}?text=${encodeURIComponent("Hola, me gustaría hacer una reserva")}`}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="inline-flex items-center gap-2 bg-accent text-accent-foreground px-6 py-3 rounded-full text-sm font-semibold hover:opacity-90 transition-opacity"
-            >
-              <MessageCircle className="w-4 h-4" /> Reservar por WhatsApp
-            </a>
-          )}
-          {comercio.telefono && (
-            <a
-              href={`tel:${comercio.telefono}`}
-              className="inline-flex items-center gap-2 border border-border text-foreground px-6 py-3 rounded-full text-sm font-medium hover:bg-muted/50 transition-colors"
-            >
-              <Phone className="w-4 h-4" /> Llamar
-            </a>
-          )}
-        </motion.div>
 
         {comercio.amenidades && comercio.amenidades.length > 0 && (
-          <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: 0.28 }} className="py-8 border-t border-border">
-            <h2 className="font-heading text-2xl font-bold text-foreground mb-6">Servicios</h2>
-            <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-3">
+          <section className="py-8 border-t border-border">
+            <h2 className="font-heading text-2xl font-bold mb-5">Servicios</h2>
+            <ul className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-3">
               {comercio.amenidades.map((a: string) => {
-                const icons: Record<string, any> = {
-                  WiFi: Wifi,
-                  TV: Tv,
-                  Calefacción: Flame,
-                  "Cocina equipada": UtensilsCrossed,
-                  Estacionamiento: Car,
-                  "Mascotas permitidas": Dog,
-                  "Vista al mar": Sunrise,
-                  Jardín: TreePine,
-                  Tinaja: Bath,
-                  "Ropa de cama": BedDouble,
-                  Lavadora: Shirt,
-                  "Desayuno incluido": Coffee,
-                };
-                const Icon = icons[a];
+                const Icon = ICONOS_AMENIDAD[a];
                 return (
-                  <div key={a} className="flex items-center gap-3 p-3 rounded-xl border border-border bg-card/30">
-                    {Icon ? <Icon className="w-5 h-5 text-primary flex-shrink-0" /> : <span className="text-primary">✓</span>}
-                    <span className="text-sm text-foreground">{a}</span>
-                  </div>
+                  <li key={a} className="flex items-center gap-3 p-3 rounded-xl bg-card ring-1 ring-black/5">
+                    {Icon ? <Icon className="w-5 h-5 text-primary shrink-0" aria-hidden="true" /> : <span className="text-primary" aria-hidden="true">✓</span>}
+                    <span className="text-sm">{a}</span>
+                  </li>
                 );
               })}
-            </div>
-          </motion.div>
+            </ul>
+          </section>
         )}
 
-        {cartaImages.length > 0 && (
-          <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: 0.3 }} className="py-8 border-t border-border">
-            <h2 className="font-heading text-2xl font-bold text-foreground mb-2">Nuestra Carta</h2>
-            <p className="text-sm text-muted-foreground mb-6">Explora la carta completa en imágenes</p>
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 max-w-4xl">
-              {cartaImages.map((url, index) => (
-                <button
-                  key={`${url}-${index}`}
-                  onClick={() => setCartaLightbox(index)}
-                  className="overflow-hidden rounded-xl border border-border bg-card text-left hover:opacity-90 transition-opacity"
-                >
-                  <img src={url} alt={`Carta ${index + 1} de ${comercio.nombre}`} className="w-full h-full object-cover" loading="lazy" />
-                </button>
-              ))}
-            </div>
-          </motion.div>
+        {(menu.length > 0 || cartaImages.length > 0) && (
+          <section className="py-8 border-t border-border">
+            <h2 className="font-heading text-2xl font-bold mb-5">Carta</h2>
+            {menu.length > 0 && (
+              <div className="grid md:grid-cols-2 gap-x-10 gap-y-6 mb-6">
+                {agruparCarta(menu).map(([seccion, items]) => (
+                  <div key={seccion}>
+                    <h3 className="font-semibold text-primary uppercase tracking-wide text-sm mb-2">{seccion}</h3>
+                    <ul className="divide-y divide-border">
+                      {items.map((it) => (
+                        <li key={it.id} className="py-2.5 flex gap-4 justify-between">
+                          <div>
+                            <p className="font-medium">{it.nombre}</p>
+                            {it.descripcion && <p className="text-sm text-muted-foreground">{it.descripcion}</p>}
+                          </div>
+                          {it.precio && <span className="shrink-0 font-semibold">{it.precio}</span>}
+                        </li>
+                      ))}
+                    </ul>
+                  </div>
+                ))}
+              </div>
+            )}
+            {cartaImages.length > 0 && (
+              <div className="grid grid-cols-2 sm:grid-cols-3 gap-3">
+                {cartaImages.map((url, i) => (
+                  <button key={url + i} onClick={() => setVisor({ fotos: cartaImages, i })} className="rounded-xl overflow-hidden ring-1 ring-black/10 hover:opacity-90">
+                    <img src={url} alt={`Carta, página ${i + 1}`} className="w-full h-full object-cover" loading="lazy" />
+                  </button>
+                ))}
+              </div>
+            )}
+          </section>
         )}
 
         {comercio.mapa_iframe && (
-          <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: 0.33 }} className="py-8 border-t border-border">
-            <h2 className="font-heading text-2xl font-bold text-foreground mb-6">
-              <MapPin className="w-5 h-5 inline mr-2" />
-              Ubicación
-            </h2>
+          <section className="py-8 border-t border-border">
+            <h2 className="font-heading text-2xl font-bold mb-5">Ubicación</h2>
             <div
-              className="rounded-lg overflow-hidden border border-border h-[300px] md:h-[400px] [&>iframe]:w-full [&>iframe]:h-full [&>iframe]:border-0"
+              className="rounded-2xl overflow-hidden ring-1 ring-black/10 h-[300px] md:h-[380px] [&>iframe]:w-full [&>iframe]:h-full [&>iframe]:border-0"
               dangerouslySetInnerHTML={{ __html: comercio.mapa_iframe }}
             />
-          </motion.div>
+          </section>
         )}
 
-        {allImages.filter((img) => !img.id.startsWith("comment-")).length > 1 && (
-          <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: 0.35 }} className="py-8 border-t border-border">
-            <h2 className="font-heading text-2xl font-bold text-foreground mb-6">Galería</h2>
-            <div className="columns-2 md:columns-3 gap-3 space-y-3">
-              {allImages.filter((img) => !img.id.startsWith("comment-")).map((img) => (
-                <img
-                  key={img.id}
-                  src={img.foto_url}
-                  alt={`Imagen de ${comercio.nombre}`}
-                  className="w-full rounded-lg cursor-pointer hover:opacity-90 transition-opacity break-inside-avoid"
-                  onClick={() => setLightbox(allImages.findIndex((item) => item.id === img.id))}
-                  loading="lazy"
-                />
-              ))}
-            </div>
-          </motion.div>
-        )}
+        <Resenas
+          tipo="comercio"
+          idLugar={comercio.id}
+          nombreLugar={comercio.nombre}
+          resenas={resenas}
+          onAbrirImagen={(url) => {
+            const fotos = resenas.flatMap((r) => r.imagenes ?? []);
+            setVisor({ fotos, i: Math.max(0, fotos.indexOf(url)) });
+          }}
+        />
+      </main>
 
-        {communityImages.length > 0 && (
-          <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: 0.38 }} className="py-8 border-t border-border">
-            <h2 className="font-heading text-2xl font-bold text-foreground mb-2">
-              <Camera className="w-5 h-5 inline mr-2" />
-              Fotos de visitantes
-            </h2>
-            <p className="text-sm text-muted-foreground mb-6">Imágenes compartidas por la comunidad</p>
-            <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-3">
-              {communityImages.map((img) => (
-                <button
-                  key={img.id}
-                  onClick={() => setLightbox(allImages.findIndex((item) => item.id === img.id))}
-                  className="aspect-square rounded-xl overflow-hidden group relative border border-border"
-                >
-                  <img src={img.foto_url} alt={`Foto compartida por ${img.autor}`} className="w-full h-full object-cover transition-transform duration-300 group-hover:scale-105" loading="lazy" />
-                  <div className="absolute inset-0 bg-gradient-to-t from-background/70 via-transparent to-transparent opacity-0 group-hover:opacity-100 transition-opacity flex items-end p-2">
-                    <span className="text-xs font-medium text-foreground truncate">📷 {img.autor}</span>
-                  </div>
-                </button>
-              ))}
-            </div>
-          </motion.div>
-        )}
+      <PieDePagina />
 
-        <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: 0.4 }} className="py-8 border-t border-border">
-          <h2 className="font-heading text-2xl font-bold text-foreground mb-6">
-            Comentarios {comments.length > 0 && `(${comments.length})`}
-          </h2>
-
-          <div className="bg-card border border-border rounded-xl p-5 mb-8">
-            <h3 className="font-medium text-sm mb-4">Deja tu opinión</h3>
-            {sent ? (
-              <div className="text-center py-6">
-                <div className="text-2xl mb-2">✨</div>
-                <p className="text-sm text-muted-foreground">¡Gracias por tu comentario! Será visible una vez aprobado por el administrador.</p>
-                <button onClick={() => setSent(false)} className="text-primary text-sm mt-3 underline">Escribir otro</button>
-              </div>
-            ) : (
-              <div className="space-y-4">
-                <div>
-                  <label className="text-xs text-muted-foreground mb-1 block">Calificación</label>
-                  <div className="flex gap-1">
-                    {[1, 2, 3, 4, 5].map((value) => (
-                      <button
-                        key={value}
-                        type="button"
-                        onMouseEnter={() => setHoverStar(value)}
-                        onMouseLeave={() => setHoverStar(0)}
-                        onClick={() => setCalificacion(value)}
-                        className="p-0.5"
-                      >
-                        <Star className={`w-6 h-6 transition-colors ${value <= (hoverStar || calificacion) ? "text-accent fill-accent" : "text-muted-foreground"}`} />
-                      </button>
-                    ))}
-                  </div>
-                </div>
-                <input
-                  type="text"
-                  placeholder="Tu nombre"
-                  value={nombre}
-                  onChange={(e) => setNombre(e.target.value)}
-                  maxLength={100}
-                  className="w-full px-4 py-2.5 rounded-lg border border-input bg-background text-sm"
-                />
-                <textarea
-                  placeholder="Escribe tu comentario..."
-                  value={comentario}
-                  onChange={(e) => setComentario(e.target.value)}
-                  maxLength={1000}
-                  rows={3}
-                  className="w-full px-4 py-2.5 rounded-lg border border-input bg-background text-sm resize-none"
-                />
-                <MultiImageUploader maxImages={4} folder="comentarios" images={commentImages} onChange={setCommentImages} disabled={sending} />
-                <button
-                  onClick={submitComment}
-                  disabled={sending || !nombre.trim() || !comentario.trim()}
-                  className="flex items-center gap-2 bg-primary text-primary-foreground px-5 py-2.5 rounded-lg text-sm font-medium disabled:opacity-50 hover:opacity-90 transition-opacity"
-                >
-                  <Send className="w-4 h-4" />{sending ? "Enviando..." : "Enviar comentario"}
-                </button>
-              </div>
-            )}
-          </div>
-
-          {comments.length === 0 ? (
-            <p className="text-center text-muted-foreground text-sm py-8">Sé el primero en dejar un comentario sobre este lugar.</p>
-          ) : (
-            <div className="space-y-4">
-              {comments.map((c) => (
-                <div key={c.id} className="bg-card border border-border rounded-xl p-5">
-                  <div className="flex items-center justify-between mb-2">
-                    <span className="font-medium text-sm">{c.nombre_usuario}</span>
-                    <span className="text-xs text-muted-foreground">{new Date(c.created_at).toLocaleDateString("es-CL")}</span>
-                  </div>
-                  <div className="flex gap-0.5 mb-2">
-                    {[1, 2, 3, 4, 5].map((value) => (
-                      <Star key={value} className={`w-3.5 h-3.5 ${value <= c.calificacion ? "text-accent fill-accent" : "text-muted"}`} />
-                    ))}
-                  </div>
-                  <p className="text-sm text-muted-foreground">{c.comentario}</p>
-                  {c.imagenes && c.imagenes.length > 0 && (
-                    <div className="flex flex-wrap gap-2 mt-3">
-                      {c.imagenes.map((imgUrl, imgIndex) => {
-                        const globalIdx = allImages.findIndex((item) => item.id === `comment-${c.id}-${imgIndex}`);
-                        return (
-                          <button
-                            key={`${c.id}-${imgIndex}`}
-                            onClick={() => setLightbox(globalIdx >= 0 ? globalIdx : null)}
-                            className="w-20 h-20 rounded-lg overflow-hidden border border-border group"
-                          >
-                            <img src={imgUrl} alt={`Imagen compartida por ${c.nombre_usuario}`} className="w-full h-full object-cover group-hover:scale-105 transition-transform" loading="lazy" />
-                          </button>
-                        );
-                      })}
-                    </div>
-                  )}
-                </div>
-              ))}
-            </div>
+      {visor && visor.fotos[visor.i] && (
+        <div
+          role="dialog"
+          aria-modal="true"
+          aria-label="Visor de fotos"
+          className="fixed inset-0 z-[100] bg-black/90 flex items-center justify-center p-4"
+          onClick={() => setVisor(null)}
+        >
+          <button onClick={() => setVisor(null)} className="absolute top-5 right-5 p-2 text-white/80 hover:text-white" aria-label="Cerrar">
+            <X className="w-7 h-7" />
+          </button>
+          {visor.i > 0 && (
+            <button className="absolute left-3 p-2 text-white/80 hover:text-white" aria-label="Foto anterior"
+              onClick={(e) => { e.stopPropagation(); setVisor({ ...visor, i: visor.i - 1 }); }}>
+              <ChevronLeft className="w-9 h-9" />
+            </button>
           )}
-        </motion.div>
-      </div>
-
-      <AnimatePresence>
-        {lightbox !== null && allImages[lightbox] && (
-          <motion.div
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            exit={{ opacity: 0 }}
-            className="fixed inset-0 z-[100] bg-background/95 flex items-center justify-center p-4"
-            onClick={() => setLightbox(null)}
-          >
-            <button onClick={() => setLightbox(null)} className="absolute top-6 right-6 p-2 text-muted-foreground hover:text-foreground">
-              <X className="w-6 h-6" />
+          <img src={visor.fotos[visor.i]} alt="" className="max-h-[88vh] max-w-[92vw] object-contain rounded-lg" onClick={(e) => e.stopPropagation()} />
+          {visor.i < visor.fotos.length - 1 && (
+            <button className="absolute right-3 p-2 text-white/80 hover:text-white" aria-label="Foto siguiente"
+              onClick={(e) => { e.stopPropagation(); setVisor({ ...visor, i: visor.i + 1 }); }}>
+              <ChevronRight className="w-9 h-9" />
             </button>
-            {lightbox > 0 && (
-              <button className="absolute left-4 p-2 text-muted-foreground hover:text-foreground" onClick={(e) => { e.stopPropagation(); setLightbox(lightbox - 1); }}>
-                <ChevronLeft className="w-8 h-8" />
-              </button>
-            )}
-            <img src={allImages[lightbox].foto_url} alt={allImages[lightbox].autor ? `Foto compartida por ${allImages[lightbox].autor}` : comercio.nombre} className="max-h-[85vh] max-w-[90vw] object-contain rounded-lg" onClick={(e) => e.stopPropagation()} />
-            {lightbox < allImages.length - 1 && (
-              <button className="absolute right-4 p-2 text-muted-foreground hover:text-foreground" onClick={(e) => { e.stopPropagation(); setLightbox(lightbox + 1); }}>
-                <ChevronRight className="w-8 h-8" />
-              </button>
-            )}
-          </motion.div>
-        )}
-      </AnimatePresence>
-
-      <AnimatePresence>
-        {cartaLightbox !== null && cartaImages[cartaLightbox] && (
-          <motion.div
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            exit={{ opacity: 0 }}
-            className="fixed inset-0 z-[100] bg-background/95 flex items-center justify-center p-4"
-            onClick={() => setCartaLightbox(null)}
-          >
-            <button onClick={() => setCartaLightbox(null)} className="absolute top-6 right-6 p-2 text-muted-foreground hover:text-foreground">
-              <X className="w-6 h-6" />
-            </button>
-            {cartaLightbox > 0 && (
-              <button className="absolute left-4 p-2 text-muted-foreground hover:text-foreground" onClick={(e) => { e.stopPropagation(); setCartaLightbox(cartaLightbox - 1); }}>
-                <ChevronLeft className="w-8 h-8" />
-              </button>
-            )}
-            <img src={cartaImages[cartaLightbox]} alt={`Carta ${cartaLightbox + 1} de ${comercio.nombre}`} className="max-h-[90vh] max-w-[90vw] object-contain rounded-lg" onClick={(e) => e.stopPropagation()} />
-            {cartaLightbox < cartaImages.length - 1 && (
-              <button className="absolute right-4 p-2 text-muted-foreground hover:text-foreground" onClick={(e) => { e.stopPropagation(); setCartaLightbox(cartaLightbox + 1); }}>
-                <ChevronRight className="w-8 h-8" />
-              </button>
-            )}
-          </motion.div>
-        )}
-      </AnimatePresence>
+          )}
+          <span className="absolute bottom-5 text-white/80 text-sm">{visor.i + 1} / {visor.fotos.length}</span>
+        </div>
+      )}
     </div>
   );
 }

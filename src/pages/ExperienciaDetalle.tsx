@@ -1,13 +1,13 @@
 import { useState, useEffect } from "react";
+import Resenas from "@/components/turismo/Resenas";
 import { useParams, Link } from "react-router-dom";
 import BackButton from "@/components/BackButton";
 import { supabase } from "@/integrations/supabase/client";
 import { motion, AnimatePresence } from "framer-motion";
 import {
   ArrowLeft, Phone, MessageCircle, Clock, Activity, MapPin,
-  Star, Send, ChevronLeft, ChevronRight, X, Camera,
+  Star, ChevronLeft, ChevronRight, X, Camera,
 } from "lucide-react";
-import MultiImageUploader from "@/components/MultiImageUploader";
 
 const difficultyColors: Record<string, string> = {
   facil: "bg-primary/20 text-primary",
@@ -30,13 +30,6 @@ export default function ExperienciaDetalle() {
   const [lightboxIdx, setLightboxIdx] = useState<number | null>(null);
 
   // Comment form
-  const [nombre, setNombre] = useState("");
-  const [comentario, setComentario] = useState("");
-  const [calificacion, setCalificacion] = useState(5);
-  const [hoverStar, setHoverStar] = useState(0);
-  const [commentImages, setCommentImages] = useState<string[]>([]);
-  const [sending, setSending] = useState(false);
-  const [sent, setSent] = useState(false);
 
   useEffect(() => {
     if (!id) return;
@@ -55,23 +48,6 @@ export default function ExperienciaDetalle() {
     load();
   }, [id]);
 
-  const submitComment = async () => {
-    if (!nombre.trim() || !comentario.trim()) return;
-    setSending(true);
-    await supabase.from("experiencia_comentarios").insert({
-      experiencia_id: id!,
-      nombre_usuario: nombre.trim(),
-      comentario: comentario.trim(),
-      calificacion,
-      imagenes: commentImages,
-    } as any);
-    setSending(false);
-    setSent(true);
-    setNombre("");
-    setComentario("");
-    setCalificacion(5);
-    setCommentImages([]);
-  };
 
   // Collect approved comment images for community gallery
   const communityImages = comments
@@ -307,142 +283,13 @@ export default function ExperienciaDetalle() {
         )}
 
         {/* Comments */}
-        <motion.section
-          initial={{ opacity: 0, y: 20 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true }}
-          className="mb-12"
-        >
-          <h2 className="font-heading text-2xl font-semibold mb-6">
-            Comentarios {comments.length > 0 && `(${comments.length})`}
-          </h2>
-
-          {/* Comment form */}
-          <div className="bg-card border border-border rounded-xl p-5 mb-8">
-            <h3 className="font-medium text-sm mb-4">Deja tu opinión</h3>
-            {sent ? (
-              <div className="text-center py-6">
-                <div className="text-2xl mb-2">✨</div>
-                <p className="text-sm text-muted-foreground">
-                  ¡Gracias por tu comentario! Será visible una vez aprobado por el administrador.
-                </p>
-                <button
-                  onClick={() => setSent(false)}
-                  className="text-primary text-sm mt-3 underline"
-                >
-                  Escribir otro
-                </button>
-              </div>
-            ) : (
-              <div className="space-y-4">
-                {/* Stars */}
-                <div>
-                  <label className="text-xs text-muted-foreground mb-1 block">Calificación</label>
-                  <div className="flex gap-1">
-                    {[1, 2, 3, 4, 5].map((s) => (
-                      <button
-                        key={s}
-                        type="button"
-                        onMouseEnter={() => setHoverStar(s)}
-                        onMouseLeave={() => setHoverStar(0)}
-                        onClick={() => setCalificacion(s)}
-                        className="p-0.5"
-                      >
-                        <Star
-                          className={`w-6 h-6 transition-colors ${
-                            s <= (hoverStar || calificacion)
-                              ? "text-accent fill-accent"
-                              : "text-muted-foreground"
-                          }`}
-                        />
-                      </button>
-                    ))}
-                  </div>
-                </div>
-                <input
-                  type="text"
-                  placeholder="Tu nombre"
-                  value={nombre}
-                  onChange={(e) => setNombre(e.target.value)}
-                  maxLength={100}
-                  className="w-full px-4 py-2.5 rounded-lg border border-input bg-background text-sm"
-                />
-                <textarea
-                  placeholder="Escribe tu comentario..."
-                  value={comentario}
-                  onChange={(e) => setComentario(e.target.value)}
-                  maxLength={1000}
-                  rows={3}
-                  className="w-full px-4 py-2.5 rounded-lg border border-input bg-background text-sm resize-none"
-                />
-                <MultiImageUploader
-                  maxImages={4}
-                  folder="comentarios"
-                  images={commentImages}
-                  onChange={setCommentImages}
-                  disabled={sending}
-                />
-                <button
-                  onClick={submitComment}
-                  disabled={sending || !nombre.trim() || !comentario.trim()}
-                  className="flex items-center gap-2 bg-primary text-primary-foreground px-5 py-2.5 rounded-lg text-sm font-medium disabled:opacity-50 hover:opacity-90 transition-opacity"
-                >
-                  <Send className="w-4 h-4" />
-                  {sending ? "Enviando..." : "Enviar comentario"}
-                </button>
-              </div>
-            )}
-          </div>
-
-          {/* Comments list */}
-          {comments.length === 0 ? (
-            <p className="text-center text-muted-foreground text-sm py-8">
-              Sé el primero en dejar un comentario sobre este lugar.
-            </p>
-          ) : (
-            <div className="space-y-4">
-              {comments.map((c) => (
-                <div key={c.id} className="bg-card border border-border rounded-xl p-5">
-                  <div className="flex items-center justify-between mb-2">
-                    <span className="font-medium text-sm">{c.nombre_usuario}</span>
-                    <span className="text-xs text-muted-foreground">
-                      {new Date(c.created_at).toLocaleDateString("es-CL")}
-                    </span>
-                  </div>
-                  <div className="flex gap-0.5 mb-2">
-                    {[1, 2, 3, 4, 5].map((s) => (
-                      <Star
-                        key={s}
-                        className={`w-3.5 h-3.5 ${
-                          s <= c.calificacion ? "text-accent fill-accent" : "text-muted"
-                        }`}
-                      />
-                    ))}
-                  </div>
-                  <p className="text-sm text-muted-foreground">{c.comentario}</p>
-                  {c.imagenes && c.imagenes.length > 0 && (
-                    <div className="flex flex-wrap gap-2 mt-3">
-                      {c.imagenes.map((imgUrl: string, imgIdx: number) => {
-                        const globalIdx = allImages.findIndex(
-                          (a) => a.id === `comment-${c.id}-${imgIdx}`
-                        );
-                        return (
-                          <button
-                            key={imgIdx}
-                            onClick={() => setLightboxIdx(globalIdx >= 0 ? globalIdx : null)}
-                            className="w-20 h-20 rounded-lg overflow-hidden border border-border group"
-                          >
-                            <img src={imgUrl} alt="" className="w-full h-full object-cover group-hover:scale-105 transition-transform" loading="lazy" />
-                          </button>
-                        );
-                      })}
-                    </div>
-                  )}
-                </div>
-              ))}
-            </div>
-          )}
-        </motion.section>
+        <Resenas
+          tipo="experiencia"
+          idLugar={id!}
+          nombreLugar={item.nombre}
+          resenas={comments}
+          onAbrirImagen={(url) => setLightboxIdx(Math.max(0, allImages.findIndex((img: any) => img.foto_url === url)))}
+        />
       </div>
 
       {/* Lightbox */}

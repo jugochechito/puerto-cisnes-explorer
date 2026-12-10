@@ -3,7 +3,10 @@ import { BrowserRouter, Route, Routes } from "react-router-dom";
 import { Toaster as Sonner } from "@/components/ui/sonner";
 import { Toaster } from "@/components/ui/toaster";
 import { TooltipProvider } from "@/components/ui/tooltip";
-import HorizontalHome from "./pages/HorizontalHome";
+import Inicio from "./pages/Inicio";
+import Buscar from "./pages/Buscar";
+import ParaNegocios from "./pages/ParaNegocios";
+import Galeria from "./pages/Galeria";
 import Admin from "./pages/Admin";
 import Login from "./pages/Login";
 import Registro from "./pages/Registro";
@@ -29,7 +32,10 @@ const queryClient = new QueryClient();
 function Layout() {
   return (
     <Routes>
-      <Route path="/" element={<HorizontalHome />} />
+      <Route path="/" element={<Inicio />} />
+      <Route path="/buscar" element={<Buscar />} />
+      <Route path="/para-negocios" element={<ParaNegocios />} />
+      <Route path="/galeria" element={<Galeria />} />
       <Route path="/galeria/:id" element={<GaleriaCategoria />} />
       <Route path="/comercios/:categoria" element={<ComerciosList />} />
       <Route path="/comercio/:id" element={<ComercioDetalle />} />

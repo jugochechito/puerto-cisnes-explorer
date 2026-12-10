@@ -1,3 +1,4 @@
+import { PRECIO_MEMBRESIA_CLP } from "@/lib/membresia";
 import { useState, useEffect } from "react";
 import { z } from "zod";
 import { supabase } from "@/integrations/supabase/client";
@@ -11,7 +12,7 @@ import { toast } from "sonner";
 import { CreditCard, CheckCircle, Store, AlertTriangle, Info } from "lucide-react";
 import { useNavigate } from "react-router-dom";
 
-const MONTO_MEMBRESIA = 1000; // CLP
+const MONTO_MEMBRESIA = PRECIO_MEMBRESIA_CLP;
 
 const emailSchema = z
   .string()

@@ -2,6 +2,7 @@ import { useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { useNavigate, Link } from "react-router-dom";
 import { toast } from "sonner";
+import BotonGoogle, { SeparadorO } from "@/components/BotonGoogle";
 import { LogIn, ArrowLeft } from "lucide-react";
 
 export default function Login() {
@@ -29,7 +30,7 @@ export default function Login() {
   };
 
   return (
-    <div className="min-h-screen flex items-center justify-center section-padding relative bg-background">
+    <div className="theme-turismo min-h-screen flex items-center justify-center section-padding relative bg-background">
       <Link to="/" className="absolute top-6 left-6 flex items-center gap-2 text-sm text-muted-foreground hover:text-foreground transition-colors">
         <ArrowLeft className="w-4 h-4" /> Volver al inicio
       </Link>
@@ -43,6 +44,8 @@ export default function Login() {
         <p className="text-center text-sm text-muted-foreground mb-6">
           Accede a tu panel de negocio
         </p>
+        <BotonGoogle texto="Entrar con Google" />
+        <SeparadorO />
         <form onSubmit={handleLogin} className="space-y-4">
           <input type="email" placeholder="Email" value={email} onChange={(e) => setEmail(e.target.value)}
             className="w-full px-3 py-2 rounded-md border border-input bg-background text-foreground text-sm" required />

@@ -26,6 +26,11 @@ export default function CompletarPerfil() {
       if (!s) { navigate("/login"); return; }
       setSession(s);
       setEmail(s.user.email || "");
+      // Si entró con Google, ya conocemos su nombre: lo dejamos escrito (puede cambiarlo).
+      const meta = s.user.user_metadata ?? {};
+      const [primero, ...resto] = String(meta.full_name ?? meta.name ?? "").trim().split(/\s+/);
+      setNombre(meta.given_name ?? primero ?? "");
+      setApellido(meta.family_name ?? resto.join(" "));
       // Check if profile already exists
       supabase.from("perfiles" as any).select("*").eq("user_id", s.user.id).maybeSingle()
         .then(({ data }) => {
