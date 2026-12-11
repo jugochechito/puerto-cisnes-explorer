@@ -161,7 +161,7 @@ export default function ComercioDetalle() {
                 {menu.length > 0 && <h3 className="font-semibold mb-3">Carta impresa</h3>}
                 <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
                   {fotosCarta.map((url, i) => (
-                    <button key={url + i} onClick={() => setVisor({ fotos: fotosCarta, i })} className="group aspect-[3/4] overflow-hidden rounded-2xl ring-1 ring-black/10 bg-white">
+                    <button key={url + i} onClick={() => setVisor({ fotos: fotosCarta, i })} className="group aspect-[3/4] overflow-hidden rounded-2xl ring-1 ring-black/10 bg-card">
                       <img src={url} alt={`Carta, página ${i + 1}`} loading="lazy" className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105" />
                     </button>
                   ))}

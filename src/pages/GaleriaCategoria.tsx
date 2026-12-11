@@ -5,6 +5,7 @@ import { motion, AnimatePresence } from "framer-motion";
 import { X, ChevronLeft, ChevronRight, Camera } from "lucide-react";
 import BackButton from "@/components/BackButton";
 import Seo from "@/components/Seo";
+import { useGlassTheme } from "@/hooks/useGlassTheme";
 
 export default function GaleriaCategoria() {
   const { id } = useParams<{ id: string }>();
@@ -12,6 +13,7 @@ export default function GaleriaCategoria() {
   const [fotos, setFotos] = useState<any[]>([]);
   const [loading, setLoading] = useState(true);
   const [selectedIdx, setSelectedIdx] = useState<number | null>(null);
+  const [theme] = useGlassTheme();
 
   useEffect(() => {
     if (!id) return;
@@ -37,7 +39,7 @@ export default function GaleriaCategoria() {
   if (!categoria) return <div className="min-h-screen bg-background flex items-center justify-center text-muted-foreground">Categoría no encontrada</div>;
 
   return (
-    <div className="theme-cream min-h-screen bg-[#cdd0b8] text-foreground">
+    <div className="theme-glass min-h-screen text-foreground" data-theme={theme}>
       <Seo
         title={`${categoria.nombre} — Galería`}
         description={categoria.descripcion || `Fotos de ${categoria.nombre} en Puerto Cisnes, compartidas por la comunidad.`}
@@ -55,7 +57,7 @@ export default function GaleriaCategoria() {
                 className="w-full h-full object-cover"
               />
               {/* Suave fade desde la imagen hacia el color del cuerpo, sin línea visible */}
-              <div className="absolute inset-x-0 bottom-0 h-2/3 bg-gradient-to-b from-transparent via-[#cdd0b8]/70 to-[#cdd0b8]" />
+              <div className="absolute inset-x-0 bottom-0 h-2/3 bg-gradient-to-b from-transparent via-background/70 to-background" />
               <div className="absolute top-6 left-6 z-20">
                 <BackButton label="Galería" to="/" />
               </div>

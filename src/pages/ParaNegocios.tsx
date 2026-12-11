@@ -4,6 +4,7 @@ import Encabezado from "@/components/turismo/Encabezado";
 import PieDePagina from "@/components/turismo/PieDePagina";
 import { precioFormateado } from "@/lib/membresia";
 import Seo, { JsonLd } from "@/components/Seo";
+import { useGlassTheme } from "@/hooks/useGlassTheme";
 
 const preguntas = [
   {
@@ -46,8 +47,9 @@ const incluye = [
 ];
 
 export default function ParaNegocios() {
+  const [theme] = useGlassTheme();
   return (
-    <div className="theme-turismo min-h-screen flex flex-col">
+    <div className="theme-glass min-h-screen flex flex-col" data-theme={theme}>
       <Seo
         title="Promociona tu negocio en Puerto Cisnes"
         description="Crea tu ficha en la guía turística de Puerto Cisnes: te encuentran por WhatsApp los turistas que buscan dónde comer, dormir o qué hacer. Membresía mensual con Mercado Pago."

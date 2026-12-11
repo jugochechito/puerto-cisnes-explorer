@@ -1,13 +1,14 @@
 import { Link } from "react-router-dom";
 import { useQuery } from "@tanstack/react-query";
 import { ArrowRight } from "lucide-react";
-import heroImg from "@/assets/hero-cisnes.jpg";
 import { supabase } from "@/integrations/supabase/client";
 import Buscador from "@/components/turismo/Buscador";
 import TarjetaLugar from "@/components/turismo/TarjetaLugar";
 import PieDePagina from "@/components/turismo/PieDePagina";
 import AvisoDemo from "@/components/turismo/AvisoDemo";
 import { AccesoNegocios } from "@/components/turismo/Encabezado";
+import ThemeToggle from "@/components/ThemeToggle";
+import { useGlassTheme } from "@/hooks/useGlassTheme";
 import { CATEGORIAS, SUGERENCIAS, perteneceA, useDirectorio, type Lugar } from "@/lib/directorio";
 import Seo, { JsonLd, SITE_NAME, SITE_URL } from "@/components/Seo";
 
@@ -96,9 +97,10 @@ export default function Inicio() {
   const { data, isLoading } = useDirectorio();
   const lugares = data?.lugares ?? [];
   const { data: fotosComunidad = [], isLoading: cargandoFotos } = useFotosComunidad();
+  const [theme] = useGlassTheme();
 
   return (
-    <div className="theme-turismo min-h-screen">
+    <div className="theme-glass min-h-screen" data-theme={theme}>
       <Seo
         title="Puerto Cisnes Turismo — Restaurantes, hospedaje y tours en la Patagonia"
         description="Guía turística de Puerto Cisnes, Región de Aysén: dónde comer, dónde dormir, tours, transporte y qué hacer en la Patagonia chilena. Hecha por la comunidad del pueblo."
@@ -127,14 +129,16 @@ export default function Inicio() {
           },
         ]}
       />
-      {/* Portada: foto, una frase y el buscador. Nada más. */}
+      {/* Portada: una frase y el buscador, sobre el mismo fondo fijo del tema glass (sin otra foto superpuesta, para que no se note un corte). */}
       <header className="relative">
-        <img src={heroImg} alt="Vista de Puerto Cisnes" className="absolute inset-0 w-full h-full object-cover" />
         <div className="absolute inset-0 bg-gradient-to-b from-black/55 via-black/40 to-black/60" />
         <div className="relative max-w-6xl mx-auto px-4">
-          <nav className="h-16 flex items-center justify-between text-white">
+          <nav className="h-16 flex items-center justify-between gap-3 text-white">
             <span className="font-heading text-xl font-bold">Puerto Cisnes</span>
-            <AccesoNegocios claro />
+            <div className="flex items-center gap-3">
+              <ThemeToggle claro />
+              <AccesoNegocios claro />
+            </div>
           </nav>
           <div className="py-16 md:py-28 max-w-2xl mx-auto text-center">
             <p className="text-white/85 text-sm md:text-base font-medium tracking-wide mb-3">Patagonia · Región de Aysén</p>

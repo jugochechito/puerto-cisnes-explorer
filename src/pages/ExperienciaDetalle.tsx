@@ -1,7 +1,8 @@
 import { useState, useEffect } from "react";
 import Resenas from "@/components/turismo/Resenas";
 import { useParams, Link } from "react-router-dom";
-import BackButton from "@/components/BackButton";
+import Encabezado from "@/components/turismo/Encabezado";
+import PieDePagina from "@/components/turismo/PieDePagina";
 import { supabase } from "@/integrations/supabase/client";
 import { motion, AnimatePresence } from "framer-motion";
 import {
@@ -9,6 +10,7 @@ import {
   Star, ChevronLeft, ChevronRight, X, Camera,
 } from "lucide-react";
 import Seo, { JsonLd, SITE_URL, negocioJsonLd } from "@/components/Seo";
+import { useGlassTheme } from "@/hooks/useGlassTheme";
 
 const difficultyColors: Record<string, string> = {
   facil: "bg-primary/20 text-primary",
@@ -29,6 +31,7 @@ export default function ExperienciaDetalle() {
   const [comments, setComments] = useState<any[]>([]);
   const [loading, setLoading] = useState(true);
   const [lightboxIdx, setLightboxIdx] = useState<number | null>(null);
+  const [theme] = useGlassTheme();
 
   // Comment form
 
@@ -89,7 +92,8 @@ export default function ExperienciaDetalle() {
   }
 
   return (
-    <div className="theme-cream min-h-screen bg-[#cdd0b8]">
+    <div className="theme-glass min-h-screen flex flex-col" data-theme={theme}>
+      <Encabezado conBuscador={false} />
       <Seo
         title={item.nombre}
         description={item.descripcion || `${item.nombre} — qué hacer en Puerto Cisnes, Patagonia chilena.`}
@@ -118,11 +122,8 @@ export default function ExperienciaDetalle() {
         />
         <div
           className="absolute inset-0"
-          style={{ background: "linear-gradient(to bottom, rgba(0,0,0,0.25) 0%, rgba(0,0,0,0.55) 60%, #cdd0b8 100%)" }}
+          style={{ background: "linear-gradient(to bottom, rgba(0,0,0,0.25) 0%, rgba(0,0,0,0.55) 60%, hsl(var(--background)) 100%)" }}
         />
-        <div className="absolute top-6 left-6 z-20">
-          <BackButton />
-        </div>
         <div className="absolute bottom-0 left-0 right-0 p-6 md:p-10">
           <div className="container-narrow">
             <div className="flex flex-wrap gap-2 mb-3">
@@ -161,7 +162,7 @@ export default function ExperienciaDetalle() {
         </div>
       </div>
 
-      <div className="container-narrow section-padding">
+      <main className="flex-1 container-narrow section-padding">
         {/* Description */}
         {item.descripcion && (
           <motion.section
@@ -310,7 +311,9 @@ export default function ExperienciaDetalle() {
           resenas={comments}
           onAbrirImagen={(url) => setLightboxIdx(Math.max(0, allImages.findIndex((img: any) => img.foto_url === url)))}
         />
-      </div>
+      </main>
+
+      <PieDePagina />
 
       {/* Lightbox */}
       <AnimatePresence>

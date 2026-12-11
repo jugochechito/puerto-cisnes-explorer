@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { useSearchParams } from "react-router-dom";
 import { supabase } from "@/integrations/supabase/client";
 import Seo from "@/components/Seo";
+import { useGlassTheme } from "@/hooks/useGlassTheme";
 
 const SUPABASE_URL = import.meta.env.VITE_SUPABASE_URL;
 const SUPABASE_KEY = import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY;
@@ -12,6 +13,7 @@ const Unsubscribe = () => {
   const [searchParams] = useSearchParams();
   const token = searchParams.get("token");
   const [status, setStatus] = useState<Status>("loading");
+  const [theme] = useGlassTheme();
 
   useEffect(() => {
     if (!token) {
@@ -51,7 +53,7 @@ const Unsubscribe = () => {
   };
 
   return (
-    <div className="min-h-screen flex items-center justify-center bg-background p-4">
+    <div className="theme-glass min-h-screen flex items-center justify-center p-4" data-theme={theme}>
       <Seo title="Darse de baja" description="Darse de baja de los correos de Puerto Cisnes Turismo." noindex />
       <div className="max-w-md w-full bg-card rounded-xl p-8 text-center shadow-lg border border-border">
         {status === "loading" && (

@@ -6,12 +6,14 @@ import PieDePagina from "@/components/turismo/PieDePagina";
 import AvisoDemo from "@/components/turismo/AvisoDemo";
 import { CATEGORIAS, SUGERENCIAS, buscar, nombreCategoria, useDirectorio } from "@/lib/directorio";
 import Seo from "@/components/Seo";
+import { useGlassTheme } from "@/hooks/useGlassTheme";
 
 export default function Buscar() {
   const [params] = useSearchParams();
   const q = params.get("q") ?? "";
   const cat = params.get("cat");
   const { data, isLoading, isError } = useDirectorio();
+  const [theme] = useGlassTheme();
 
   const resultados = useMemo(() => buscar(data?.lugares ?? [], q, cat), [data, q, cat]);
 
@@ -32,7 +34,7 @@ export default function Buscar() {
       : "Explora todos los restaurantes, hospedajes, tours y servicios de Puerto Cisnes, Patagonia chilena.";
 
   return (
-    <div className="theme-turismo min-h-screen flex flex-col">
+    <div className="theme-glass min-h-screen flex flex-col" data-theme={theme}>
       <Seo title={titulo} description={descripcion} path={`/buscar${cat ? `?cat=${cat}` : ""}`} noindex={!!q} />
       <Encabezado valorBusqueda={q} />
       {data?.demo && <AvisoDemo />}

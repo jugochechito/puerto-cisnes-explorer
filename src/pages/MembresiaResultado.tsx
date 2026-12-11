@@ -3,6 +3,7 @@ import { Link, useSearchParams } from "react-router-dom";
 import { CheckCircle2, Clock, Loader2, XCircle } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import Seo from "@/components/Seo";
+import { useGlassTheme } from "@/hooks/useGlassTheme";
 
 type Estado = "verificando" | "aprobado" | "rechazado" | "pendiente";
 
@@ -10,6 +11,7 @@ export default function MembresiaResultado() {
   const [params] = useSearchParams();
   const [estado, setEstado] = useState<Estado>("verificando");
   const [demora, setDemora] = useState(false);
+  const [theme] = useGlassTheme();
 
   // Si la verificación tarda, ofrecemos ir al panel sin esperar.
   useEffect(() => {
@@ -65,7 +67,7 @@ export default function MembresiaResultado() {
   const mostrarBoton = estado !== "verificando" || demora;
 
   return (
-    <div className="theme-turismo min-h-screen flex items-center justify-center p-4">
+    <div className="theme-glass min-h-screen flex items-center justify-center p-4" data-theme={theme}>
       <Seo title="Resultado de tu pago" description="Resultado del pago de tu membresía en Puerto Cisnes Turismo." noindex />
       <div className="max-w-md w-full rounded-3xl bg-card ring-1 ring-black/5 shadow-md p-8 text-center">
         <v.icon className={`w-16 h-16 mx-auto mb-4 ${v.color}`} aria-hidden="true" />

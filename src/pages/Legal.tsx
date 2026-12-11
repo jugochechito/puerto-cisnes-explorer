@@ -3,14 +3,16 @@ import Encabezado from "@/components/turismo/Encabezado";
 import PieDePagina from "@/components/turismo/PieDePagina";
 import { precioFormateado } from "@/lib/membresia";
 import Seo from "@/components/Seo";
+import { useGlassTheme } from "@/hooks/useGlassTheme";
 
 // Correo público de contacto para temas de privacidad y cuentas.
 export const CORREO_CONTACTO = "contacto@puertocisnes.cl";
 const ACTUALIZADO = "10 de diciembre de 2026";
 
 function Plantilla({ titulo, path, children }: { titulo: string; path: string; children: ReactNode }) {
+  const [theme] = useGlassTheme();
   return (
-    <div className="theme-turismo min-h-screen flex flex-col">
+    <div className="theme-glass min-h-screen flex flex-col" data-theme={theme}>
       <Seo title={titulo} description={`${titulo} de Puerto Cisnes Turismo (puertocisnes.cl).`} path={path} />
       <Encabezado conBuscador={false} />
       <main className="flex-1">

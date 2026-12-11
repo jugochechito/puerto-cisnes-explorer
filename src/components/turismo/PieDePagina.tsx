@@ -2,7 +2,7 @@ import { Link } from "react-router-dom";
 
 export default function PieDePagina() {
   return (
-    <footer className="border-t border-black/5 mt-6">
+    <footer className="bg-card border-t border-border mt-6">
       <div className="max-w-6xl mx-auto px-4 py-8 flex flex-col md:flex-row gap-4 md:items-center justify-between text-sm text-muted-foreground">
         <p>© {new Date().getFullYear()} Puerto Cisnes Turismo</p>
         <nav className="flex flex-wrap gap-x-5 gap-y-2">
