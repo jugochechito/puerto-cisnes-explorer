@@ -5,6 +5,7 @@ import TarjetaLugar from "@/components/turismo/TarjetaLugar";
 import PieDePagina from "@/components/turismo/PieDePagina";
 import AvisoDemo from "@/components/turismo/AvisoDemo";
 import { CATEGORIAS, SUGERENCIAS, buscar, nombreCategoria, useDirectorio } from "@/lib/directorio";
+import Seo from "@/components/Seo";
 
 export default function Buscar() {
   const [params] = useSearchParams();
@@ -24,9 +25,15 @@ export default function Buscar() {
   };
 
   const titulo = q ? `Resultados para “${q}”` : cat ? nombreCategoria(cat) : "Todo Puerto Cisnes";
+  const descripcion = q
+    ? `Resultados para "${q}" en Puerto Cisnes: ${resultados.length} ${resultados.length === 1 ? "lugar encontrado" : "lugares encontrados"}.`
+    : cat
+      ? `${nombreCategoria(cat)} en Puerto Cisnes: descubre los mejores lugares elegidos por la comunidad.`
+      : "Explora todos los restaurantes, hospedajes, tours y servicios de Puerto Cisnes, Patagonia chilena.";
 
   return (
     <div className="theme-turismo min-h-screen flex flex-col">
+      <Seo title={titulo} description={descripcion} path={`/buscar${cat ? `?cat=${cat}` : ""}`} noindex={!!q} />
       <Encabezado valorBusqueda={q} />
       {data?.demo && <AvisoDemo />}
 

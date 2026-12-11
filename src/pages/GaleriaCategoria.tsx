@@ -4,6 +4,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { motion, AnimatePresence } from "framer-motion";
 import { X, ChevronLeft, ChevronRight, Camera } from "lucide-react";
 import BackButton from "@/components/BackButton";
+import Seo from "@/components/Seo";
 
 export default function GaleriaCategoria() {
   const { id } = useParams<{ id: string }>();
@@ -37,6 +38,12 @@ export default function GaleriaCategoria() {
 
   return (
     <div className="theme-cream min-h-screen bg-[#cdd0b8] text-foreground">
+      <Seo
+        title={`${categoria.nombre} — Galería`}
+        description={categoria.descripcion || `Fotos de ${categoria.nombre} en Puerto Cisnes, compartidas por la comunidad.`}
+        path={`/galeria/${categoria.id}`}
+        image={categoria.foto_portada_url}
+      />
       <div className="min-h-screen">
         {/* Hero header */}
         <div className="relative overflow-hidden">

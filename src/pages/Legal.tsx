@@ -2,14 +2,16 @@ import type { ReactNode } from "react";
 import Encabezado from "@/components/turismo/Encabezado";
 import PieDePagina from "@/components/turismo/PieDePagina";
 import { precioFormateado } from "@/lib/membresia";
+import Seo from "@/components/Seo";
 
 // Correo público de contacto para temas de privacidad y cuentas.
 export const CORREO_CONTACTO = "contacto@puertocisnes.cl";
 const ACTUALIZADO = "10 de diciembre de 2026";
 
-function Plantilla({ titulo, children }: { titulo: string; children: ReactNode }) {
+function Plantilla({ titulo, path, children }: { titulo: string; path: string; children: ReactNode }) {
   return (
     <div className="theme-turismo min-h-screen flex flex-col">
+      <Seo title={titulo} description={`${titulo} de Puerto Cisnes Turismo (puertocisnes.cl).`} path={path} />
       <Encabezado conBuscador={false} />
       <main className="flex-1">
         <article className="max-w-3xl mx-auto px-4 py-10 space-y-6 leading-relaxed [&_h2]:font-heading [&_h2]:text-xl [&_h2]:font-semibold [&_h2]:mt-8 [&_h2]:mb-2 [&_ul]:list-disc [&_ul]:pl-6 [&_ul]:space-y-1">
@@ -31,7 +33,7 @@ const Correo = () => (
 
 export function Privacidad() {
   return (
-    <Plantilla titulo="Política de privacidad">
+    <Plantilla titulo="Política de privacidad" path="/privacidad">
       <p>
         Puerto Cisnes Turismo (puertocisnes.cl) es una guía turística de Puerto Cisnes, Región de Aysén, Chile.
         Aquí explicamos qué datos personales recopilamos, para qué los usamos y qué derechos tienes sobre ellos,
@@ -84,7 +86,7 @@ export function Privacidad() {
 
 export function Terminos() {
   return (
-    <Plantilla titulo="Términos y condiciones">
+    <Plantilla titulo="Términos y condiciones" path="/terminos">
       <p>
         Al usar puertocisnes.cl aceptas estos términos. Si no estás de acuerdo, por favor no uses el sitio.
       </p>

@@ -3,6 +3,7 @@ import { Link, useNavigate } from "react-router-dom";
 import { ArrowLeft, ImagePlus, Loader2, LogOut, MapPin, Trash2 } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import type { Session } from "@supabase/supabase-js";
+import Seo from "@/components/Seo";
 
 /**
  * Piezas comunes de las páginas de los dueños de negocio (panel y editores).
@@ -65,6 +66,7 @@ export function PanelLayout({
 
   return (
     <div className="theme-turismo min-h-screen">
+      <Seo title={titulo} description="Panel privado de administración de Puerto Cisnes Turismo." noindex />
       <header className="sticky top-0 z-40 bg-background/95 backdrop-blur border-b border-black/5">
         <div className="max-w-3xl mx-auto px-4 h-14 flex items-center gap-4">
           <Link to="/" className="font-heading text-lg font-bold text-primary shrink-0">Puerto Cisnes</Link>

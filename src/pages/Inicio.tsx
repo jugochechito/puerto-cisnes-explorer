@@ -9,6 +9,7 @@ import PieDePagina from "@/components/turismo/PieDePagina";
 import AvisoDemo from "@/components/turismo/AvisoDemo";
 import { AccesoNegocios } from "@/components/turismo/Encabezado";
 import { CATEGORIAS, SUGERENCIAS, perteneceA, useDirectorio, type Lugar } from "@/lib/directorio";
+import Seo, { JsonLd, SITE_NAME, SITE_URL } from "@/components/Seo";
 
 /** Últimas fotos aprobadas de la galería de la comunidad, para la fila "Mi Puerto Cisnes". */
 function useFotosComunidad() {
@@ -98,6 +99,34 @@ export default function Inicio() {
 
   return (
     <div className="theme-turismo min-h-screen">
+      <Seo
+        title="Puerto Cisnes Turismo — Restaurantes, hospedaje y tours en la Patagonia"
+        description="Guía turística de Puerto Cisnes, Región de Aysén: dónde comer, dónde dormir, tours, transporte y qué hacer en la Patagonia chilena. Hecha por la comunidad del pueblo."
+        path="/"
+      />
+      <JsonLd
+        data={[
+          {
+            "@context": "https://schema.org",
+            "@type": "Organization",
+            name: SITE_NAME,
+            url: SITE_URL,
+            logo: `${SITE_URL}/favicon.ico`,
+            areaServed: { "@type": "Place", name: "Puerto Cisnes, Región de Aysén, Chile" },
+          },
+          {
+            "@context": "https://schema.org",
+            "@type": "WebSite",
+            name: SITE_NAME,
+            url: SITE_URL,
+            potentialAction: {
+              "@type": "SearchAction",
+              target: `${SITE_URL}/buscar?q={search_term_string}`,
+              "query-input": "required name=search_term_string",
+            },
+          },
+        ]}
+      />
       {/* Portada: foto, una frase y el buscador. Nada más. */}
       <header className="relative">
         <img src={heroImg} alt="Vista de Puerto Cisnes" className="absolute inset-0 w-full h-full object-cover" />

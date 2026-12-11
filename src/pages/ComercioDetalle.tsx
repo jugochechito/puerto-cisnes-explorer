@@ -9,6 +9,7 @@ import Resenas, { promedioResenas, type Resena } from "@/components/turismo/Rese
 import AvisoDemo from "@/components/turismo/AvisoDemo";
 import { nombreCategoria } from "@/lib/directorio";
 import { demoFicha } from "@/lib/directorio-demo";
+import Seo, { JsonLd, SITE_URL, negocioJsonLd, tipoSchemaComercio } from "@/components/Seo";
 import {
   BarraContacto, Carta, Descripcion, Etiquetas, EstadoFicha, Indice, Mapa, Mosaico, PaginaFicha, Portada, Seccion, Secciones,
   TarjetaEsencial, Visor, type ItemCarta,
@@ -89,6 +90,27 @@ export default function ComercioDetalle() {
 
   return (
     <PaginaFicha>
+      <Seo
+        title={comercio.nombre}
+        description={comercio.slogan || comercio.descripcion || `${comercio.nombre} — ${nombreCategoria(comercio.categoria)} en Puerto Cisnes.`}
+        path={`/comercio/${comercio.id}`}
+        image={comercio.foto_url}
+      />
+      <JsonLd
+        data={negocioJsonLd({
+          tipo: tipoSchemaComercio(comercio.categoria),
+          nombre: comercio.nombre,
+          descripcion: comercio.descripcion || comercio.slogan,
+          url: `${SITE_URL}/comercio/${comercio.id}`,
+          imagen: comercio.foto_url,
+          telefono: comercio.telefono || comercio.whatsapp,
+          direccion: comercio.direccion,
+          instagram: comercio.instagram,
+          facebook: comercio.facebook,
+          promedio,
+          totalResenas: resenas.length,
+        })}
+      />
       {esDemo && <AvisoDemo />}
       <Portada
         refPortada={refPortada}
@@ -123,7 +145,7 @@ export default function ComercioDetalle() {
         )}
         {fotos.length > 1 && (
           <Seccion key="fotos" id="fotos" titulo="Fotos">
-            <Mosaico fotos={fotos} onAbrir={(i) => setVisor({ fotos, i })} />
+            <Mosaico fotos={fotos} onAbrir={(i) => setVisor({ fotos, i })} nombre={comercio.nombre} />
           </Seccion>
         )}
         {amenidades.length > 0 && (

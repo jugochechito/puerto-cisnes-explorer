@@ -7,6 +7,7 @@ import Encabezado from "@/components/turismo/Encabezado";
 import PieDePagina from "@/components/turismo/PieDePagina";
 import { Visor } from "@/components/ficha/Ficha";
 import { claseCampo } from "@/components/panel/Panel";
+import Seo from "@/components/Seo";
 
 export default function Galeria() {
   const [fotos, setFotos] = useState<any[]>([]);
@@ -70,6 +71,11 @@ export default function Galeria() {
 
   return (
     <div className="theme-turismo min-h-screen flex flex-col">
+      <Seo
+        title="Galería de fotos — Mi Puerto Cisnes"
+        description="Fotos de Puerto Cisnes compartidas por visitantes y vecinos: paisajes, fiordos y vida del pueblo en la Patagonia chilena."
+        path="/galeria"
+      />
       <Encabezado />
 
       <main className="flex-1">

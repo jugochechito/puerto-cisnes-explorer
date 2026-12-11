@@ -4,6 +4,7 @@ import { useNavigate, Link } from "react-router-dom";
 import { toast } from "sonner";
 import BotonGoogle, { SeparadorO } from "@/components/BotonGoogle";
 import { LogIn, ArrowLeft } from "lucide-react";
+import Seo from "@/components/Seo";
 
 export default function Login() {
   const [email, setEmail] = useState("");
@@ -31,6 +32,7 @@ export default function Login() {
 
   return (
     <div className="theme-turismo min-h-screen flex items-center justify-center section-padding relative bg-background">
+      <Seo title="Iniciar sesión" description="Inicia sesión en tu cuenta de Puerto Cisnes Turismo." noindex />
       <Link to="/" className="absolute top-6 left-6 flex items-center gap-2 text-sm text-muted-foreground hover:text-foreground transition-colors">
         <ArrowLeft className="w-4 h-4" /> Volver al inicio
       </Link>

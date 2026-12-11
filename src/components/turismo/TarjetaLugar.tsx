@@ -30,7 +30,7 @@ export default function TarjetaLugar({ lugar, coincidenciaCarta }: { lugar: Luga
         {lugar.foto_url ? (
           <img
             src={lugar.foto_url}
-            alt=""
+            alt={lugar.nombre}
             loading="lazy"
             className="w-full h-full object-cover group-hover:scale-[1.03] transition-transform duration-500"
           />
