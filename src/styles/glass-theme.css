@@ -84,7 +84,13 @@
   color-scheme: dark;
 }
 
-/* Fixed background photo, behind every page that uses this theme. */
+/*
+ * Fixed background photo, behind every page that uses this theme. Light and dark need
+ * genuinely different treatments here, not just a brightness tweak on the same dark overlay:
+ * in light mode, --foreground is dark text that often sits directly on this background with
+ * no card behind it (section headings, labels), so the backdrop itself has to read as bright
+ * and warm, or that text becomes dark-on-dark and disappears.
+ */
 .theme-glass::before {
   content: "";
   position: fixed;
@@ -93,7 +99,7 @@
   background-image: url("../assets/hero-cisnes.jpg");
   background-size: cover;
   background-position: center 58%;
-  filter: saturate(0.9) brightness(0.55);
+  filter: saturate(0.85) brightness(1.2) contrast(0.92);
   pointer-events: none;
 }
 .theme-glass[data-theme="dark"]::before {
@@ -106,6 +112,11 @@
   z-index: -1;
   inset: 0;
   pointer-events: none;
+  background:
+    linear-gradient(135deg, hsl(40 40% 97% / 78%), hsl(40 35% 95% / 55%) 45%, hsl(40 30% 92% / 68%) 100%),
+    linear-gradient(0deg, hsl(40 40% 98% / 55%), transparent 55%);
+}
+.theme-glass[data-theme="dark"]::after {
   background:
     linear-gradient(135deg, hsl(150 45% 10% / 55%), transparent 45%, hsl(150 45% 10% / 30%) 100%),
     linear-gradient(0deg, hsl(150 45% 8% / 45%), transparent 55%);
