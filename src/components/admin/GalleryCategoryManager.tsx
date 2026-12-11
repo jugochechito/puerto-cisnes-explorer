@@ -2,12 +2,15 @@ import { useState, useEffect } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
 import { Plus, Trash2, Image, FolderOpen, ArrowLeft, Pencil, X, Check, Clock } from "lucide-react";
+import ConfirmDialog from "@/components/admin/ConfirmDialog";
+import { Skeleton } from "@/components/ui/skeleton";
 
 export default function GalleryCategoryManager() {
   const [view, setView] = useState<"categorias" | "pendientes">("categorias");
   const [pendientes, setPendientes] = useState<any[]>([]);
   const [pendientesCount, setPendientesCount] = useState(0);
   const [categorias, setCategorias] = useState<any[]>([]);
+  const [categoriasLoading, setCategoriasLoading] = useState(true);
   const [selectedCat, setSelectedCat] = useState<string | null>(null);
   const [fotos, setFotos] = useState<any[]>([]);
   const [showAddCat, setShowAddCat] = useState(false);
@@ -23,8 +26,10 @@ export default function GalleryCategoryManager() {
   const [uploading, setUploading] = useState(false);
 
   const fetchCategorias = async () => {
+    setCategoriasLoading(true);
     const { data } = await supabase.from("galeria_categorias").select("*").order("orden", { ascending: true });
     setCategorias(data || []);
+    setCategoriasLoading(false);
   };
 
   const fetchFotos = async (catId: string) => {
@@ -55,7 +60,6 @@ export default function GalleryCategoryManager() {
   };
 
   const eliminarPendiente = async (id: string) => {
-    if (!confirm("¿Eliminar esta foto pendiente?")) return;
     await supabase.from("galeria_fotos").delete().eq("id", id);
     toast.success("Foto eliminada");
     fetchPendientes();
@@ -101,7 +105,6 @@ export default function GalleryCategoryManager() {
   };
 
   const deleteCategoria = async (id: string) => {
-    if (!confirm("¿Eliminar esta categoría? Las fotos quedarán sin categoría.")) return;
     await supabase.from("galeria_categorias").delete().eq("id", id);
     toast.success("Categoría eliminada");
     if (selectedCat === id) { setSelectedCat(null); setFotos([]); }
@@ -199,13 +202,15 @@ export default function GalleryCategoryManager() {
                     >
                       Rechazar
                     </button>
-                    <button
-                      onClick={() => eliminarPendiente(f.id)}
-                      className="p-1.5 bg-destructive/10 text-destructive rounded-md hover:bg-destructive/20"
-                      title="Eliminar"
-                    >
-                      <Trash2 className="w-3.5 h-3.5" />
-                    </button>
+                    <ConfirmDialog
+                      title="¿Eliminar esta foto pendiente?"
+                      onConfirm={() => eliminarPendiente(f.id)}
+                      trigger={
+                        <button className="p-1.5 bg-destructive/10 text-destructive rounded-md hover:bg-destructive/20" title="Eliminar">
+                          <Trash2 className="w-3.5 h-3.5" />
+                        </button>
+                      }
+                    />
                   </div>
                 </div>
               </div>
@@ -257,7 +262,16 @@ export default function GalleryCategoryManager() {
         )}
 
         <div className="space-y-3">
-          {categorias.map((cat) => (
+          {categoriasLoading && Array.from({ length: 2 }).map((_, i) => (
+            <div key={i} className="bg-card border border-border rounded-lg p-4 flex items-center gap-4">
+              <Skeleton className="w-16 h-16 rounded shrink-0" />
+              <div className="flex-1 space-y-2">
+                <Skeleton className="h-4 w-1/4" />
+                <Skeleton className="h-3 w-1/3" />
+              </div>
+            </div>
+          ))}
+          {!categoriasLoading && categorias.map((cat) => (
             <div key={cat.id} className="bg-card border border-border rounded-lg p-4 flex items-center gap-4">
               {cat.foto_portada_url && <img src={cat.foto_portada_url} alt="" className="w-16 h-16 object-cover rounded" />}
               <div className="flex-1 min-w-0">
@@ -270,12 +284,19 @@ export default function GalleryCategoryManager() {
               <button onClick={() => openEditCat(cat)} className="p-2 bg-muted rounded-md hover:bg-muted/80" title="Editar">
                 <Pencil className="w-4 h-4 text-foreground" />
               </button>
-              <button onClick={() => deleteCategoria(cat.id)} className="p-2 bg-destructive/10 rounded-md hover:bg-destructive/20">
-                <Trash2 className="w-4 h-4 text-destructive" />
-              </button>
+              <ConfirmDialog
+                title="¿Eliminar esta categoría?"
+                description="Las fotos de esta categoría quedarán sin categoría asignada."
+                onConfirm={() => deleteCategoria(cat.id)}
+                trigger={
+                  <button className="p-2 bg-destructive/10 rounded-md hover:bg-destructive/20">
+                    <Trash2 className="w-4 h-4 text-destructive" />
+                  </button>
+                }
+              />
             </div>
           ))}
-          {categorias.length === 0 && <p className="text-center text-muted-foreground py-8">No hay categorías. Crea una para empezar.</p>}
+          {!categoriasLoading && categorias.length === 0 && <p className="text-center text-muted-foreground py-8">No hay categorías. Crea una para empezar.</p>}
         </div>
       </div>
     );
