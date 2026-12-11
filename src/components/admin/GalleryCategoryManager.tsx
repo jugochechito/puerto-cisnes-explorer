@@ -4,6 +4,13 @@ import { toast } from "sonner";
 import { Plus, Trash2, Image, FolderOpen, ArrowLeft, Pencil, X, Check, Clock } from "lucide-react";
 import ConfirmDialog from "@/components/admin/ConfirmDialog";
 import { Skeleton } from "@/components/ui/skeleton";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import { Button } from "@/components/ui/button";
+import { Card } from "@/components/ui/card";
+import { Badge } from "@/components/ui/badge";
+import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 
 export default function GalleryCategoryManager() {
   const [view, setView] = useState<"categorias" | "pendientes">("categorias");
@@ -24,6 +31,7 @@ export default function GalleryCategoryManager() {
   const [photoDesc, setPhotoDesc] = useState("");
   const [photoNombre, setPhotoNombre] = useState("");
   const [uploading, setUploading] = useState(false);
+  const [catAssign, setCatAssign] = useState<Record<string, string>>({});
 
   const fetchCategorias = async () => {
     setCategoriasLoading(true);
@@ -137,23 +145,22 @@ export default function GalleryCategoryManager() {
 
   // Tab switcher (always visible at top)
   const TabSwitcher = () => (
-    <div className="flex gap-2 mb-4 border-b border-border">
-      <button
-        onClick={() => setView("categorias")}
-        className={`px-4 py-2 text-sm font-medium border-b-2 transition-colors ${view === "categorias" ? "border-primary text-foreground" : "border-transparent text-muted-foreground hover:text-foreground"}`}
-      >
-        Categorías
-      </button>
-      <button
-        onClick={() => { setView("pendientes"); setSelectedCat(null); fetchPendientes(); }}
-        className={`px-4 py-2 text-sm font-medium border-b-2 transition-colors flex items-center gap-2 ${view === "pendientes" ? "border-primary text-foreground" : "border-transparent text-muted-foreground hover:text-foreground"}`}
-      >
-        <Clock className="w-4 h-4" /> Pendientes de aprobación
-        {pendientesCount > 0 && (
-          <span className="bg-amber-500 text-amber-50 text-xs px-2 py-0.5 rounded-full">{pendientesCount}</span>
-        )}
-      </button>
-    </div>
+    <Tabs
+      value={view}
+      onValueChange={(v) => {
+        setView(v as typeof view);
+        if (v === "pendientes") { setSelectedCat(null); fetchPendientes(); }
+      }}
+      className="mb-4"
+    >
+      <TabsList>
+        <TabsTrigger value="categorias">Categorías</TabsTrigger>
+        <TabsTrigger value="pendientes" className="flex items-center gap-2">
+          <Clock className="w-4 h-4" /> Pendientes
+          {pendientesCount > 0 && <Badge className="h-4 px-1.5 text-[10px]">{pendientesCount}</Badge>}
+        </TabsTrigger>
+      </TabsList>
+    </Tabs>
   );
 
   if (view === "pendientes") {
@@ -165,56 +172,56 @@ export default function GalleryCategoryManager() {
           <p className="text-center text-muted-foreground py-12">No hay fotos pendientes.</p>
         ) : (
           <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-4">
-            {pendientes.map((f) => (
-              <div key={f.id} className="bg-card border border-border rounded-lg overflow-hidden shadow-md">
-                <img src={f.foto_url} alt={f.descripcion || ""} className="w-full aspect-square object-cover" />
-                <div className="p-3 space-y-2">
-                  <p className="text-sm font-medium truncate">📷 {f.nombre_usuario || "Anónimo"}</p>
-                  {f.descripcion && <p className="text-xs text-muted-foreground line-clamp-2">{f.descripcion}</p>}
-                  <div>
-                    <label className="text-xs text-muted-foreground block mb-1">Categoría</label>
-                    <select
-                      data-foto={f.id}
-                      defaultValue={f.categoria_id || ""}
-                      className="w-full px-2 py-1.5 rounded-md border border-input bg-background text-xs"
-                    >
-                      <option value="">Sin categoría</option>
-                      {categorias.map((c) => (
-                        <option key={c.id} value={c.id}>{c.nombre}</option>
-                      ))}
-                    </select>
+            {pendientes.map((f) => {
+              const assigned = catAssign[f.id] ?? f.categoria_id ?? "";
+              return (
+                <Card key={f.id} className="overflow-hidden">
+                  <img src={f.foto_url} alt={f.descripcion || "Foto enviada por un visitante"} className="w-full aspect-square object-cover" />
+                  <div className="p-3 space-y-2">
+                    <p className="text-sm font-medium truncate">📷 {f.nombre_usuario || "Anónimo"}</p>
+                    {f.descripcion && <p className="text-xs text-muted-foreground line-clamp-2">{f.descripcion}</p>}
+                    <div>
+                      <Label className="text-xs text-muted-foreground font-normal block mb-1">Categoría</Label>
+                      <Select value={assigned} onValueChange={(v) => setCatAssign((prev) => ({ ...prev, [f.id]: v }))}>
+                        <SelectTrigger className="h-8 text-xs">
+                          <SelectValue placeholder="Sin categoría" />
+                        </SelectTrigger>
+                        <SelectContent>
+                          {categorias.map((c) => (
+                            <SelectItem key={c.id} value={c.id}>{c.nombre}</SelectItem>
+                          ))}
+                        </SelectContent>
+                      </Select>
+                    </div>
+                    <div className="flex gap-2 pt-1">
+                      <Button
+                        size="sm"
+                        variant="outline"
+                        className="flex-1 h-8 text-xs border-emerald-500/30 text-emerald-500 hover:bg-emerald-500/10"
+                        onClick={() => {
+                          if (!assigned) return toast.error("Asigna una categoría antes de aprobar");
+                          moderarFoto(f.id, "aprobada", assigned);
+                        }}
+                      >
+                        <Check className="w-3.5 h-3.5" /> Aprobar
+                      </Button>
+                      <Button size="sm" variant="outline" className="flex-1 h-8 text-xs" onClick={() => moderarFoto(f.id, "rechazada")}>
+                        Rechazar
+                      </Button>
+                      <ConfirmDialog
+                        title="¿Eliminar esta foto pendiente?"
+                        onConfirm={() => eliminarPendiente(f.id)}
+                        trigger={
+                          <button className="p-1.5 bg-destructive/10 text-destructive rounded-md hover:bg-destructive/20" title="Eliminar">
+                            <Trash2 className="w-3.5 h-3.5" />
+                          </button>
+                        }
+                      />
+                    </div>
                   </div>
-                  <div className="flex gap-2 pt-1">
-                    <button
-                      onClick={() => {
-                        const sel = document.querySelector(`select[data-foto="${f.id}"]`) as HTMLSelectElement | null;
-                        const catId = sel?.value || f.categoria_id || "";
-                        if (!catId) return toast.error("Asigna una categoría antes de aprobar");
-                        moderarFoto(f.id, "aprobada", catId);
-                      }}
-                      className="flex-1 flex items-center justify-center gap-1 bg-emerald-500/15 text-emerald-400 hover:bg-emerald-500/25 border border-emerald-500/20 rounded-md py-1.5 text-xs font-medium"
-                    >
-                      <Check className="w-3.5 h-3.5" /> Aprobar
-                    </button>
-                    <button
-                      onClick={() => moderarFoto(f.id, "rechazada")}
-                      className="flex-1 flex items-center justify-center gap-1 bg-muted hover:bg-muted/80 rounded-md py-1.5 text-xs font-medium"
-                    >
-                      Rechazar
-                    </button>
-                    <ConfirmDialog
-                      title="¿Eliminar esta foto pendiente?"
-                      onConfirm={() => eliminarPendiente(f.id)}
-                      trigger={
-                        <button className="p-1.5 bg-destructive/10 text-destructive rounded-md hover:bg-destructive/20" title="Eliminar">
-                          <Trash2 className="w-3.5 h-3.5" />
-                        </button>
-                      }
-                    />
-                  </div>
-                </div>
-              </div>
-            ))}
+                </Card>
+              );
+            })}
           </div>
         )}
       </div>
@@ -226,54 +233,54 @@ export default function GalleryCategoryManager() {
       <div>
         <TabSwitcher />
         <div className="flex items-center justify-between mb-4">
-          <h3 className="font-heading text-lg font-semibold">Categorías de Galería</h3>
-          <button onClick={() => { resetCatForm(); setShowAddCat(!showAddCat); }} className="flex items-center gap-2 bg-primary text-primary-foreground px-4 py-2 rounded-lg text-sm font-medium hover:opacity-90">
-            <Plus className="w-4 h-4" /> Nueva Categoría
-          </button>
+          <div>
+            <h3 className="font-heading text-lg font-semibold">Categorías de Galería</h3>
+            <p className="text-sm text-muted-foreground mt-0.5">Organiza las fotos de la galería pública en grupos temáticos.</p>
+          </div>
+          <Button onClick={() => { resetCatForm(); setShowAddCat(!showAddCat); }}>
+            <Plus className="w-4 h-4" /> Nueva categoría
+          </Button>
         </div>
 
         {showAddCat && (
-          <div className="bg-card border border-border rounded-lg p-4 mb-4 grid sm:grid-cols-2 gap-3">
+          <Card className="p-4 mb-4 grid sm:grid-cols-2 gap-3">
             <div className="sm:col-span-2 flex items-center justify-between mb-1">
               <h4 className="font-heading text-sm font-semibold">{editingCat ? "Editar categoría" : "Nueva categoría"}</h4>
-              <button onClick={resetCatForm} className="text-xs text-muted-foreground hover:text-foreground">Cancelar</button>
+              <Button variant="ghost" size="sm" onClick={resetCatForm}>Cancelar</Button>
             </div>
             <div>
-              <label className="text-xs text-muted-foreground block mb-1">Nombre</label>
-              <input type="text" value={catName} onChange={(e) => setCatName(e.target.value)}
-                className="w-full px-3 py-2 rounded-md border border-input bg-background text-sm" />
+              <Label className="text-xs text-muted-foreground font-normal block mb-1">Nombre</Label>
+              <Input type="text" value={catName} onChange={(e) => setCatName(e.target.value)} placeholder="Ej: Paisajes, Fauna, Eventos" />
             </div>
             <div>
-              <label className="text-xs text-muted-foreground block mb-1">Descripción</label>
-              <input type="text" value={catDesc} onChange={(e) => setCatDesc(e.target.value)}
-                className="w-full px-3 py-2 rounded-md border border-input bg-background text-sm" />
+              <Label className="text-xs text-muted-foreground font-normal block mb-1">Descripción</Label>
+              <Input type="text" value={catDesc} onChange={(e) => setCatDesc(e.target.value)} placeholder="Opcional" />
             </div>
             <div>
-              <label className="text-xs text-muted-foreground block mb-1">Foto de portada {editingCat && "(dejar vacío para mantener)"}</label>
-              <input type="file" accept="image/*" onChange={(e) => setCatCoverFile(e.target.files?.[0] || null)} className="text-sm" />
+              <Label className="text-xs text-muted-foreground font-normal block mb-1">Foto de portada {editingCat && "(dejar vacío para mantener)"}</Label>
+              <input type="file" accept="image/*" onChange={(e) => setCatCoverFile(e.target.files?.[0] || null)} className="text-sm text-muted-foreground" />
             </div>
             <div className="flex items-end">
-              <button onClick={saveCat} disabled={saving}
-                className="bg-primary text-primary-foreground px-6 py-2 rounded-md text-sm font-medium disabled:opacity-50">
+              <Button onClick={saveCat} disabled={saving || !catName.trim()}>
                 {saving ? "Guardando..." : editingCat ? "Actualizar" : "Crear"}
-              </button>
+              </Button>
             </div>
-          </div>
+          </Card>
         )}
 
         <div className="space-y-3">
           {categoriasLoading && Array.from({ length: 2 }).map((_, i) => (
-            <div key={i} className="bg-card border border-border rounded-lg p-4 flex items-center gap-4">
+            <Card key={i} className="p-4 flex items-center gap-4">
               <Skeleton className="w-16 h-16 rounded shrink-0" />
               <div className="flex-1 space-y-2">
                 <Skeleton className="h-4 w-1/4" />
                 <Skeleton className="h-3 w-1/3" />
               </div>
-            </div>
+            </Card>
           ))}
           {!categoriasLoading && categorias.map((cat) => (
-            <div key={cat.id} className="bg-card border border-border rounded-lg p-4 flex items-center gap-4">
-              {cat.foto_portada_url && <img src={cat.foto_portada_url} alt="" className="w-16 h-16 object-cover rounded" />}
+            <Card key={cat.id} className="p-4 flex items-center gap-4">
+              {cat.foto_portada_url && <img src={cat.foto_portada_url} alt={cat.nombre} className="w-16 h-16 object-cover rounded" />}
               <div className="flex-1 min-w-0">
                 <p className="font-medium truncate">{cat.nombre}</p>
                 <p className="text-xs text-muted-foreground truncate">{cat.descripcion || ""}</p>
@@ -294,9 +301,16 @@ export default function GalleryCategoryManager() {
                   </button>
                 }
               />
-            </div>
+            </Card>
           ))}
-          {!categoriasLoading && categorias.length === 0 && <p className="text-center text-muted-foreground py-8">No hay categorías. Crea una para empezar.</p>}
+          {!categoriasLoading && categorias.length === 0 && (
+            <div className="text-center py-12">
+              <p className="text-muted-foreground mb-4">Todavía no hay categorías de galería.</p>
+              <Button onClick={() => { resetCatForm(); setShowAddCat(true); }}>
+                <Plus className="w-4 h-4" /> Crear la primera
+              </Button>
+            </div>
+          )}
         </div>
       </div>
     );
@@ -312,37 +326,40 @@ export default function GalleryCategoryManager() {
         <h3 className="font-heading text-lg font-semibold">Fotos en "{catName2}"</h3>
       </div>
 
-      <div className="bg-card border border-border rounded-lg p-4 mb-4 flex flex-wrap items-end gap-3">
+      <Card className="p-4 mb-4 flex flex-wrap items-end gap-3">
         <div className="flex-1 min-w-[150px]">
-          <label className="text-xs text-muted-foreground block mb-1">Foto</label>
-          <input type="file" accept="image/*" onChange={(e) => setPhotoFile(e.target.files?.[0] || null)} className="text-sm" />
+          <Label className="text-xs text-muted-foreground font-normal block mb-1">Foto</Label>
+          <input type="file" accept="image/*" onChange={(e) => setPhotoFile(e.target.files?.[0] || null)} className="text-sm text-muted-foreground" />
         </div>
         <div className="flex-1 min-w-[150px]">
-          <label className="text-xs text-muted-foreground block mb-1">Descripción</label>
-          <input type="text" value={photoDesc} onChange={(e) => setPhotoDesc(e.target.value)}
-            className="w-full px-3 py-2 rounded-md border border-input bg-background text-sm" />
+          <Label className="text-xs text-muted-foreground font-normal block mb-1">Descripción (opcional)</Label>
+          <Input type="text" value={photoDesc} onChange={(e) => setPhotoDesc(e.target.value)} placeholder="Ej: Atardecer en el fiordo" />
         </div>
-        <button onClick={uploadPhoto} disabled={uploading || !photoFile}
-          className="flex items-center gap-2 bg-primary text-primary-foreground px-4 py-2 rounded-md text-sm font-medium disabled:opacity-50">
+        <Button onClick={uploadPhoto} disabled={uploading || !photoFile}>
           <Image className="w-4 h-4" /> {uploading ? "Subiendo..." : "Subir"}
-        </button>
-      </div>
+        </Button>
+      </Card>
 
       <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-3">
         {fotos.map((f) => (
           <div key={f.id} className="relative group rounded-lg overflow-hidden border border-border">
-            <img src={f.foto_url} alt={f.descripcion || ""} className="w-full aspect-square object-cover" />
+            <img src={f.foto_url} alt={f.descripcion || `Foto de la categoría ${catName2}`} className="w-full aspect-square object-cover" />
             <div className="absolute inset-0 bg-background/0 group-hover:bg-background/40 transition-colors flex items-center justify-center">
-              <button onClick={() => deletePhoto(f.id)}
-                className="opacity-0 group-hover:opacity-100 p-2 bg-destructive text-destructive-foreground rounded-full transition-opacity">
-                <Trash2 className="w-4 h-4" />
-              </button>
+              <ConfirmDialog
+                title="¿Eliminar esta foto?"
+                onConfirm={() => deletePhoto(f.id)}
+                trigger={
+                  <button className="opacity-0 group-hover:opacity-100 p-2 bg-destructive text-destructive-foreground rounded-full transition-opacity">
+                    <Trash2 className="w-4 h-4" />
+                  </button>
+                }
+              />
             </div>
             {f.descripcion && <p className="text-xs text-muted-foreground p-2 truncate">{f.descripcion}</p>}
           </div>
         ))}
       </div>
-      {fotos.length === 0 && <p className="text-center text-muted-foreground py-8">Sin fotos. Sube la primera.</p>}
+      {fotos.length === 0 && <p className="text-center text-muted-foreground py-8">Sin fotos todavía. Sube la primera.</p>}
     </div>
   );
 }
