@@ -10,6 +10,7 @@ interface AdminSidebarProps {
   collapsed: boolean;
   onToggleCollapse: () => void;
   unreadNotifs?: number;
+  userEmail?: string | null;
 }
 
 const navGroups = [
@@ -40,7 +41,8 @@ const navGroups = [
   },
 ];
 
-export default function AdminSidebar({ activeTab, onTabChange, onLogout, collapsed, onToggleCollapse, unreadNotifs = 0 }: AdminSidebarProps) {
+export default function AdminSidebar({ activeTab, onTabChange, onLogout, collapsed, onToggleCollapse, unreadNotifs = 0, userEmail }: AdminSidebarProps) {
+  const initial = userEmail ? userEmail[0].toUpperCase() : "A";
   return (
     <aside
       className={cn(
@@ -111,7 +113,20 @@ export default function AdminSidebar({ activeTab, onTabChange, onLogout, collaps
       </nav>
 
       {/* Footer */}
-      <div className="border-t border-border p-3">
+      <div className="border-t border-border p-3 space-y-1">
+        {userEmail && (
+          <div className={cn("flex items-center gap-3 px-3 py-2", collapsed && "justify-center px-0")} title={collapsed ? userEmail : undefined}>
+            <div className="w-8 h-8 rounded-full bg-primary/15 text-primary flex items-center justify-center text-xs font-bold shrink-0">
+              {initial}
+            </div>
+            {!collapsed && (
+              <div className="overflow-hidden min-w-0">
+                <p className="text-xs font-medium text-foreground truncate">{userEmail}</p>
+                <p className="text-[10px] text-muted-foreground">Administrador</p>
+              </div>
+            )}
+          </div>
+        )}
         <button
           onClick={onLogout}
           className={cn(

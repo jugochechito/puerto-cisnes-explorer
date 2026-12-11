@@ -3,6 +3,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
 import { Plus, Trash2, ChevronDown, ChevronUp, ImagePlus, Loader2 } from "lucide-react";
 import MultiImageUploader from "@/components/MultiImageUploader";
+import ConfirmDialog from "@/components/admin/ConfirmDialog";
 
 export default function RestaurantDetailManager({ comercioId }: { comercioId: string }) {
   const [images, setImages] = useState<any[]>([]);
@@ -42,7 +43,6 @@ export default function RestaurantDetailManager({ comercioId }: { comercioId: st
   };
 
   const deleteImage = async (id: string) => {
-    if (!confirm("¿Eliminar imagen?")) return;
     await supabase.from("comercio_imagenes").delete().eq("id", id);
     toast.success("Eliminada");
     fetchData();
@@ -98,11 +98,16 @@ export default function RestaurantDetailManager({ comercioId }: { comercioId: st
               <div className="flex gap-2 flex-wrap">
                 {galleryImages.map((img) => (
                   <div key={img.id} className="relative group">
-                    <img src={img.foto_url} alt="" className="w-16 h-16 object-cover rounded" />
-                    <button onClick={() => deleteImage(img.id)}
-                      className="absolute -top-1 -right-1 bg-destructive text-destructive-foreground rounded-full p-0.5 opacity-0 group-hover:opacity-100 transition-opacity">
-                      <Trash2 className="w-3 h-3" />
-                    </button>
+                    <img src={img.foto_url} alt="Foto del comercio" className="w-16 h-16 object-cover rounded" />
+                    <ConfirmDialog
+                      title="¿Eliminar esta foto?"
+                      onConfirm={() => deleteImage(img.id)}
+                      trigger={
+                        <button className="absolute -top-1 -right-1 bg-destructive text-destructive-foreground rounded-full p-0.5 opacity-0 group-hover:opacity-100 transition-opacity">
+                          <Trash2 className="w-3 h-3" />
+                        </button>
+                      }
+                    />
                   </div>
                 ))}
               </div>

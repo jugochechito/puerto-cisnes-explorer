@@ -2,17 +2,20 @@ import { useEffect, useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { useNavigate } from "react-router-dom";
 import { toast } from "sonner";
-import { Plus, Trash2, Pencil, Bell, Check, Menu } from "lucide-react";
+import { Plus, Trash2, Pencil, Bell, Check, Menu, Search, X } from "lucide-react";
 import type { Session } from "@supabase/supabase-js";
 import GalleryCategoryManager from "@/components/admin/GalleryCategoryManager";
 import RestaurantDetailManager from "@/components/admin/RestaurantDetailManager";
 import UsersManager from "@/components/admin/UsersManager";
 import AdminSidebar, { type AdminTab } from "@/components/admin/AdminSidebar";
 import AdminOverview from "@/components/admin/AdminOverview";
+import ConfirmDialog from "@/components/admin/ConfirmDialog";
+import { Skeleton } from "@/components/ui/skeleton";
 import { cn } from "@/lib/utils";
 import { useQuery } from "@tanstack/react-query";
 import { useIsMobile } from "@/hooks/use-mobile";
 import Seo from "@/components/Seo";
+import { motion, AnimatePresence } from "framer-motion";
 
 const comercioCategorias = [
   { value: "todos", label: "Todos" },
@@ -50,6 +53,8 @@ export default function Admin() {
   const [tab, setTab] = useState<AdminTab>("overview");
   const [catFilter, setCatFilter] = useState("todos");
   const [items, setItems] = useState<any[]>([]);
+  const [itemsLoading, setItemsLoading] = useState(false);
+  const [search, setSearch] = useState("");
   const [showForm, setShowForm] = useState(false);
   const [editItem, setEditItem] = useState<any | null>(null);
   const [sidebarCollapsed, setSidebarCollapsed] = useState(false);
@@ -110,16 +115,17 @@ export default function Admin() {
 
   const fetchItems = async () => {
     if (!contentTabs.includes(tab)) return;
+    setItemsLoading(true);
     let query = supabase.from(tab as any).select("*").order("created_at", { ascending: false });
     if (tab === "comercios" && catFilter !== "todos") {
       query = query.eq("categoria", catFilter);
     }
     const { data } = await query;
     setItems(data || []);
+    setItemsLoading(false);
   };
 
   const handleDelete = async (id: string) => {
-    if (!confirm("¿Eliminar este registro?")) return;
     await supabase.from(tab as any).delete().eq("id", id);
     toast.success("Eliminado");
     fetchItems();
@@ -135,11 +141,12 @@ export default function Admin() {
     navigate("/");
   };
 
-  const handleTabChange = (newTab: AdminTab) => {
+  const handleTabChange = (newTab: AdminTab, openAdd?: boolean) => {
     setTab(newTab);
-    setShowForm(false);
+    setShowForm(!!openAdd);
     setEditItem(null);
     setCatFilter("todos");
+    setSearch("");
     if (isMobile) setMobileSidebarOpen(false);
   };
 
@@ -147,6 +154,12 @@ export default function Admin() {
   if (!session) return null;
 
   const isContentTab = contentTabs.includes(tab);
+  const filteredItems = search.trim()
+    ? items.filter((item) => {
+        const q = search.trim().toLowerCase();
+        return (item.nombre || item.nombre_usuario || "").toLowerCase().includes(q) || (item.descripcion || "").toLowerCase().includes(q);
+      })
+    : items;
 
   return (
     <div className="min-h-screen bg-background flex">
@@ -167,6 +180,7 @@ export default function Admin() {
           collapsed={isMobile ? false : sidebarCollapsed}
           onToggleCollapse={() => isMobile ? setMobileSidebarOpen(false) : setSidebarCollapsed(!sidebarCollapsed)}
           unreadNotifs={unreadNotifs}
+          userEmail={session?.user?.email}
         />
       </div>
 
@@ -220,6 +234,24 @@ export default function Admin() {
             </div>
           )}
 
+          {isContentTab && !showForm && (
+            <div className="relative mb-4 max-w-sm">
+              <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
+              <input
+                type="text"
+                value={search}
+                onChange={(e) => setSearch(e.target.value)}
+                placeholder="Buscar por nombre..."
+                className="w-full pl-9 pr-9 py-2.5 rounded-lg border border-input bg-background text-sm focus:ring-2 focus:ring-primary/20 focus:border-primary transition-all"
+              />
+              {search && (
+                <button onClick={() => setSearch("")} className="absolute right-3 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground">
+                  <X className="w-4 h-4" />
+                </button>
+              )}
+            </div>
+          )}
+
           {showForm && isContentTab && (
             <AddForm
               tab={tab}
@@ -236,43 +268,81 @@ export default function Admin() {
           {tab === "notificaciones" && <NotificationsManager />}
           {tab === "usuarios" && <UsersManager />}
 
-          {isContentTab && (
+          {isContentTab && !showForm && (
             <div className="space-y-3 mt-4">
-              {items.map((item) => (
-                <div key={item.id} className="bg-card border border-border rounded-xl p-5 hover:border-border/80 transition-colors">
-                  <div className="flex items-center gap-4">
-                    {item.foto_url && <img src={item.foto_url} alt="" className="w-16 h-16 object-cover rounded-lg" />}
-                    <div className="flex-1 min-w-0">
-                      <p className="font-semibold text-foreground truncate">{item.nombre || item.nombre_usuario || "Sin nombre"}</p>
-                      <p className="text-sm text-muted-foreground truncate mt-0.5">{item.descripcion || ""}</p>
-                      {item.categoria && (
-                        <span className="text-xs px-2.5 py-1 rounded-full bg-muted text-muted-foreground mt-2 inline-block">
-                          {comercioCategorias.find(c => c.value === item.categoria)?.label || item.categoria}
-                        </span>
-                      )}
-                      {item.amenidades && item.amenidades.length > 0 && (
-                        <div className="flex flex-wrap gap-1.5 mt-2">
-                          {item.amenidades.map((a: string) => (
-                            <span key={a} className="text-[10px] px-2 py-0.5 rounded-full bg-primary/10 text-primary font-medium">{a}</span>
-                          ))}
-                        </div>
-                      )}
-                    </div>
-                    <div className="flex gap-2 shrink-0">
-                      <button onClick={() => handleEdit(item)} className="p-2.5 rounded-lg bg-muted/50 hover:bg-muted transition-colors" title="Editar">
-                        <Pencil className="w-4 h-4 text-foreground" />
-                      </button>
-                      <button onClick={() => handleDelete(item.id)} className="p-2.5 rounded-lg bg-destructive/10 hover:bg-destructive/20 transition-colors">
-                        <Trash2 className="w-4 h-4 text-destructive" />
-                      </button>
+              {itemsLoading ? (
+                Array.from({ length: 3 }).map((_, i) => (
+                  <div key={i} className="bg-card border border-border rounded-xl p-5 flex items-center gap-4">
+                    <Skeleton className="w-16 h-16 rounded-lg shrink-0" />
+                    <div className="flex-1 space-y-2">
+                      <Skeleton className="h-4 w-1/3" />
+                      <Skeleton className="h-3 w-2/3" />
                     </div>
                   </div>
-                  {tab === "comercios" && (item.categoria === "restaurantes" || item.categoria === "hospedaje") && (
-                    <RestaurantDetailManager comercioId={item.id} />
-                  )}
-                </div>
-              ))}
-              {items.length === 0 && <p className="text-center text-muted-foreground py-12">Sin registros</p>}
+                ))
+              ) : (
+                <AnimatePresence initial={false}>
+                  {filteredItems.map((item) => (
+                    <motion.div
+                      key={item.id}
+                      initial={{ opacity: 0, y: 8 }}
+                      animate={{ opacity: 1, y: 0 }}
+                      exit={{ opacity: 0, y: -8 }}
+                      transition={{ duration: 0.2 }}
+                      className="bg-card border border-border rounded-xl p-5 hover:border-primary/30 hover:shadow-sm transition-all"
+                    >
+                      <div className="flex items-center gap-4">
+                        {item.foto_url && (
+                          <img
+                            src={item.foto_url}
+                            alt={item.nombre || item.nombre_usuario || "Imagen del registro"}
+                            className="w-16 h-16 object-cover rounded-lg shrink-0"
+                          />
+                        )}
+                        <div className="flex-1 min-w-0">
+                          <p className="font-semibold text-foreground truncate">{item.nombre || item.nombre_usuario || "Sin nombre"}</p>
+                          <p className="text-sm text-muted-foreground truncate mt-0.5">{item.descripcion || ""}</p>
+                          {item.categoria && (
+                            <span className="text-xs px-2.5 py-1 rounded-full bg-muted text-muted-foreground mt-2 inline-block">
+                              {comercioCategorias.find(c => c.value === item.categoria)?.label || item.categoria}
+                            </span>
+                          )}
+                          {item.amenidades && item.amenidades.length > 0 && (
+                            <div className="flex flex-wrap gap-1.5 mt-2">
+                              {item.amenidades.map((a: string) => (
+                                <span key={a} className="text-[10px] px-2 py-0.5 rounded-full bg-primary/10 text-primary font-medium">{a}</span>
+                              ))}
+                            </div>
+                          )}
+                        </div>
+                        <div className="flex gap-2 shrink-0">
+                          <button onClick={() => handleEdit(item)} className="p-2.5 rounded-lg bg-muted/50 hover:bg-muted transition-colors" title="Editar">
+                            <Pencil className="w-4 h-4 text-foreground" />
+                          </button>
+                          <ConfirmDialog
+                            title="¿Eliminar este registro?"
+                            description={`Se eliminará "${item.nombre || item.nombre_usuario || "este registro"}" permanentemente.`}
+                            onConfirm={() => handleDelete(item.id)}
+                            trigger={
+                              <button className="p-2.5 rounded-lg bg-destructive/10 hover:bg-destructive/20 transition-colors" title="Eliminar">
+                                <Trash2 className="w-4 h-4 text-destructive" />
+                              </button>
+                            }
+                          />
+                        </div>
+                      </div>
+                      {tab === "comercios" && (item.categoria === "restaurantes" || item.categoria === "hospedaje") && (
+                        <RestaurantDetailManager comercioId={item.id} />
+                      )}
+                    </motion.div>
+                  ))}
+                </AnimatePresence>
+              )}
+              {!itemsLoading && filteredItems.length === 0 && (
+                <p className="text-center text-muted-foreground py-12">
+                  {search ? `Sin resultados para "${search}"` : "Sin registros"}
+                </p>
+              )}
             </div>
           )}
         </div>
@@ -490,7 +560,6 @@ function CommentModerator() {
   };
 
   const deleteComment = async (id: string) => {
-    if (!confirm("¿Eliminar este comentario?")) return;
     const table = source === "comercios" ? "comercio_comentarios" : "experiencia_comentarios";
     await supabase.from(table as any).delete().eq("id", id);
     toast.success("Eliminado");
@@ -531,7 +600,15 @@ function CommentModerator() {
         ))}
       </div>
       {loading ? (
-        <p className="text-muted-foreground text-center py-12">Cargando...</p>
+        <div className="space-y-3">
+          {Array.from({ length: 3 }).map((_, i) => (
+            <div key={i} className="bg-card border border-border rounded-xl p-5 space-y-2">
+              <Skeleton className="h-4 w-1/4" />
+              <Skeleton className="h-3 w-full" />
+              <Skeleton className="h-3 w-2/3" />
+            </div>
+          ))}
+        </div>
       ) : comments.length === 0 ? (
         <p className="text-muted-foreground text-center py-12">Sin comentarios {filter}s</p>
       ) : (
@@ -578,12 +655,16 @@ function CommentModerator() {
                       </button>
                     </>
                   )}
-                  <button
-                    onClick={() => deleteComment(c.id)}
-                    className="p-2 bg-destructive/10 rounded-lg hover:bg-destructive/20 transition-colors"
-                  >
-                    <Trash2 className="w-4 h-4 text-destructive" />
-                  </button>
+                  <ConfirmDialog
+                    title="¿Eliminar este comentario?"
+                    description="Esta acción no se puede deshacer."
+                    onConfirm={() => deleteComment(c.id)}
+                    trigger={
+                      <button className="p-2 bg-destructive/10 rounded-lg hover:bg-destructive/20 transition-colors">
+                        <Trash2 className="w-4 h-4 text-destructive" />
+                      </button>
+                    }
+                  />
                 </div>
               </div>
             </div>
