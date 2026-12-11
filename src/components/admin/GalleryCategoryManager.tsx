@@ -4,6 +4,7 @@ import { toast } from "sonner";
 import { Plus, Trash2, Image, FolderOpen, ArrowLeft, Pencil, X, Check, Clock } from "lucide-react";
 import ConfirmDialog from "@/components/admin/ConfirmDialog";
 import FileInputButton from "@/components/admin/FileInputButton";
+import IconActionButton from "@/components/admin/IconActionButton";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -212,11 +213,7 @@ export default function GalleryCategoryManager() {
                       <ConfirmDialog
                         title="¿Eliminar esta foto pendiente?"
                         onConfirm={() => eliminarPendiente(f.id)}
-                        trigger={
-                          <button className="p-1.5 bg-destructive/10 text-destructive rounded-md hover:bg-destructive/20" title="Eliminar">
-                            <Trash2 className="w-3.5 h-3.5" />
-                          </button>
-                        }
+                        trigger={<IconActionButton icon={Trash2} variant="destructive" title="Eliminar" className="p-2" />}
                       />
                     </div>
                   </div>
@@ -244,28 +241,28 @@ export default function GalleryCategoryManager() {
         </div>
 
         {showAddCat && (
-          <Card className="p-4 mb-4 grid sm:grid-cols-2 gap-3">
-            <div className="sm:col-span-2 flex items-center justify-between mb-1">
+          <Card className="p-4 mb-4">
+            <div className="flex items-center justify-between mb-4">
               <h4 className="font-heading text-sm font-semibold">{editingCat ? "Editar categoría" : "Nueva categoría"}</h4>
               <Button variant="ghost" size="sm" onClick={resetCatForm}>Cancelar</Button>
             </div>
-            <div>
-              <Label className="text-xs text-muted-foreground font-normal block mb-1">Nombre</Label>
-              <Input type="text" value={catName} onChange={(e) => setCatName(e.target.value)} placeholder="Ej: Paisajes, Fauna, Eventos" />
+            <div className="grid sm:grid-cols-2 gap-3 mb-4">
+              <div>
+                <Label className="text-xs text-muted-foreground font-normal block mb-1">Nombre</Label>
+                <Input type="text" value={catName} onChange={(e) => setCatName(e.target.value)} placeholder="Ej: Paisajes, Fauna, Eventos" />
+              </div>
+              <div>
+                <Label className="text-xs text-muted-foreground font-normal block mb-1">Descripción</Label>
+                <Input type="text" value={catDesc} onChange={(e) => setCatDesc(e.target.value)} placeholder="Opcional" />
+              </div>
             </div>
-            <div>
-              <Label className="text-xs text-muted-foreground font-normal block mb-1">Descripción</Label>
-              <Input type="text" value={catDesc} onChange={(e) => setCatDesc(e.target.value)} placeholder="Opcional" />
-            </div>
-            <div>
+            <div className="mb-4">
               <Label className="text-xs text-muted-foreground font-normal block mb-1">Foto de portada {editingCat && "(dejar vacío para mantener)"}</Label>
               <FileInputButton value={catCoverFile} onChange={setCatCoverFile} />
             </div>
-            <div className="flex items-end">
-              <Button onClick={saveCat} disabled={saving || !catName.trim()}>
-                {saving ? "Guardando..." : editingCat ? "Actualizar" : "Crear"}
-              </Button>
-            </div>
+            <Button onClick={saveCat} disabled={saving || !catName.trim()}>
+              {saving ? "Guardando..." : editingCat ? "Actualizar" : "Crear"}
+            </Button>
           </Card>
         )}
 
@@ -286,22 +283,16 @@ export default function GalleryCategoryManager() {
                 <p className="font-medium truncate">{cat.nombre}</p>
                 <p className="text-xs text-muted-foreground truncate">{cat.descripcion || ""}</p>
               </div>
-              <button onClick={() => setSelectedCat(cat.id)} className="p-2 bg-primary/10 rounded-md hover:bg-primary/20" title="Ver fotos">
-                <FolderOpen className="w-4 h-4 text-primary" />
-              </button>
-              <button onClick={() => openEditCat(cat)} className="p-2 bg-muted rounded-md hover:bg-muted/80" title="Editar">
-                <Pencil className="w-4 h-4 text-foreground" />
-              </button>
-              <ConfirmDialog
-                title="¿Eliminar esta categoría?"
-                description="Las fotos de esta categoría quedarán sin categoría asignada."
-                onConfirm={() => deleteCategoria(cat.id)}
-                trigger={
-                  <button className="p-2 bg-destructive/10 rounded-md hover:bg-destructive/20">
-                    <Trash2 className="w-4 h-4 text-destructive" />
-                  </button>
-                }
-              />
+              <div className="flex gap-2 shrink-0">
+                <IconActionButton icon={FolderOpen} variant="primary" onClick={() => setSelectedCat(cat.id)} title="Ver fotos" />
+                <IconActionButton icon={Pencil} onClick={() => openEditCat(cat)} title="Editar" />
+                <ConfirmDialog
+                  title="¿Eliminar esta categoría?"
+                  description="Las fotos de esta categoría quedarán sin categoría asignada."
+                  onConfirm={() => deleteCategoria(cat.id)}
+                  trigger={<IconActionButton icon={Trash2} variant="destructive" title="Eliminar" />}
+                />
+              </div>
             </Card>
           ))}
           {!categoriasLoading && categorias.length === 0 && (
