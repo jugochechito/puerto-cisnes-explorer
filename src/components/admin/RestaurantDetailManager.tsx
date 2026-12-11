@@ -4,6 +4,7 @@ import { toast } from "sonner";
 import { Plus, Trash2, ChevronDown, ChevronUp, ImagePlus, Loader2 } from "lucide-react";
 import MultiImageUploader from "@/components/MultiImageUploader";
 import ConfirmDialog from "@/components/admin/ConfirmDialog";
+import FileInputButton from "@/components/admin/FileInputButton";
 import { Button } from "@/components/ui/button";
 
 export default function RestaurantDetailManager({ comercioId }: { comercioId: string }) {
@@ -89,7 +90,7 @@ export default function RestaurantDetailManager({ comercioId }: { comercioId: st
             </div>
             {showImageForm && (
               <div className="flex gap-2 items-end mb-2">
-                <input type="file" accept="image/*" onChange={(e) => setImageFile(e.target.files?.[0] || null)} className="text-xs flex-1" />
+                <FileInputButton value={imageFile} onChange={setImageFile} label="Elegir foto" className="flex-1" />
                 <Button size="sm" className="h-7 text-xs" onClick={uploadImage} disabled={saving || !imageFile}>
                   {saving ? "..." : "Subir"}
                 </Button>
