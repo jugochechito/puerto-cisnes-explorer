@@ -11,6 +11,7 @@ import AdminSidebar, { type AdminTab } from "@/components/admin/AdminSidebar";
 import AdminOverview from "@/components/admin/AdminOverview";
 import ConfirmDialog from "@/components/admin/ConfirmDialog";
 import FileInputButton from "@/components/admin/FileInputButton";
+import IconActionButton from "@/components/admin/IconActionButton";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
@@ -197,7 +198,7 @@ export default function Admin() {
       {/* Main content */}
       <main
         className={cn(
-          "flex-1 min-h-screen transition-all duration-300",
+          "flex-1 min-h-screen min-w-0 transition-all duration-300",
           !isMobile && (sidebarCollapsed ? "ml-[68px]" : "ml-64")
         )}
       >
@@ -225,36 +226,45 @@ export default function Admin() {
           {tab === "overview" && <AdminOverview onNavigate={handleTabChange} />}
 
           {/* Category sub-filters for comercios */}
-          {tab === "comercios" && (
-            <div className="flex flex-wrap gap-2 mb-6">
-              {comercioCategorias.map((c) => (
-                <button key={c.value} onClick={() => setCatFilter(c.value)}
-                  className={cn(
-                    "px-4 py-2 rounded-lg text-sm font-medium transition-all border",
-                    catFilter === c.value
-                      ? "border-primary bg-primary/10 text-primary"
-                      : "border-border bg-card text-muted-foreground hover:text-foreground hover:border-border/80"
-                  )}>
-                  {c.label}
-                </button>
-              ))}
+          {tab === "comercios" && !showForm && (
+            <div className="mb-4 -mx-1 overflow-x-auto">
+              <div className="flex gap-2 px-1 w-max">
+                {comercioCategorias.map((c) => (
+                  <button key={c.value} onClick={() => setCatFilter(c.value)}
+                    className={cn(
+                      "shrink-0 whitespace-nowrap px-4 py-2 rounded-lg text-sm font-medium transition-all border",
+                      catFilter === c.value
+                        ? "border-primary bg-primary/10 text-primary"
+                        : "border-border bg-card text-muted-foreground hover:text-foreground hover:border-border/80"
+                    )}>
+                    {c.label}
+                  </button>
+                ))}
+              </div>
             </div>
           )}
 
           {isContentTab && !showForm && (
-            <div className="relative mb-4 max-w-sm">
-              <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
-              <input
-                type="text"
-                value={search}
-                onChange={(e) => setSearch(e.target.value)}
-                placeholder="Buscar por nombre..."
-                className="w-full pl-9 pr-9 py-2.5 rounded-lg border border-input bg-background text-sm focus:ring-2 focus:ring-primary/20 focus:border-primary transition-all"
-              />
-              {search && (
-                <button onClick={() => setSearch("")} className="absolute right-3 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground">
-                  <X className="w-4 h-4" />
-                </button>
+            <div className="flex flex-wrap items-center gap-3 mb-4">
+              <div className="relative flex-1 min-w-[220px] max-w-sm">
+                <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
+                <input
+                  type="text"
+                  value={search}
+                  onChange={(e) => setSearch(e.target.value)}
+                  placeholder="Buscar por nombre..."
+                  className="w-full pl-9 pr-9 py-2.5 rounded-lg border border-input bg-background text-sm focus:ring-2 focus:ring-primary/20 focus:border-primary transition-all"
+                />
+                {search && (
+                  <button onClick={() => setSearch("")} className="absolute right-3 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground">
+                    <X className="w-4 h-4" />
+                  </button>
+                )}
+              </div>
+              {!itemsLoading && (
+                <p className="text-sm text-muted-foreground sm:ml-auto">
+                  {filteredItems.length} {filteredItems.length === 1 ? "registro" : "registros"}
+                </p>
               )}
             </div>
           )}
@@ -323,18 +333,12 @@ export default function Admin() {
                           )}
                         </div>
                         <div className="flex gap-2 shrink-0">
-                          <button onClick={() => handleEdit(item)} className="p-2.5 rounded-lg bg-muted/50 hover:bg-muted transition-colors" title="Editar">
-                            <Pencil className="w-4 h-4 text-foreground" />
-                          </button>
+                          <IconActionButton icon={Pencil} onClick={() => handleEdit(item)} title="Editar" />
                           <ConfirmDialog
                             title="¿Eliminar este registro?"
                             description={`Se eliminará "${item.nombre || item.nombre_usuario || "este registro"}" permanentemente.`}
                             onConfirm={() => handleDelete(item.id)}
-                            trigger={
-                              <button className="p-2.5 rounded-lg bg-destructive/10 hover:bg-destructive/20 transition-colors" title="Eliminar">
-                                <Trash2 className="w-4 h-4 text-destructive" />
-                              </button>
-                            }
+                            trigger={<IconActionButton icon={Trash2} variant="destructive" title="Eliminar" />}
                           />
                         </div>
                       </div>
@@ -648,19 +652,21 @@ function CommentModerator() {
 
   return (
     <div>
-      <Tabs value={source} onValueChange={(v) => setSource(v as typeof source)} className="mb-4">
-        <TabsList>
-          <TabsTrigger value="experiencias">Turismo</TabsTrigger>
-          <TabsTrigger value="comercios">Comercios</TabsTrigger>
-        </TabsList>
-      </Tabs>
-      <Tabs value={filter} onValueChange={(v) => setFilter(v as typeof filter)} className="mb-6">
-        <TabsList>
-          <TabsTrigger value="pendiente">Pendientes</TabsTrigger>
-          <TabsTrigger value="aprobada">Aprobadas</TabsTrigger>
-          <TabsTrigger value="rechazada">Rechazadas</TabsTrigger>
-        </TabsList>
-      </Tabs>
+      <div className="flex flex-wrap items-center justify-between gap-3 mb-6">
+        <Tabs value={source} onValueChange={(v) => setSource(v as typeof source)}>
+          <TabsList>
+            <TabsTrigger value="experiencias">Turismo</TabsTrigger>
+            <TabsTrigger value="comercios">Comercios</TabsTrigger>
+          </TabsList>
+        </Tabs>
+        <Tabs value={filter} onValueChange={(v) => setFilter(v as typeof filter)}>
+          <TabsList>
+            <TabsTrigger value="pendiente">Pendientes</TabsTrigger>
+            <TabsTrigger value="aprobada">Aprobadas</TabsTrigger>
+            <TabsTrigger value="rechazada">Rechazadas</TabsTrigger>
+          </TabsList>
+        </Tabs>
+      </div>
       {loading ? (
         <div className="space-y-3">
           {Array.from({ length: 3 }).map((_, i) => (
@@ -715,11 +721,7 @@ function CommentModerator() {
                     title="¿Eliminar este comentario?"
                     description="Esta acción no se puede deshacer."
                     onConfirm={() => deleteComment(c.id)}
-                    trigger={
-                      <button className="p-2 bg-destructive/10 rounded-lg hover:bg-destructive/20 transition-colors">
-                        <Trash2 className="w-4 h-4 text-destructive" />
-                      </button>
-                    }
+                    trigger={<IconActionButton icon={Trash2} variant="destructive" title="Eliminar" />}
                   />
                 </div>
               </div>
@@ -831,25 +833,20 @@ function PaymentsManager() {
 
       {/* Extra info row */}
       <div className="flex flex-wrap items-center gap-4 mb-6">
+        {filter !== "todos" && (
+          <button onClick={() => setFilter("todos")} className="text-sm font-medium text-primary hover:underline">
+            Ver todos
+          </button>
+        )}
         <span className="text-sm text-muted-foreground">
           🔄 {stats.recurrentes} recurrentes
         </span>
         {stats.expirada > 0 && (
-          <span className="text-sm text-amber-400">
+          <span className="text-sm text-amber-600">
             ⚠️ {stats.expirada} por vencer / vencidas
           </span>
         )}
       </div>
-
-      {/* Filter pills */}
-      <Tabs value={filter} onValueChange={(v) => setFilter(v as typeof filter)} className="mb-6">
-        <TabsList>
-          <TabsTrigger value="todos">Todos</TabsTrigger>
-          <TabsTrigger value="activa">Activas</TabsTrigger>
-          <TabsTrigger value="pendiente">Pendientes</TabsTrigger>
-          <TabsTrigger value="rechazada">Rechazadas</TabsTrigger>
-        </TabsList>
-      </Tabs>
 
       {loading ? (
         <div className="space-y-3">
@@ -982,9 +979,7 @@ function NotificationsManager() {
                   </p>
                 </div>
                 {!n.leida && (
-                  <button onClick={() => markRead(n.id)} className="p-2 bg-primary/10 rounded-lg hover:bg-primary/20 transition-colors" title="Marcar como leída">
-                    <Check className="w-4 h-4 text-primary" />
-                  </button>
+                  <IconActionButton icon={Check} variant="primary" onClick={() => markRead(n.id)} title="Marcar como leída" />
                 )}
               </div>
             </Card>
