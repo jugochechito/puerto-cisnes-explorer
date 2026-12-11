@@ -2,8 +2,11 @@ import { useEffect, useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { useNavigate } from "react-router-dom";
 import { toast } from "sonner";
-import { Plus, Trash2, Pencil, Bell, Check, Menu, Search, X, Info, Phone, MapPin, HelpCircle } from "lucide-react";
+import { Plus, Trash2, Pencil, Bell, Check, Menu, Search, X, Info, Phone, MapPin, HelpCircle, Moon, Sun } from "lucide-react";
 import type { Session } from "@supabase/supabase-js";
+import "@fontsource-variable/manrope";
+import "@/styles/admin-glass.css";
+import heroCisnes from "@/assets/hero-cisnes.jpg";
 import GalleryCategoryManager from "@/components/admin/GalleryCategoryManager";
 import RestaurantDetailManager from "@/components/admin/RestaurantDetailManager";
 import UsersManager from "@/components/admin/UsersManager";
@@ -70,8 +73,20 @@ export default function Admin() {
   const [editItem, setEditItem] = useState<any | null>(null);
   const [sidebarCollapsed, setSidebarCollapsed] = useState(false);
   const [mobileSidebarOpen, setMobileSidebarOpen] = useState(false);
+  const [adminTheme, setAdminTheme] = useState<"light" | "dark">(() => {
+    if (typeof window === "undefined") return "light";
+    return localStorage.getItem("admin-theme") === "dark" ? "dark" : "light";
+  });
   const navigate = useNavigate();
   const isMobile = useIsMobile();
+
+  const toggleAdminTheme = () => {
+    setAdminTheme((prev) => {
+      const next = prev === "light" ? "dark" : "light";
+      localStorage.setItem("admin-theme", next);
+      return next;
+    });
+  };
 
   const checkAdminAccess = async (s: Session | null) => {
     if (!s) {
@@ -173,8 +188,9 @@ export default function Admin() {
     : items;
 
   return (
-    <div className="theme-turismo min-h-screen bg-background flex">
+    <div className="theme-glass h-screen overflow-hidden flex" data-theme={adminTheme}>
       <Seo title="Panel de administración" description="Panel de administración de Puerto Cisnes Turismo." noindex />
+      <img className="glass-bg-image" src={heroCisnes} alt="" aria-hidden="true" />
       {/* Mobile overlay */}
       {isMobile && mobileSidebarOpen && (
         <div className="fixed inset-0 z-30 bg-background/60 backdrop-blur-sm" onClick={() => setMobileSidebarOpen(false)} />
@@ -198,32 +214,41 @@ export default function Admin() {
       {/* Main content */}
       <main
         className={cn(
-          "flex-1 min-h-screen min-w-0 transition-all duration-300",
-          !isMobile && (sidebarCollapsed ? "ml-[68px]" : "ml-64")
+          "flex-1 h-screen min-w-0 flex flex-col p-3 md:p-5 transition-all duration-300",
+          !isMobile && (sidebarCollapsed ? "ml-[96px]" : "ml-[292px]")
         )}
       >
-        {/* Top bar */}
-        <header className="sticky top-0 z-20 h-16 bg-background/80 backdrop-blur-xl border-b border-border flex items-center justify-between px-6">
-          <div className="flex items-center gap-4">
-            {isMobile && (
-              <button onClick={() => setMobileSidebarOpen(true)} className="p-2 rounded-lg hover:bg-muted/50">
-                <Menu className="w-5 h-5 text-foreground" />
+        <div className="glass-stage flex-1 min-h-0 flex flex-col overflow-hidden">
+          {/* Top bar */}
+          <header className="shrink-0 h-16 flex items-center justify-between px-6 border-b border-border">
+            <div className="flex items-center gap-4">
+              {isMobile && (
+                <button onClick={() => setMobileSidebarOpen(true)} className="p-2 rounded-lg hover:bg-muted/50">
+                  <Menu className="w-5 h-5 text-foreground" />
+                </button>
+              )}
+              <h2 className="text-lg font-semibold text-foreground">{tabTitles[tab]}</h2>
+            </div>
+            <div className="flex items-center gap-3">
+              <button
+                onClick={toggleAdminTheme}
+                className="glass-pill-btn w-9 h-9 grid place-items-center text-foreground hover:bg-muted/50 transition-colors"
+                aria-label={adminTheme === "light" ? "Cambiar a tema oscuro" : "Cambiar a tema claro"}
+                title={adminTheme === "light" ? "Tema oscuro" : "Tema claro"}
+              >
+                {adminTheme === "light" ? <Moon className="w-4 h-4" /> : <Sun className="w-4 h-4" />}
               </button>
-            )}
-            <h2 className="text-lg font-semibold text-foreground">{tabTitles[tab]}</h2>
-          </div>
-          <div className="flex items-center gap-3">
-            {isContentTab && (
-              <Button onClick={() => { setEditItem(null); setShowForm(!showForm); }}>
-                <Plus className="w-4 h-4" /> {showForm ? "Cerrar" : "Agregar"}
-              </Button>
-            )}
-          </div>
-        </header>
+              {isContentTab && (
+                <Button onClick={() => { setEditItem(null); setShowForm(!showForm); }}>
+                  <Plus className="w-4 h-4" /> {showForm ? "Cerrar" : "Agregar"}
+                </Button>
+              )}
+            </div>
+          </header>
 
-        {/* Content area */}
-        <div className="p-6 max-w-7xl">
-          {tab === "overview" && <AdminOverview onNavigate={handleTabChange} />}
+          {/* Content area */}
+          <div className="flex-1 min-h-0 overflow-y-auto p-6 max-w-7xl">
+            {tab === "overview" && <AdminOverview onNavigate={handleTabChange} />}
 
           {/* Category sub-filters for comercios */}
           {tab === "comercios" && !showForm && (
@@ -363,6 +388,7 @@ export default function Admin() {
               )}
             </div>
           )}
+          </div>
         </div>
       </main>
     </div>

@@ -46,7 +46,7 @@ export default function AdminSidebar({ activeTab, onTabChange, onLogout, collaps
   return (
     <aside
       className={cn(
-        "fixed left-0 top-0 bottom-0 z-40 flex flex-col bg-card/95 backdrop-blur-xl border-r border-border transition-all duration-300",
+        "glass-sidebar fixed left-2 top-2 bottom-2 md:left-3 md:top-3 md:bottom-3 z-40 flex flex-col overflow-hidden rounded-2xl md:rounded-[26px] transition-all duration-300",
         collapsed ? "w-[68px]" : "w-64"
       )}
     >
