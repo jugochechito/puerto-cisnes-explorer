@@ -2,7 +2,7 @@ import { useEffect, useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { useNavigate } from "react-router-dom";
 import { toast } from "sonner";
-import { Plus, Trash2, Pencil, Bell, Check, Menu, Search, X } from "lucide-react";
+import { Plus, Trash2, Pencil, Bell, Check, Menu, Search, X, Info, Phone, MapPin, HelpCircle } from "lucide-react";
 import type { Session } from "@supabase/supabase-js";
 import GalleryCategoryManager from "@/components/admin/GalleryCategoryManager";
 import RestaurantDetailManager from "@/components/admin/RestaurantDetailManager";
@@ -11,6 +11,15 @@ import AdminSidebar, { type AdminTab } from "@/components/admin/AdminSidebar";
 import AdminOverview from "@/components/admin/AdminOverview";
 import ConfirmDialog from "@/components/admin/ConfirmDialog";
 import { Skeleton } from "@/components/ui/skeleton";
+import { Input } from "@/components/ui/input";
+import { Textarea } from "@/components/ui/textarea";
+import { Label } from "@/components/ui/label";
+import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
+import { Card } from "@/components/ui/card";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
 import { cn } from "@/lib/utils";
 import { useQuery } from "@tanstack/react-query";
 import { useIsMobile } from "@/hooks/use-mobile";
@@ -203,12 +212,9 @@ export default function Admin() {
           </div>
           <div className="flex items-center gap-3">
             {isContentTab && (
-              <button
-                onClick={() => { setEditItem(null); setShowForm(!showForm); }}
-                className="flex items-center gap-2 bg-primary text-primary-foreground px-4 py-2 rounded-lg text-sm font-medium hover:opacity-90 transition-opacity"
-              >
-                <Plus className="w-4 h-4" /> Agregar
-              </button>
+              <Button onClick={() => { setEditItem(null); setShowForm(!showForm); }}>
+                <Plus className="w-4 h-4" /> {showForm ? "Cerrar" : "Agregar"}
+              </Button>
             )}
           </div>
         </header>
@@ -303,14 +309,14 @@ export default function Admin() {
                           <p className="font-semibold text-foreground truncate">{item.nombre || item.nombre_usuario || "Sin nombre"}</p>
                           <p className="text-sm text-muted-foreground truncate mt-0.5">{item.descripcion || ""}</p>
                           {item.categoria && (
-                            <span className="text-xs px-2.5 py-1 rounded-full bg-muted text-muted-foreground mt-2 inline-block">
+                            <Badge variant="secondary" className="mt-2">
                               {comercioCategorias.find(c => c.value === item.categoria)?.label || item.categoria}
-                            </span>
+                            </Badge>
                           )}
                           {item.amenidades && item.amenidades.length > 0 && (
                             <div className="flex flex-wrap gap-1.5 mt-2">
                               {item.amenidades.map((a: string) => (
-                                <span key={a} className="text-[10px] px-2 py-0.5 rounded-full bg-primary/10 text-primary font-medium">{a}</span>
+                                <Badge key={a} variant="outline" className="text-[10px] border-primary/20 text-primary bg-primary/5">{a}</Badge>
                               ))}
                             </div>
                           )}
@@ -339,9 +345,16 @@ export default function Admin() {
                 </AnimatePresence>
               )}
               {!itemsLoading && filteredItems.length === 0 && (
-                <p className="text-center text-muted-foreground py-12">
-                  {search ? `Sin resultados para "${search}"` : "Sin registros"}
-                </p>
+                search ? (
+                  <p className="text-center text-muted-foreground py-12">Sin resultados para "{search}"</p>
+                ) : (
+                  <div className="text-center py-16">
+                    <p className="text-muted-foreground mb-4">Todavía no hay registros en esta sección.</p>
+                    <Button onClick={() => { setEditItem(null); setShowForm(true); }}>
+                      <Plus className="w-4 h-4" /> Agregar el primero
+                    </Button>
+                  </div>
+                )
               )}
             </div>
           )}
@@ -377,56 +390,73 @@ function AddForm({ tab, editItem, defaultCategoria, onDone, onCancel }: { tab: s
 
   const isHospedaje = form.categoria === "hospedaje";
 
-  const fields: Record<string, { key: string; label: string; type?: string; options?: { v: string; l: string }[] }[]> = {
+  type FieldDef = {
+    key: string;
+    label: string;
+    type?: "select" | "textarea";
+    options?: { v: string; l: string }[];
+    section: "basica" | "contacto" | "ubicacion";
+    placeholder?: string;
+    helper?: string;
+  };
+
+  const fields: Record<string, FieldDef[]> = {
     comercios: [
-      { key: "nombre", label: "Nombre" },
-      { key: "descripcion", label: "Descripción" },
-      { key: "slogan", label: "Slogan" },
-      { key: "categoria", label: "Categoría", type: "select", options: [{ v: "restaurantes", l: "Restaurantes" }, { v: "hospedaje", l: "Cabañas / Hospedaje" }, { v: "supermercados", l: "Supermercados" }, { v: "cafeteria", l: "Café / Pastelería" }, { v: "artesania", l: "Artesanía y souvenirs" }, { v: "arriendo", l: "Arriendo de vehículos y equipos" }, { v: "otros", l: "Otros Servicios" }] },
-      { key: "telefono", label: "Teléfono" },
-      { key: "whatsapp", label: "WhatsApp" },
-      { key: "instagram", label: "Instagram" },
-      { key: "facebook", label: "Facebook" },
-      { key: "direccion", label: "Dirección" },
-      { key: "horario", label: "Horario" },
-      { key: "mapa_iframe", label: "Iframe de Google Maps (pegar código embed)" },
+      { key: "nombre", label: "Nombre del negocio", section: "basica", placeholder: "Ej: Restaurante El Fogón" },
+      { key: "categoria", label: "Categoría", type: "select", section: "basica", options: [{ v: "restaurantes", l: "Restaurantes" }, { v: "hospedaje", l: "Cabañas / Hospedaje" }, { v: "supermercados", l: "Supermercados" }, { v: "cafeteria", l: "Café / Pastelería" }, { v: "artesania", l: "Artesanía y souvenirs" }, { v: "arriendo", l: "Arriendo de vehículos y equipos" }, { v: "otros", l: "Otros Servicios" }] },
+      { key: "slogan", label: "Slogan", section: "basica", placeholder: "Una frase corta y llamativa" },
+      { key: "descripcion", label: "Descripción", type: "textarea", section: "basica", placeholder: "Cuéntale a los visitantes qué ofrece este negocio" },
+      { key: "telefono", label: "Teléfono", section: "contacto", placeholder: "+56 9 1234 5678" },
+      { key: "whatsapp", label: "WhatsApp", section: "contacto", placeholder: "+56 9 1234 5678" },
+      { key: "instagram", label: "Instagram", section: "contacto", placeholder: "@usuario o link completo" },
+      { key: "facebook", label: "Facebook", section: "contacto", placeholder: "Nombre de página o link completo" },
+      { key: "direccion", label: "Dirección", section: "ubicacion", placeholder: "Calle y número" },
+      { key: "horario", label: "Horario de atención", section: "ubicacion", placeholder: "Ej: Lun a Sáb, 10:00–20:00" },
+      { key: "mapa_iframe", label: "Mapa de ubicación", type: "textarea", section: "ubicacion", helper: "En Google Maps: busca el lugar, toca Compartir → Insertar un mapa → Copiar HTML, y pega aquí ese código." },
     ],
     transporte: [
-      { key: "nombre", label: "Nombre" },
-      { key: "descripcion", label: "Descripción" },
-      { key: "telefono", label: "Teléfono" },
-      { key: "whatsapp", label: "WhatsApp" },
-      { key: "sitio_web", label: "Sitio Web" },
-      { key: "instagram", label: "Instagram" },
-      { key: "facebook", label: "Facebook" },
-      { key: "mapa_iframe", label: "Iframe de Google Maps (pegar código embed)" },
+      { key: "nombre", label: "Nombre del servicio", section: "basica", placeholder: "Ej: Transfer Puerto Cisnes" },
+      { key: "descripcion", label: "Descripción", type: "textarea", section: "basica", placeholder: "Describe las rutas, horarios o tipo de servicio" },
+      { key: "telefono", label: "Teléfono", section: "contacto", placeholder: "+56 9 1234 5678" },
+      { key: "whatsapp", label: "WhatsApp", section: "contacto", placeholder: "+56 9 1234 5678" },
+      { key: "sitio_web", label: "Sitio web", section: "contacto", placeholder: "https://..." },
+      { key: "instagram", label: "Instagram", section: "contacto", placeholder: "@usuario o link completo" },
+      { key: "facebook", label: "Facebook", section: "contacto", placeholder: "Nombre de página o link completo" },
+      { key: "mapa_iframe", label: "Mapa de ubicación", type: "textarea", section: "ubicacion", helper: "En Google Maps: busca el lugar, toca Compartir → Insertar un mapa → Copiar HTML, y pega aquí ese código." },
     ],
     experiencias: [
-      { key: "nombre", label: "Nombre" },
-      { key: "descripcion", label: "Descripción" },
-      { key: "categoria", label: "Categoría", type: "select", options: [{ v: "trekking", l: "Trekking" }, { v: "lancha", l: "Lancha" }, { v: "pesca", l: "Pesca" }, { v: "otro", l: "Otro" }] },
-      { key: "dificultad", label: "Dificultad", type: "select", options: [{ v: "facil", l: "Fácil" }, { v: "moderado", l: "Moderado" }, { v: "dificil", l: "Difícil" }] },
-      { key: "duracion", label: "Duración" },
-      { key: "direccion", label: "Dirección" },
-      { key: "mapa_iframe", label: "Iframe de Google Maps (pegar código embed)" },
-      { key: "telefono", label: "Teléfono" },
-      { key: "whatsapp", label: "WhatsApp" },
+      { key: "nombre", label: "Nombre de la experiencia", section: "basica", placeholder: "Ej: Trekking Cerro La Picada" },
+      { key: "categoria", label: "Categoría", type: "select", section: "basica", options: [{ v: "trekking", l: "Trekking" }, { v: "lancha", l: "Lancha" }, { v: "pesca", l: "Pesca" }, { v: "otro", l: "Otro" }] },
+      { key: "dificultad", label: "Dificultad", type: "select", section: "basica", options: [{ v: "facil", l: "Fácil" }, { v: "moderado", l: "Moderado" }, { v: "dificil", l: "Difícil" }] },
+      { key: "duracion", label: "Duración", section: "basica", placeholder: "Ej: 3 horas" },
+      { key: "descripcion", label: "Descripción", type: "textarea", section: "basica", placeholder: "Describe la actividad, qué incluye y qué esperar" },
+      { key: "telefono", label: "Teléfono", section: "contacto", placeholder: "+56 9 1234 5678" },
+      { key: "whatsapp", label: "WhatsApp", section: "contacto", placeholder: "+56 9 1234 5678" },
+      { key: "direccion", label: "Dirección / punto de encuentro", section: "ubicacion", placeholder: "Calle y número, o referencia" },
+      { key: "mapa_iframe", label: "Mapa de ubicación", type: "textarea", section: "ubicacion", helper: "En Google Maps: busca el lugar, toca Compartir → Insertar un mapa → Copiar HTML, y pega aquí ese código." },
     ],
     servicios_turisticos: [
-      { key: "nombre", label: "Nombre" },
-      { key: "descripcion", label: "Descripción" },
-      { key: "tipo_servicio", label: "Tipo de servicio", type: "select", options: [{ v: "tour", l: "Tour guiado" }, { v: "kayak", l: "Kayak" }, { v: "cabalgata", l: "Cabalgata" }, { v: "pesca", l: "Pesca deportiva" }, { v: "navegacion", l: "Navegación" }, { v: "avistamiento", l: "Avistamiento" }, { v: "otro", l: "Otro" }] },
-      { key: "precio", label: "Precio (ej: $25.000 CLP)" },
-      { key: "horario", label: "Horario" },
-      { key: "sitio_web", label: "Sitio Web" },
-      { key: "direccion", label: "Dirección" },
-      { key: "mapa_iframe", label: "Iframe de Google Maps (pegar código embed)" },
-      { key: "telefono", label: "Teléfono" },
-      { key: "whatsapp", label: "WhatsApp" },
-      { key: "instagram", label: "Instagram" },
-      { key: "facebook", label: "Facebook" },
+      { key: "nombre", label: "Nombre del servicio", section: "basica", placeholder: "Ej: Tour en Kayak por el Fiordo" },
+      { key: "tipo_servicio", label: "Tipo de servicio", type: "select", section: "basica", options: [{ v: "tour", l: "Tour guiado" }, { v: "kayak", l: "Kayak" }, { v: "cabalgata", l: "Cabalgata" }, { v: "pesca", l: "Pesca deportiva" }, { v: "navegacion", l: "Navegación" }, { v: "avistamiento", l: "Avistamiento" }, { v: "otro", l: "Otro" }] },
+      { key: "precio", label: "Precio", section: "basica", placeholder: "Ej: $25.000 CLP por persona" },
+      { key: "horario", label: "Horario", section: "basica", placeholder: "Ej: Todos los días, 09:00–18:00" },
+      { key: "descripcion", label: "Descripción", type: "textarea", section: "basica", placeholder: "Describe el servicio, qué incluye y qué esperar" },
+      { key: "telefono", label: "Teléfono", section: "contacto", placeholder: "+56 9 1234 5678" },
+      { key: "whatsapp", label: "WhatsApp", section: "contacto", placeholder: "+56 9 1234 5678" },
+      { key: "sitio_web", label: "Sitio web", section: "contacto", placeholder: "https://..." },
+      { key: "instagram", label: "Instagram", section: "contacto", placeholder: "@usuario o link completo" },
+      { key: "facebook", label: "Facebook", section: "contacto", placeholder: "Nombre de página o link completo" },
+      { key: "direccion", label: "Dirección / punto de encuentro", section: "ubicacion", placeholder: "Calle y número, o referencia" },
+      { key: "mapa_iframe", label: "Mapa de ubicación", type: "textarea", section: "ubicacion", helper: "En Google Maps: busca el lugar, toca Compartir → Insertar un mapa → Copiar HTML, y pega aquí ese código." },
     ],
   };
+
+  const sectionInfo: Record<FieldDef["section"], { label: string; icon: typeof Info }> = {
+    basica: { label: "Información básica", icon: Info },
+    contacto: { label: "Contacto y redes sociales", icon: Phone },
+    ubicacion: { label: "Ubicación y horario", icon: MapPin },
+  };
+  const sectionOrder: FieldDef["section"][] = ["basica", "contacto", "ubicacion"];
 
   const toggleAmenidad = (a: string) => {
     setAmenidades(prev => prev.includes(a) ? prev.filter(x => x !== a) : [...prev, a]);
@@ -465,37 +495,79 @@ function AddForm({ tab, editItem, defaultCategoria, onDone, onCancel }: { tab: s
     setSaving(false);
   };
 
+  const tabFields = fields[tab] || [];
+
   return (
-    <div className="bg-card border border-border rounded-xl p-6 mb-6">
-      <div className="flex items-center justify-between mb-5">
-        <h3 className="font-heading text-lg font-semibold text-foreground">{isEdit ? "Editar registro" : "Nuevo registro"}</h3>
-        <button onClick={onCancel} className="text-sm text-muted-foreground hover:text-foreground transition-colors">Cancelar</button>
+    <Card className="p-6 mb-6">
+      <div className="flex items-center justify-between mb-6">
+        <div>
+          <h3 className="font-heading text-lg font-semibold text-foreground">{isEdit ? "Editar registro" : "Nuevo registro"}</h3>
+          <p className="text-sm text-muted-foreground mt-0.5">Completa la información que quieras mostrar públicamente. Solo el nombre es obligatorio.</p>
+        </div>
+        <Button variant="ghost" size="sm" onClick={onCancel}>Cancelar</Button>
       </div>
-      <div className="grid sm:grid-cols-2 gap-4">
-        {(fields[tab] || []).map((f) => (
-          <div key={f.key} className={f.key === "mapa_iframe" ? "sm:col-span-2" : ""}>
-            <label className="text-sm text-muted-foreground block mb-1.5">{f.label}</label>
-            {f.type === "select" ? (
-              <select value={form[f.key] || ""} onChange={(e) => setForm({ ...form, [f.key]: e.target.value })}
-                className="w-full px-3 py-2.5 rounded-lg border border-input bg-background text-sm focus:ring-2 focus:ring-primary/20 focus:border-primary transition-all">
-                <option value="">Seleccionar</option>
-                {f.options?.map((o) => <option key={o.v} value={o.v}>{o.l}</option>)}
-              </select>
-            ) : f.key === "mapa_iframe" ? (
-              <textarea value={form[f.key] || ""} onChange={(e) => setForm({ ...form, [f.key]: e.target.value })}
-                placeholder='<iframe src="https://www.google.com/maps/embed?..." ...></iframe>'
-                rows={3}
-                className="w-full px-3 py-2.5 rounded-lg border border-input bg-background text-sm focus:ring-2 focus:ring-primary/20 focus:border-primary transition-all" />
-            ) : (
-              <input type="text" value={form[f.key] || ""} onChange={(e) => setForm({ ...form, [f.key]: e.target.value })}
-                className="w-full px-3 py-2.5 rounded-lg border border-input bg-background text-sm focus:ring-2 focus:ring-primary/20 focus:border-primary transition-all" />
-            )}
-          </div>
-        ))}
+
+      <div className="space-y-7">
+        {sectionOrder.map((sectionKey) => {
+          const sectionFields = tabFields.filter((f) => f.section === sectionKey);
+          if (sectionFields.length === 0) return null;
+          const { label, icon: SectionIcon } = sectionInfo[sectionKey];
+          return (
+            <div key={sectionKey}>
+              <div className="flex items-center gap-2 mb-3 text-primary">
+                <SectionIcon className="w-4 h-4" />
+                <h4 className="text-xs font-semibold uppercase tracking-wider">{label}</h4>
+              </div>
+              <div className="grid sm:grid-cols-2 gap-4">
+                {sectionFields.map((f) => (
+                  <div key={f.key} className={f.type === "textarea" ? "sm:col-span-2" : ""}>
+                    <Label className="text-sm text-muted-foreground font-normal mb-1.5 flex items-center gap-1.5">
+                      {f.label}
+                      {f.helper && (
+                        <Tooltip>
+                          <TooltipTrigger asChild>
+                            <button type="button" className="text-muted-foreground/70 hover:text-foreground">
+                              <HelpCircle className="w-3.5 h-3.5" />
+                            </button>
+                          </TooltipTrigger>
+                          <TooltipContent className="max-w-xs">{f.helper}</TooltipContent>
+                        </Tooltip>
+                      )}
+                    </Label>
+                    {f.type === "select" ? (
+                      <Select value={form[f.key] || ""} onValueChange={(v) => setForm({ ...form, [f.key]: v })}>
+                        <SelectTrigger>
+                          <SelectValue placeholder="Seleccionar" />
+                        </SelectTrigger>
+                        <SelectContent>
+                          {f.options?.map((o) => <SelectItem key={o.v} value={o.v}>{o.l}</SelectItem>)}
+                        </SelectContent>
+                      </Select>
+                    ) : f.type === "textarea" ? (
+                      <Textarea
+                        value={form[f.key] || ""}
+                        onChange={(e) => setForm({ ...form, [f.key]: e.target.value })}
+                        placeholder={f.key === "mapa_iframe" ? '<iframe src="https://www.google.com/maps/embed?..." ...></iframe>' : f.placeholder}
+                        rows={f.key === "mapa_iframe" ? 3 : 4}
+                      />
+                    ) : (
+                      <Input
+                        type="text"
+                        value={form[f.key] || ""}
+                        onChange={(e) => setForm({ ...form, [f.key]: e.target.value })}
+                        placeholder={f.placeholder}
+                      />
+                    )}
+                  </div>
+                ))}
+              </div>
+            </div>
+          );
+        })}
 
         {tab === "comercios" && isHospedaje && (
-          <div className="sm:col-span-2">
-            <label className="text-sm text-muted-foreground block mb-2">Servicios / Amenidades</label>
+          <div>
+            <h4 className="text-xs font-semibold uppercase tracking-wider text-primary mb-3">Servicios y amenidades</h4>
             <div className="flex flex-wrap gap-2">
               {AMENIDADES_OPTIONS.map((a) => (
                 <button
@@ -516,18 +588,25 @@ function AddForm({ tab, editItem, defaultCategoria, onDone, onCancel }: { tab: s
           </div>
         )}
 
-        <div className="sm:col-span-2">
-          <label className="text-sm text-muted-foreground block mb-1.5">Foto {isEdit && "(dejar vacío para mantener)"}</label>
-          <input type="file" accept="image/*" onChange={(e) => setFile(e.target.files?.[0] || null)} className="text-sm" />
+        <div>
+          <h4 className="text-xs font-semibold uppercase tracking-wider text-primary mb-3">Foto principal</h4>
+          {isEdit && editItem?.foto_url && !file && (
+            <div className="flex items-center gap-3 mb-3">
+              <img src={editItem.foto_url} alt="Foto actual" className="w-14 h-14 object-cover rounded-lg border border-border" />
+              <p className="text-xs text-muted-foreground">Foto actual. Sube una nueva solo si quieres reemplazarla.</p>
+            </div>
+          )}
+          <input type="file" accept="image/*" onChange={(e) => setFile(e.target.files?.[0] || null)} className="text-sm text-muted-foreground" />
         </div>
-        <div className="sm:col-span-2 pt-2">
-          <button onClick={save} disabled={saving}
-            className="bg-primary text-primary-foreground px-6 py-2.5 rounded-lg text-sm font-medium disabled:opacity-50 hover:opacity-90 transition-opacity">
+
+        <div className="pt-2 flex items-center gap-3">
+          <Button onClick={save} disabled={saving || !form.nombre}>
             {saving ? "Guardando..." : isEdit ? "Actualizar" : "Guardar"}
-          </button>
+          </Button>
+          {!form.nombre && <p className="text-xs text-muted-foreground">Ingresa al menos el nombre para guardar.</p>}
         </div>
       </div>
-    </div>
+    </Card>
   );
 }
 
@@ -568,53 +647,35 @@ function CommentModerator() {
 
   return (
     <div>
-      <div className="flex flex-wrap gap-2 mb-4">
-        {([
-          { key: "experiencias", label: "Turismo" },
-          { key: "comercios", label: "Comercios" },
-        ] as const).map((item) => (
-          <button
-            key={item.key}
-            onClick={() => setSource(item.key)}
-            className={cn(
-              "px-4 py-2 rounded-lg text-sm font-medium transition-all border",
-              source === item.key ? "border-primary bg-primary/10 text-primary" : "border-border bg-card text-muted-foreground hover:text-foreground"
-            )}
-          >
-            {item.label}
-          </button>
-        ))}
-      </div>
-      <div className="flex flex-wrap gap-2 mb-6">
-        {(["pendiente", "aprobada", "rechazada"] as const).map((f) => (
-          <button
-            key={f}
-            onClick={() => setFilter(f)}
-            className={cn(
-              "px-4 py-2 rounded-lg text-sm font-medium transition-all border",
-              filter === f ? "border-primary bg-primary/10 text-primary" : "border-border bg-card text-muted-foreground hover:text-foreground"
-            )}
-          >
-            {f.charAt(0).toUpperCase() + f.slice(1)}s
-          </button>
-        ))}
-      </div>
+      <Tabs value={source} onValueChange={(v) => setSource(v as typeof source)} className="mb-4">
+        <TabsList>
+          <TabsTrigger value="experiencias">Turismo</TabsTrigger>
+          <TabsTrigger value="comercios">Comercios</TabsTrigger>
+        </TabsList>
+      </Tabs>
+      <Tabs value={filter} onValueChange={(v) => setFilter(v as typeof filter)} className="mb-6">
+        <TabsList>
+          <TabsTrigger value="pendiente">Pendientes</TabsTrigger>
+          <TabsTrigger value="aprobada">Aprobadas</TabsTrigger>
+          <TabsTrigger value="rechazada">Rechazadas</TabsTrigger>
+        </TabsList>
+      </Tabs>
       {loading ? (
         <div className="space-y-3">
           {Array.from({ length: 3 }).map((_, i) => (
-            <div key={i} className="bg-card border border-border rounded-xl p-5 space-y-2">
+            <Card key={i} className="p-5 space-y-2">
               <Skeleton className="h-4 w-1/4" />
               <Skeleton className="h-3 w-full" />
               <Skeleton className="h-3 w-2/3" />
-            </div>
+            </Card>
           ))}
         </div>
       ) : comments.length === 0 ? (
-        <p className="text-muted-foreground text-center py-12">Sin comentarios {filter}s</p>
+        <p className="text-muted-foreground text-center py-12">No hay comentarios {filter}s por aquí.</p>
       ) : (
         <div className="space-y-3">
           {comments.map((c: any) => (
-            <div key={c.id} className="bg-card border border-border rounded-xl p-5">
+            <Card key={c.id} className="p-5">
               <div className="flex items-start justify-between gap-3">
                 <div className="flex-1 min-w-0">
                   <div className="flex items-center gap-2 mb-1">
@@ -641,18 +702,12 @@ function CommentModerator() {
                 <div className="flex gap-2 shrink-0">
                   {filter === "pendiente" && (
                     <>
-                      <button
-                        onClick={() => updateStatus(c.id, "aprobada")}
-                        className="px-3 py-2 text-xs bg-primary/15 text-primary rounded-lg hover:bg-primary/25 font-medium transition-colors"
-                      >
+                      <Button size="sm" variant="outline" className="text-xs h-8 border-primary/30 text-primary hover:bg-primary/10" onClick={() => updateStatus(c.id, "aprobada")}>
                         Aprobar
-                      </button>
-                      <button
-                        onClick={() => updateStatus(c.id, "rechazada")}
-                        className="px-3 py-2 text-xs bg-destructive/15 text-destructive rounded-lg hover:bg-destructive/25 font-medium transition-colors"
-                      >
+                      </Button>
+                      <Button size="sm" variant="outline" className="text-xs h-8 border-destructive/30 text-destructive hover:bg-destructive/10" onClick={() => updateStatus(c.id, "rechazada")}>
                         Rechazar
-                      </button>
+                      </Button>
                     </>
                   )}
                   <ConfirmDialog
@@ -667,7 +722,7 @@ function CommentModerator() {
                   />
                 </div>
               </div>
-            </div>
+            </Card>
           ))}
         </div>
       )}
@@ -786,25 +841,26 @@ function PaymentsManager() {
       </div>
 
       {/* Filter pills */}
-      <div className="flex flex-wrap gap-2 mb-6">
-        {(["todos", "activa", "pendiente", "rechazada"] as const).map((f) => (
-          <button
-            key={f}
-            onClick={() => setFilter(f)}
-            className={cn(
-              "px-4 py-2 rounded-lg text-sm font-medium transition-all border",
-              filter === f ? "border-primary bg-primary/10 text-primary" : "border-border bg-card text-muted-foreground hover:text-foreground"
-            )}
-          >
-            {f === "todos" ? "Todos" : f.charAt(0).toUpperCase() + f.slice(1)}
-          </button>
-        ))}
-      </div>
+      <Tabs value={filter} onValueChange={(v) => setFilter(v as typeof filter)} className="mb-6">
+        <TabsList>
+          <TabsTrigger value="todos">Todos</TabsTrigger>
+          <TabsTrigger value="activa">Activas</TabsTrigger>
+          <TabsTrigger value="pendiente">Pendientes</TabsTrigger>
+          <TabsTrigger value="rechazada">Rechazadas</TabsTrigger>
+        </TabsList>
+      </Tabs>
 
       {loading ? (
-        <p className="text-muted-foreground text-center py-12">Cargando...</p>
+        <div className="space-y-3">
+          {Array.from({ length: 3 }).map((_, i) => (
+            <Card key={i} className="p-5 space-y-2">
+              <Skeleton className="h-4 w-1/3" />
+              <Skeleton className="h-3 w-1/2" />
+            </Card>
+          ))}
+        </div>
       ) : pagos.length === 0 ? (
-        <p className="text-muted-foreground text-center py-12">Sin pagos registrados</p>
+        <p className="text-muted-foreground text-center py-12">Sin pagos registrados todavía.</p>
       ) : (
         <div className="space-y-3">
           {pagos.map((p: any) => {
@@ -812,10 +868,7 @@ function PaymentsManager() {
             const comercio = p.comercio_id ? comercios[p.comercio_id] : null;
             const expiringSoon = p.fecha_fin && isExpiringSoon(p.fecha_fin);
             return (
-              <div key={p.id} className={cn(
-                "bg-card border rounded-xl p-5 transition-colors",
-                expiringSoon ? "border-amber-500/40" : "border-border"
-              )}>
+              <Card key={p.id} className={cn("p-5 transition-colors", expiringSoon && "border-amber-500/40")}>
                 <div className="flex items-start justify-between gap-3">
                   <div className="flex-1 min-w-0">
                     {perfil ? (
@@ -849,12 +902,12 @@ function PaymentsManager() {
                     </p>
                   </div>
                   <div className="flex flex-col items-end gap-2 shrink-0">
-                    <span className={cn("px-3 py-1.5 rounded-full text-xs font-semibold border", estadoBadge[p.estado] || "bg-muted text-muted-foreground border-border")}>
+                    <Badge className={cn("font-semibold", estadoBadge[p.estado] || "bg-muted text-muted-foreground border-border")} variant="outline">
                       {p.estado}
-                    </span>
+                    </Badge>
                   </div>
                 </div>
-              </div>
+              </Card>
             );
           })}
         </div>
@@ -896,22 +949,26 @@ function NotificationsManager() {
           {unreadCount > 0 ? `${unreadCount} sin leer` : "Todo al día ✨"}
         </p>
         {unreadCount > 0 && (
-          <button onClick={markAllRead} className="text-sm text-primary hover:underline font-medium">
+          <Button variant="ghost" size="sm" onClick={markAllRead}>
             Marcar todas como leídas
-          </button>
+          </Button>
         )}
       </div>
       {loading ? (
-        <p className="text-muted-foreground text-center py-12">Cargando...</p>
+        <div className="space-y-3">
+          {Array.from({ length: 3 }).map((_, i) => (
+            <Card key={i} className="p-5 space-y-2">
+              <Skeleton className="h-4 w-1/3" />
+              <Skeleton className="h-3 w-2/3" />
+            </Card>
+          ))}
+        </div>
       ) : notifs.length === 0 ? (
-        <p className="text-muted-foreground text-center py-12">Sin notificaciones</p>
+        <p className="text-muted-foreground text-center py-12">No tienes notificaciones por ahora.</p>
       ) : (
         <div className="space-y-3">
           {notifs.map((n: any) => (
-            <div key={n.id} className={cn(
-              "bg-card border rounded-xl p-5 transition-colors",
-              !n.leida ? "border-primary/40 bg-primary/5" : "border-border"
-            )}>
+            <Card key={n.id} className={cn("p-5 transition-colors", !n.leida && "border-primary/40 bg-primary/5")}>
               <div className="flex items-start justify-between gap-3">
                 <div className="flex-1 min-w-0">
                   <div className="flex items-center gap-2 mb-1">
@@ -929,7 +986,7 @@ function NotificationsManager() {
                   </button>
                 )}
               </div>
-            </div>
+            </Card>
           ))}
         </div>
       )}
