@@ -10,6 +10,7 @@ import UsersManager from "@/components/admin/UsersManager";
 import AdminSidebar, { type AdminTab } from "@/components/admin/AdminSidebar";
 import AdminOverview from "@/components/admin/AdminOverview";
 import ConfirmDialog from "@/components/admin/ConfirmDialog";
+import FileInputButton from "@/components/admin/FileInputButton";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
@@ -171,7 +172,7 @@ export default function Admin() {
     : items;
 
   return (
-    <div className="min-h-screen bg-background flex">
+    <div className="theme-turismo min-h-screen bg-background flex">
       <Seo title="Panel de administración" description="Panel de administración de Puerto Cisnes Turismo." noindex />
       {/* Mobile overlay */}
       {isMobile && mobileSidebarOpen && (
@@ -596,7 +597,7 @@ function AddForm({ tab, editItem, defaultCategoria, onDone, onCancel }: { tab: s
               <p className="text-xs text-muted-foreground">Foto actual. Sube una nueva solo si quieres reemplazarla.</p>
             </div>
           )}
-          <input type="file" accept="image/*" onChange={(e) => setFile(e.target.files?.[0] || null)} className="text-sm text-muted-foreground" />
+          <FileInputButton value={file} onChange={setFile} />
         </div>
 
         <div className="pt-2 flex items-center gap-3">

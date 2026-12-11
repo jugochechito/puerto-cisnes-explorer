@@ -3,6 +3,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
 import { Plus, Trash2, Image, FolderOpen, ArrowLeft, Pencil, X, Check, Clock } from "lucide-react";
 import ConfirmDialog from "@/components/admin/ConfirmDialog";
+import FileInputButton from "@/components/admin/FileInputButton";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -258,7 +259,7 @@ export default function GalleryCategoryManager() {
             </div>
             <div>
               <Label className="text-xs text-muted-foreground font-normal block mb-1">Foto de portada {editingCat && "(dejar vacío para mantener)"}</Label>
-              <input type="file" accept="image/*" onChange={(e) => setCatCoverFile(e.target.files?.[0] || null)} className="text-sm text-muted-foreground" />
+              <FileInputButton value={catCoverFile} onChange={setCatCoverFile} />
             </div>
             <div className="flex items-end">
               <Button onClick={saveCat} disabled={saving || !catName.trim()}>
@@ -329,7 +330,7 @@ export default function GalleryCategoryManager() {
       <Card className="p-4 mb-4 flex flex-wrap items-end gap-3">
         <div className="flex-1 min-w-[150px]">
           <Label className="text-xs text-muted-foreground font-normal block mb-1">Foto</Label>
-          <input type="file" accept="image/*" onChange={(e) => setPhotoFile(e.target.files?.[0] || null)} className="text-sm text-muted-foreground" />
+          <FileInputButton value={photoFile} onChange={setPhotoFile} label="Elegir imagen" />
         </div>
         <div className="flex-1 min-w-[150px]">
           <Label className="text-xs text-muted-foreground font-normal block mb-1">Descripción (opcional)</Label>
