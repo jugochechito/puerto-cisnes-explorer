@@ -5,6 +5,7 @@ import { toast } from "sonner";
 import BotonGoogle, { SeparadorO } from "@/components/BotonGoogle";
 import { UserPlus, ArrowLeft } from "lucide-react";
 import Seo from "@/components/Seo";
+import { useGlassTheme } from "@/hooks/useGlassTheme";
 
 export default function Registro() {
   const [email, setEmail] = useState("");
@@ -12,6 +13,7 @@ export default function Registro() {
   const [confirmPassword, setConfirmPassword] = useState("");
   const [loading, setLoading] = useState(false);
   const navigate = useNavigate();
+  const [theme] = useGlassTheme();
 
   const handleRegister = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -39,7 +41,7 @@ export default function Registro() {
   };
 
   return (
-    <div className="theme-turismo min-h-screen flex items-center justify-center section-padding relative bg-background">
+    <div className="theme-glass min-h-screen flex items-center justify-center section-padding relative" data-theme={theme}>
       <Seo title="Crear cuenta" description="Crea tu cuenta para registrar tu negocio en la guía turística de Puerto Cisnes." noindex />
       <Link to="/" className="absolute top-6 left-6 flex items-center gap-2 text-sm text-muted-foreground hover:text-foreground transition-colors">
         <ArrowLeft className="w-4 h-4" /> Volver al inicio

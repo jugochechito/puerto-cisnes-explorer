@@ -8,6 +8,7 @@ import PieDePagina from "@/components/turismo/PieDePagina";
 import { Visor } from "@/components/ficha/Ficha";
 import { claseCampo } from "@/components/panel/Panel";
 import Seo from "@/components/Seo";
+import { useGlassTheme } from "@/hooks/useGlassTheme";
 
 export default function Galeria() {
   const [fotos, setFotos] = useState<any[]>([]);
@@ -20,6 +21,7 @@ export default function Galeria() {
   const [categoriaId, setCategoriaId] = useState<string>("");
   const [file, setFile] = useState<File | null>(null);
   const [selectedImg, setSelectedImg] = useState<number | null>(null);
+  const [theme] = useGlassTheme();
 
   const fetchData = async () => {
     const [fotosRes, catsRes] = await Promise.all([
@@ -70,7 +72,7 @@ export default function Galeria() {
   useEffect(() => () => { if (vistaPrevia) URL.revokeObjectURL(vistaPrevia); }, [vistaPrevia]);
 
   return (
-    <div className="theme-turismo min-h-screen flex flex-col">
+    <div className="theme-glass min-h-screen flex flex-col" data-theme={theme}>
       <Seo
         title="Galería de fotos — Mi Puerto Cisnes"
         description="Fotos de Puerto Cisnes compartidas por visitantes y vecinos: paisajes, fiordos y vida del pueblo en la Patagonia chilena."
@@ -80,7 +82,7 @@ export default function Galeria() {
 
       <main className="flex-1">
         {/* Cabecera breve con el llamado a compartir */}
-        <section className="bg-[#E7EFE8]">
+        <section className="bg-secondary">
           <div className="max-w-6xl mx-auto px-4 py-10 md:py-14 flex flex-col md:flex-row md:items-end justify-between gap-6">
             <div>
               <p className="text-sm font-semibold text-primary mb-2">Galería de la comunidad</p>

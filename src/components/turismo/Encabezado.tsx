@@ -1,6 +1,7 @@
 import { Link } from "react-router-dom";
 import { LayoutDashboard, Store } from "lucide-react";
 import Buscador from "./Buscador";
+import ThemeToggle from "@/components/ThemeToggle";
 import { useHaySesion } from "@/hooks/useHaySesion";
 
 /** Acceso para negocios: "Mi panel" si ya inició sesión, si no "¿Tienes un negocio?". */
@@ -28,12 +29,13 @@ export function AccesoNegocios({ claro = false, compacto = false }: { claro?: bo
 /** Barra superior fija y simple: logo, buscador (opcional) y acceso para negocios. */
 export default function Encabezado({ conBuscador = true, valorBusqueda = "" }: { conBuscador?: boolean; valorBusqueda?: string }) {
   return (
-    <header className="sticky top-0 z-40 bg-background/95 backdrop-blur border-b border-black/5">
+    <header className="sticky top-0 z-40 bg-card border-b border-border">
       <div className="max-w-6xl mx-auto px-4 h-16 flex items-center gap-3 md:gap-6">
         <Link to="/" className="shrink-0 font-heading text-lg md:text-xl font-bold text-primary">
           Puerto Cisnes
         </Link>
         <div className="flex-1 min-w-0">{conBuscador && <div className="max-w-xl"><Buscador key={valorBusqueda} valorInicial={valorBusqueda} /></div>}</div>
+        <ThemeToggle />
         <AccesoNegocios compacto />
       </div>
     </header>

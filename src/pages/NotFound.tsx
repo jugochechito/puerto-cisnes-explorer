@@ -2,11 +2,13 @@ import { Link } from "react-router-dom";
 import Encabezado from "@/components/turismo/Encabezado";
 import PieDePagina from "@/components/turismo/PieDePagina";
 import Seo from "@/components/Seo";
+import { useGlassTheme } from "@/hooks/useGlassTheme";
 
 /** Página que no existe: lo lleva de vuelta a buscar, sin dejarlo en un callejón sin salida. */
 export default function NotFound() {
+  const [theme] = useGlassTheme();
   return (
-    <div className="theme-turismo min-h-screen flex flex-col">
+    <div className="theme-glass min-h-screen flex flex-col" data-theme={theme}>
       <Seo title="Página no encontrada" description="Esta página no existe en Puerto Cisnes Turismo." noindex />
       <Encabezado />
       <main className="flex-1 flex items-center justify-center px-4 py-20">

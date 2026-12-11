@@ -24,11 +24,11 @@ export default function Buscador({ valorInicial = "", grande = false, autoFocus 
     <form onSubmit={enviar} role="search" className="w-full">
       <label htmlFor="buscador" className="sr-only">Buscar en Puerto Cisnes</label>
       <div
-        className={`flex items-center gap-2 bg-white rounded-full shadow-lg ring-1 ring-black/5 focus-within:ring-2 focus-within:ring-primary ${
+        className={`flex items-center gap-2 bg-card rounded-full shadow-lg ring-1 ring-black/5 focus-within:ring-2 focus-within:ring-primary ${
           grande ? "pl-5 pr-1.5 py-1.5" : "pl-4 pr-1 py-1"
         }`}
       >
-        <Search className={`${grande ? "w-5 h-5" : "w-4 h-4 hidden sm:block"} text-neutral-500 shrink-0`} aria-hidden="true" />
+        <Search className={`${grande ? "w-5 h-5" : "w-4 h-4 hidden sm:block"} text-muted-foreground shrink-0`} aria-hidden="true" />
         <input
           id="buscador"
           type="search"
@@ -40,7 +40,7 @@ export default function Buscador({ valorInicial = "", grande = false, autoFocus 
             onCambio?.(e.target.value);
           }}
           placeholder={grande ? "¿Qué buscas? Hamburguesas, cabañas, kayak…" : "Buscar lugares, comida…"}
-          className={`flex-1 min-w-0 bg-transparent outline-none text-neutral-900 placeholder:text-neutral-500 ${
+          className={`flex-1 min-w-0 bg-transparent outline-none text-foreground placeholder:text-muted-foreground ${
             grande ? "text-base md:text-lg py-2" : "text-sm py-1.5"
           }`}
         />

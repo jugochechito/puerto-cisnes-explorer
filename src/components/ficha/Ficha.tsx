@@ -4,6 +4,7 @@ import { Camera, ChevronLeft, ChevronRight, Facebook, Globe, Instagram, MapPin, 
 import Encabezado from "@/components/turismo/Encabezado";
 import PieDePagina from "@/components/turismo/PieDePagina";
 import { ResumenCalificacion } from "@/components/turismo/Estrellas";
+import { useGlassTheme } from "@/hooks/useGlassTheme";
 
 /**
  * Piezas de la página pública de cada lugar (comercio, servicio turístico, transporte).
@@ -12,8 +13,8 @@ import { ResumenCalificacion } from "@/components/turismo/Estrellas";
  * unidas por una ola suave, y una barra de contacto que aparece al bajar.
  */
 
-/** Tonos de fondo de las secciones, en orden de alternancia. */
-const TONOS = ["#FBF9F5", "#F3ECDF", "#E7EFE8"] as const;
+/** Tonos de fondo de las secciones, en orden de alternancia (tokens translúcidos del tema glass). */
+const TONOS = ["hsl(var(--card) / var(--card-alpha))", "hsl(var(--secondary) / var(--secondary-alpha))", "hsl(var(--muted) / var(--muted-alpha))"] as const;
 const OSCURO = "#0F2A22"; // verde fiordo, para la portada sin foto y la barra de contacto
 
 export const soloDigitos = (s: string) => s.replace(/\D/g, "");
@@ -39,9 +40,10 @@ export function enlaceRedSocial(red: "instagram" | "facebook", valor: string) {
 
 /** Contenedor de la página: encabezado, contenido y pie. Respeta "reducir movimiento" del sistema. */
 export function PaginaFicha({ children }: { children: ReactNode }) {
+  const [theme] = useGlassTheme();
   return (
     <MotionConfig reducedMotion="user">
-      <div className="theme-turismo min-h-screen flex flex-col">
+      <div className="theme-glass min-h-screen flex flex-col" data-theme={theme}>
         <Encabezado />
         <main className="flex-1">{children}</main>
         <PieDePagina />
@@ -53,9 +55,11 @@ export function PaginaFicha({ children }: { children: ReactNode }) {
 export function EstadoFicha({ texto, enlace }: { texto: string; enlace?: ReactNode }) {
   return (
     <PaginaFicha>
-      <div className="text-center py-28 px-4">
-        <p className="text-lg font-semibold mb-3">{texto}</p>
-        {enlace}
+      <div className="flex items-center justify-center py-28 px-4">
+        <div className="text-center rounded-3xl bg-card px-8 py-7 shadow-sm">
+          <p className="text-lg font-semibold mb-3">{texto}</p>
+          {enlace}
+        </div>
       </div>
     </PaginaFicha>
   );
@@ -151,13 +155,13 @@ export function TarjetaEsencial({ datos, whatsapp, telefono, web, instagram, fac
         initial={{ opacity: 0, y: 30 }}
         animate={{ opacity: 1, y: 0 }}
         transition={{ duration: 0.6, delay: 0.3 }}
-        className="rounded-3xl bg-white shadow-[0_20px_50px_-20px_rgba(15,42,34,0.35)] ring-1 ring-black/5 p-5 md:p-7 grid gap-5 lg:grid-cols-[1fr_auto] lg:items-center"
+        className="rounded-3xl bg-card shadow-[0_20px_50px_-20px_rgba(15,42,34,0.35)] ring-1 ring-black/5 p-5 md:p-7 grid gap-5 lg:grid-cols-[1fr_auto] lg:items-center"
       >
         {visibles.length > 0 && (
           <dl className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-4">
             {visibles.map((d) => (
               <div key={d.titulo} className="flex gap-3 items-start">
-                <span className="w-10 h-10 shrink-0 rounded-xl bg-[#E7EFE8] text-primary flex items-center justify-center">
+                <span className="w-10 h-10 shrink-0 rounded-xl bg-primary/10 text-primary flex items-center justify-center">
                   <d.icon className="w-5 h-5" aria-hidden="true" />
                 </span>
                 <div className="min-w-0">
@@ -237,7 +241,7 @@ export function Indice({ secciones }: { secciones: { id: string; titulo: string 
 
   if (secciones.length < 2) return null;
   return (
-    <nav aria-label="Secciones" className="sticky top-16 z-30 mt-6 bg-[#FBF9F5]/90 backdrop-blur border-b border-black/5">
+    <nav aria-label="Secciones" className="sticky top-16 z-30 mt-6 bg-card border-b border-border">
       <div className="max-w-6xl mx-auto px-4 flex gap-1 overflow-x-auto scrollbar-hide">
         {secciones.map((s) => (
           <a
@@ -268,7 +272,7 @@ export function Seccion({ id, titulo, subtitulo, children, tono = 0, conOla = tr
 }) {
   const color = TONOS[tono % TONOS.length];
   return (
-    <section id={id} className="relative scroll-mt-32" style={{ backgroundColor: color }}>
+    <section id={id} className="relative scroll-mt-32 backdrop-blur-xl" style={{ backgroundColor: color }}>
       {conOla && (
         <svg viewBox="0 0 1440 48" preserveAspectRatio="none" aria-hidden="true" className="absolute -top-[47px] left-0 w-full h-12 pointer-events-none">
           <path d="M0 48 C 240 8, 480 0, 720 18 S 1200 44, 1440 10 V48 Z" fill={color} />
@@ -344,7 +348,7 @@ export function Etiquetas({ items, iconos }: { items: string[]; iconos?: Record<
             whileInView={{ opacity: 1, y: 0 }}
             viewport={{ once: true }}
             transition={{ delay: i * 0.04 }}
-            className="inline-flex items-center gap-2.5 rounded-full bg-white/85 ring-1 ring-black/5 shadow-sm py-2 pl-2 pr-4"
+            className="inline-flex items-center gap-2.5 rounded-full bg-card ring-1 ring-black/5 shadow-sm py-2 pl-2 pr-4"
           >
             <span className="w-8 h-8 shrink-0 rounded-full bg-primary/10 text-primary flex items-center justify-center">
               {Icon ? <Icon className="w-4 h-4" aria-hidden="true" /> : <span aria-hidden="true">✓</span>}
@@ -369,7 +373,7 @@ export function Carta({ items }: { items: ItemCarta[] }) {
   return (
     <div className="grid md:grid-cols-2 gap-5">
       {[...grupos.entries()].map(([seccion, lista]) => (
-        <div key={seccion} className="rounded-3xl bg-white/85 ring-1 ring-black/5 p-6 md:p-7">
+        <div key={seccion} className="rounded-3xl bg-card ring-1 ring-black/5 p-6 md:p-7">
           <h3 className="font-heading text-xl font-bold text-primary mb-4">{seccion}</h3>
           <ul className="space-y-4">
             {lista.map((it) => (

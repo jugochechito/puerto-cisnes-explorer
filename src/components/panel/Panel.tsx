@@ -4,6 +4,8 @@ import { ArrowLeft, ImagePlus, Loader2, LogOut, MapPin, Trash2 } from "lucide-re
 import { supabase } from "@/integrations/supabase/client";
 import type { Session } from "@supabase/supabase-js";
 import Seo from "@/components/Seo";
+import ThemeToggle from "@/components/ThemeToggle";
+import { useGlassTheme } from "@/hooks/useGlassTheme";
 
 /**
  * Piezas comunes de las páginas de los dueños de negocio (panel y editores).
@@ -37,8 +39,9 @@ export function useSesion() {
 }
 
 export function Cargando() {
+  const [theme] = useGlassTheme();
   return (
-    <div className="theme-turismo min-h-screen flex items-center justify-center text-muted-foreground gap-2">
+    <div className="theme-glass min-h-screen flex items-center justify-center text-muted-foreground gap-2" data-theme={theme}>
       <Loader2 className="w-5 h-5 animate-spin" aria-hidden="true" /> Cargando…
     </div>
   );
@@ -59,21 +62,25 @@ export function PanelLayout({
   children: ReactNode;
 }) {
   const navigate = useNavigate();
+  const [theme] = useGlassTheme();
   const salir = async () => {
     await supabase.auth.signOut();
     navigate("/");
   };
 
   return (
-    <div className="theme-turismo min-h-screen">
+    <div className="theme-glass min-h-screen" data-theme={theme}>
       <Seo title={titulo} description="Panel privado de administración de Puerto Cisnes Turismo." noindex />
-      <header className="sticky top-0 z-40 bg-background/95 backdrop-blur border-b border-black/5">
+      <header className="sticky top-0 z-40 bg-card border-b border-border">
         <div className="max-w-3xl mx-auto px-4 h-14 flex items-center gap-4">
           <Link to="/" className="font-heading text-lg font-bold text-primary shrink-0">Puerto Cisnes</Link>
           <span className="text-sm text-muted-foreground hidden sm:inline">Panel de negocios</span>
-          <button onClick={salir} className="ml-auto inline-flex items-center gap-1.5 text-sm text-muted-foreground hover:text-foreground">
-            <LogOut className="w-4 h-4" aria-hidden="true" /> Salir
-          </button>
+          <div className="ml-auto flex items-center gap-3">
+            <ThemeToggle />
+            <button onClick={salir} className="inline-flex items-center gap-1.5 text-sm text-muted-foreground hover:text-foreground">
+              <LogOut className="w-4 h-4" aria-hidden="true" /> Salir
+            </button>
+          </div>
         </div>
       </header>
 

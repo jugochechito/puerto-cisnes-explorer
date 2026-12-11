@@ -4,9 +4,6 @@ import { useNavigate } from "react-router-dom";
 import { toast } from "sonner";
 import { Plus, Trash2, Pencil, Bell, Check, Menu, Search, X, Info, Phone, MapPin, HelpCircle, Moon, Sun } from "lucide-react";
 import type { Session } from "@supabase/supabase-js";
-import "@fontsource-variable/manrope";
-import "@/styles/admin-glass.css";
-import heroCisnes from "@/assets/hero-cisnes.jpg";
 import GalleryCategoryManager from "@/components/admin/GalleryCategoryManager";
 import RestaurantDetailManager from "@/components/admin/RestaurantDetailManager";
 import UsersManager from "@/components/admin/UsersManager";
@@ -190,7 +187,6 @@ export default function Admin() {
   return (
     <div className="theme-glass h-screen overflow-hidden flex" data-theme={adminTheme}>
       <Seo title="Panel de administración" description="Panel de administración de Puerto Cisnes Turismo." noindex />
-      <img className="glass-bg-image" src={heroCisnes} alt="" aria-hidden="true" />
       {/* Mobile overlay */}
       {isMobile && mobileSidebarOpen && (
         <div className="fixed inset-0 z-30 bg-background/60 backdrop-blur-sm" onClick={() => setMobileSidebarOpen(false)} />
