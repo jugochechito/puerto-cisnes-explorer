@@ -1,8 +1,12 @@
+import { useRef } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { Store, Bus, Mountain, Compass, Users, CreditCard, MessageSquare, Plus } from "lucide-react";
-import { motion } from "framer-motion";
+import { gsap } from "gsap";
+import { useGSAP } from "@gsap/react";
 import type { AdminTab } from "./AdminSidebar";
+
+gsap.registerPlugin(useGSAP);
 
 interface AdminOverviewProps {
   onNavigate: (tab: AdminTab, openAdd?: boolean) => void;
@@ -52,6 +56,25 @@ export default function AdminOverview({ onNavigate }: AdminOverviewProps) {
 
   const fechaHoy = new Date().toLocaleDateString("es-CL", { weekday: "long", day: "numeric", month: "long", year: "numeric" });
 
+  const gridRef = useRef<HTMLDivElement>(null);
+
+  useGSAP(() => {
+    if (isLoading || !gridRef.current) return;
+    const cardsEls = gridRef.current.querySelectorAll<HTMLElement>("[data-overview-card]");
+    const counters = gridRef.current.querySelectorAll<HTMLElement>("[data-overview-count]");
+    const tl = gsap.timeline({ defaults: { ease: "power3.out" } });
+    tl.from(cardsEls, { y: 14, opacity: 0, duration: 0.45, stagger: 0.045, clearProps: "transform,opacity" });
+    counters.forEach((el, index) => {
+      const target = Number(el.dataset.overviewCount || 0);
+      const counter = { value: 0 };
+      tl.to(counter, {
+        value: target,
+        duration: 0.6,
+        onUpdate: () => { el.textContent = String(Math.round(counter.value)); },
+      }, 0.1 + index * 0.02);
+    });
+  }, { scope: gridRef, dependencies: [isLoading, stats] });
+
   const cards = [
     { label: "Comercios", value: stats?.comercios, icon: Store, tab: "comercios" as AdminTab, gradient: "from-blue-500/20 to-blue-500/5", color: "text-blue-500" },
     { label: "Transporte", value: stats?.transporte, icon: Bus, tab: "transporte" as AdminTab, gradient: "from-emerald-500/20 to-emerald-500/5", color: "text-emerald-500" },
@@ -73,15 +96,13 @@ export default function AdminOverview({ onNavigate }: AdminOverviewProps) {
         <p className="text-muted-foreground mt-1 capitalize">{fechaHoy}</p>
       </div>
 
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4">
-        {cards.map((card, i) => (
-          <motion.button
+      <div ref={gridRef} className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4">
+        {cards.map((card) => (
+          <button
             key={card.label}
-            initial={{ opacity: 0, y: 10 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.25, delay: i * 0.03 }}
+            data-overview-card
             onClick={() => onNavigate(card.tab)}
-            className="group relative overflow-hidden bg-card border border-border rounded-xl p-5 text-left hover:border-primary/40 hover:shadow-lg hover:shadow-primary/5 transition-all duration-300"
+            className="group relative overflow-hidden bg-card border border-border rounded-2xl p-5 text-left hover:border-primary/40 hover:shadow-lg hover:shadow-primary/5 transition-all duration-300"
           >
             {card.alert && (
               <span className="absolute top-3 right-3 w-2 h-2 rounded-full bg-destructive animate-pulse" />
@@ -91,11 +112,11 @@ export default function AdminOverview({ onNavigate }: AdminOverviewProps) {
                 <card.icon className="w-5 h-5" />
               </div>
               <span className="text-3xl font-bold text-foreground tabular-nums">
-                {isLoading ? "—" : card.value}
+                {isLoading ? "—" : <span data-overview-count={card.value ?? 0}>0</span>}
               </span>
             </div>
             <p className="text-sm text-muted-foreground group-hover:text-foreground transition-colors">{card.label}</p>
-          </motion.button>
+          </button>
         ))}
       </div>
 
